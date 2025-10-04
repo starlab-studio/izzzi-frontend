@@ -10,7 +10,7 @@ export default function Home() {
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
   return (
-    <div className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen pt-[80px]">
       <main>
         <h1 className="text-title font-title leading-title">
           Collectez <br /> les retours des <br /> étudiants en live
