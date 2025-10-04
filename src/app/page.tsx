@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 
-import * as z from "zod";
+import { MoveUpRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useThemeStore } from "@/store/theme.store";
@@ -16,7 +16,10 @@ export default function Home() {
           Collectez <br /> les retours des <br /> étudiants en live
         </h1>
         <p className="text-2xl font-fantasy">The current theme is {theme}</p>
-        <Button onClick={toggleTheme}>Toggle</Button>
+        <Button onClick={toggleTheme}>
+          Toggle
+          <MoveUpRight />
+        </Button>
 
         <ul>
           <li>
