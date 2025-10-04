@@ -15,7 +15,7 @@ export default function Home() {
         <h1 className="text-title font-title leading-title">
           Collectez <br /> les retours des <br /> étudiants en live
         </h1>
-        <p>The current theme is {theme}</p>
+        <p className="text-2xl font-fantasy">The current theme is {theme}</p>
         <Button onClick={toggleTheme}>Toggle</Button>
 
         <ul>

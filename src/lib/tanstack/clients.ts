@@ -1,4 +1,4 @@
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/react-query";
 
 const queryClientProvider = new QueryClient({
   defaultOptions: {
@@ -10,6 +10,4 @@ const queryClientProvider = new QueryClient({
   },
 });
 
-const queryClient = useQueryClient();
-
-export { queryClientProvider, queryClient };
+export { queryClientProvider };

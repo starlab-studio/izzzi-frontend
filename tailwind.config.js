@@ -24,21 +24,6 @@ module.exports = {
       background: "#F4F4F4",
       content: "#2F2E2C",
     },
-    fontFamily: {
-      title: ["Mochiy Pop One", "sans-serif"],
-      content: ["Poppins", "sans-serif"],
-      fantasy: ["Pecita", "sans-serif"],
-    },
-    fontWeight: {
-      regular: 400,
-    },
-    fontSize: {
-      title: "58px",
-      subtitle: "32px",
-    },
-    lineHeight: {
-      title: "125%",
-    },
     extend: {
       spacing: {
         128: "32rem",
@@ -92,7 +77,22 @@ module.exports = {
           5: "hsl(var(--chart-5))",
         },
       },
+      fontFamily: {
+        title: ["Mochiy Pop One", "sans-serif"],
+        content: ["Poppins", "sans-serif"],
+        fantasy: ["Pecita", "sans-serif"],
+      },
+      fontWeight: {
+        regular: 400,
+      },
+      fontSize: {
+        title: "58px",
+        subtitle: "32px",
+      },
+      lineHeight: {
+        title: "125%",
+      },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [import("tailwindcss-animate")],
 };
