@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 const HashTag = ({ text, className, style }: { text: string; className?: string; style?: string }) => (
-  <div className={`inline-flex px-[80px] py-[30px] justify-center items-center gap-[10px] rounded-[200px] ${style} ${className}`}>
+  <div className={`inline-flex px-[45px] py-[15px] justify-center items-center gap-[10px] rounded-[200px] ${style} ${className}`}>
     <p className="font-title text-[14px] leading-[18px] text-quaternary-light text-center">
       {text}
     </p>
@@ -11,7 +11,7 @@ const HashTag = ({ text, className, style }: { text: string; className?: string;
 const Footer = () => {
   return (
     <footer className="relative w-full">
-      <div className="relative h-[110px] ">
+      <div className="relative h-[80px] ">
         <div className="absolute w-full">
           <div className="relative w-full flex flex-row  gap-25">
             <div className="relative">
@@ -58,8 +58,7 @@ const Footer = () => {
           </div>
         </div>
       </div>
-
-      <div className="bg-primary-dark w-full text-white">
+      <div className="bg-primary-dark w-full text-[#ffffff]">
         <div className="max-w-7xl mx-auto px-4 py-16">
           <div className="grid grid-cols-12 gap-8">
             <div className="col-span-3">
@@ -81,7 +80,7 @@ const Footer = () => {
                 Plan du site
               </h3>
               <div className="flex flex-col gap-4 font-content text-[16px] text-white">
-                <p className="text-white">Nos tarifs</p>
+                <p>Nos tarifs</p>
                 <p className="text-white">S'inscrire</p>
                 <p className="text-white">Se connecter</p>
               </div>

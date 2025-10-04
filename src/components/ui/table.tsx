@@ -67,18 +67,25 @@ export function Table<T extends Record<string, any>>({
 
   return (
     <div className={cn("w-full overflow-auto", className)}>
-      <table className="w-full border-collapse">
+      <table className="w-full border-collapse table-fixed">
         <thead>
-          <tr className="bg-background">
+          <tr className="bg-[#F4F4F4]">
             {columns.map((column) => (
               <th
                 key={String(column.key)}
                 className="px-4 py-3 text-left font-title text-sm text-quaternary-light"
-                style={{ width: column.width }}
+                style={{ width: column.width || 'auto' }}
               >
                 {column.label}
               </th>
             ))}
+            {showActions && (
+              <th 
+                className="px-4 py-3 text-left font-title text-sm text-quaternary-light"
+                style={{ width: '120px' }}
+              >
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -90,7 +97,7 @@ export function Table<T extends Record<string, any>>({
                 key={rowIndex}
                 className={cn(
                   "hover:bg-gray-50 transition-colors",
-                  rowIndex % 2 === 0 ? "bg-background" : "bg-white"
+                  rowIndex % 2 !== 0 ? "bg-[#F4F4F4]" : "bg-[#ffffff]"
                 )}
               >
                 {columns.map((column) => {
@@ -149,7 +156,7 @@ export function Table<T extends Record<string, any>>({
                           {editableRows && (
                             <button
                               onClick={() => handleEditClick(row, rowIndex)}
-                              className="p-1.5 rounded-md hover:bg-primary-light/1 transition-colors"
+                              className="p-1.5 rounded-md hover:bg-primary-dark/10 transition-colors"
                               title="Modifier"
                             >
                               <Pencil className="w-4 h-4" />
@@ -158,7 +165,7 @@ export function Table<T extends Record<string, any>>({
                           {onDelete && (
                             <button
                               onClick={() => handleDeleteClick(row, rowIndex)}
-                              className="p-1.5 rounded-md hover:bg-red-100  transition-colors"
+                              className="p-1.5 rounded-md hover:bg-primary-dark/20 transition-colors"
                               title="Supprimer"
                             >
                               <Trash2 className="w-4 h-4" />
