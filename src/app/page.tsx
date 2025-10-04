@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
-
 import { MoveUpRight } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { useThemeStore } from "@/store/theme.store";
+import { SearchBar } from "@/components/ui/searchbar";
+import React from "react";
 
-export default function Home() {
+export default function Page() {
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const [query, setQuery] = React.useState("");
   return (
     <div className="bg-background min-h-screen">
       <main>
@@ -20,6 +21,15 @@ export default function Home() {
           Toggle
           <MoveUpRight />
         </Button>
+
+        <div className="max-w-md">
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            onSearch={(q) => console.log("Recherche:", q)}
+            placeholder="Tapez votre recherche ici"
+          />
+        </div>
 
         <ul>
           <li>
