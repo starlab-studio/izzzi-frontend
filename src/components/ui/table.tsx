@@ -69,7 +69,7 @@ export function Table<T extends Record<string, any>>({
     <div className={cn("w-full overflow-auto", className)}>
       <table className="w-full border-collapse table-fixed">
         <thead>
-          <tr className="bg-[#F4F4F4]">
+          <tr className="bg-background-muted">
             {columns.map((column) => (
               <th
                 key={String(column.key)}
@@ -97,7 +97,7 @@ export function Table<T extends Record<string, any>>({
                 key={rowIndex}
                 className={cn(
                   "hover:bg-gray-50 transition-colors",
-                  rowIndex % 2 !== 0 ? "bg-[#F4F4F4]" : "bg-[#ffffff]"
+                  rowIndex % 2 !== 0 ? "bg-background-muted" : "bg-white"
                 )}
               >
                 {columns.map((column) => {

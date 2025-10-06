@@ -7,23 +7,6 @@ module.exports = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-  	colors: {
-  		primary: {
-  			light: '#F69D04',
-  			dark: '#F26103'
-  		},
-  		secondary: {
-  			light: '#FFF9D8',
-  			dark: '#FFE552'
-  		},
-  		tertiary: '#106721',
-  		quaternary: {
-  			light: '#2F2E2C',
-  			dark: '#2F2E2C'
-  		},
-  		background: '#F4F4F4',
-  		content: '#2F2E2C'
-  	},
   	extend: {
   		spacing: {
   			'128': '32rem',
@@ -76,6 +59,22 @@ module.exports = {
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
   			}
+			,
+			primary: {
+				light: '#F69D04',
+				dark: '#F26103',
+			},
+			secondary: {
+				light: '#FFF9D8',
+				dark: '#FFE552',
+			},
+			tertiary: '#106721',
+			quaternary: {
+				light: '#2F2E2C',
+				dark: '#2F2E2C',
+			},
+			content: '#2F2E2C',
+			'background-muted': '#F4F4F4'
   		},
   		fontFamily: {
   			title: [

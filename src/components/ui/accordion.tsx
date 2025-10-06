@@ -15,7 +15,7 @@ const AccordionItem = React.forwardRef<
   <AccordionPrimitive.Item
     ref={ref}
     className={cn(
-      "bg-[#f4f4f4] border border-[#e0e0e0] rounded-lg mb-5 last:mb-0",
+      "bg-background-muted border border-gray-200 rounded-lg mb-5 last:mb-0",
       className
     )}
     {...props}
@@ -31,13 +31,13 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between p-6 text-base font-bold text-[#2f2e2c] transition-all text-left [&[data-state=open]>svg]:rotate-180 font-['Poppins',sans-serif]",
+        "flex flex-1 items-center justify-between p-6 text-base font-bold text-quaternary-light transition-all text-left [&[data-state=open]>svg]:rotate-180 font-['Poppins',sans-serif]",
         className
       )}
       {...props}
     >
       {children}
-      <ChevronDown className="h-6 w-6 shrink-0 text-[#2f2e2c] transition-transform duration-200" />
+      <ChevronDown className="h-6 w-6 shrink-0 text-quaternary-light transition-transform duration-200" />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ))
@@ -52,7 +52,7 @@ const AccordionContent = React.forwardRef<
     className="overflow-hidden text-base data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
-    <div className={cn("px-6 pb-6 pt-0 text-[#2f2e2c] font-['Poppins',sans-serif] font-normal", className)}>
+    <div className={cn("px-6 pb-6 pt-0 text-quaternary-light font-['Poppins',sans-serif] font-normal", className)}>
       {children}
     </div>
   </AccordionPrimitive.Content>
