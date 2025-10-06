@@ -1,3 +1,5 @@
+const { error } = require('console');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
@@ -23,6 +25,10 @@ module.exports = {
       },
       background: "#F4F4F4",
       content: "#2F2E2C",
+      input:{
+        normal: "#E0E0E0",
+        error:"#F26103",
+      }
     },
     extend: {
       spacing: {

@@ -13,7 +13,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         <input
           type={isPassword && showPassword ? "text" : type}
           className={cn(
-            "flex w-full h-[45px] rounded-lg border border-[#E0E0E0] bg-white px-5 py-[19px] pr-10 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 font-content font-normal",
+            "flex w-full h-[45px] rounded-lg border border-normal bg-white px-5 py-[19px] pr-10 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 font-content font-normal",
             className
           )}
           ref={ref}
