@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { useThemeStore } from "@/store/theme.store";
 import { SearchBar } from "@/components/ui/searchbar";
 import React from "react";
+import { Input } from "@/components/ui/input"; 
+import { Label } from "@/components/ui/label";
 
 export default function Page() {
   const theme = useThemeStore((state) => state.theme);
@@ -39,6 +41,21 @@ export default function Page() {
             <Link href="/profile">Mon profil</Link>
           </li>
         </ul>
+
+        <div className="space-y-6 max-w-md mt-2 ml-4">
+          <h3 className="text-lg font-medium mb-2">Input components</h3>
+          <div>
+            <Input placeholder="Input sans label..." />
+          </div>
+          <div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Mot de passe</Label>
+              <Input id="password" type="password" placeholder="••••••••" />
+            </div>
+          </div>
+          <div>
+          </div>
+        </div>
       </main>
     </div>
   );
