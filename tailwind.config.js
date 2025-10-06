@@ -100,7 +100,7 @@ module.exports = {
   		lineHeight: {
   			title: '125%'
   		},
-  		keyframes: {
+			keyframes: {
   			'accordion-down': {
   				from: {
   					height: '0'
@@ -116,11 +116,44 @@ module.exports = {
   				to: {
   					height: '0'
   				}
-  			}
+				},
+				// Larger, balloon-like floating paths (different trajectories)
+				'hashtag-float-a': {
+					'0%': { transform: 'translate(0, 0) rotate(-10deg)' },
+					'25%': { transform: 'translate(18px, -20px) rotate(8deg)' },
+					'50%': { transform: 'translate(0, -35px) rotate(15deg)' },
+					'75%': { transform: 'translate(-22px, -12px) rotate(-12deg)' },
+					'100%': { transform: 'translate(0, 0) rotate(-10deg)' }
+				},
+				'hashtag-float-b': {
+					'0%': { transform: 'translate(0, 0) rotate(12deg)' },
+					'20%': { transform: 'translate(-16px, -18px) rotate(-14deg)' },
+					'50%': { transform: 'translate(-6px, -36px) rotate(-8deg)' },
+					'80%': { transform: 'translate(22px, -14px) rotate(18deg)' },
+					'100%': { transform: 'translate(0, 0) rotate(12deg)' }
+				},
+				'hashtag-float-c': {
+					'0%': { transform: 'translate(0, 0) rotate(-18deg)' },
+					'30%': { transform: 'translate(14px, -24px) rotate(10deg)' },
+					'60%': { transform: 'translate(0, -40px) rotate(22deg)' },
+					'90%': { transform: 'translate(-18px, -16px) rotate(-15deg)' },
+					'100%': { transform: 'translate(0, 0) rotate(-18deg)' }
+				},
+				'hashtag-float-d': {
+					'0%': { transform: 'translate(0, 0) rotate(15deg)' },
+					'25%': { transform: 'translate(-22px, -16px) rotate(-20deg)' },
+					'55%': { transform: 'translate(10px, -38px) rotate(10deg)' },
+					'85%': { transform: 'translate(24px, -12px) rotate(24deg)' },
+					'100%': { transform: 'translate(0, 0) rotate(15deg)' }
+				}
   		},
-  		animation: {
-  			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out'
+			animation: {
+				'accordion-down': 'accordion-down 0.2s ease-out',
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'hashtag-float-a': 'hashtag-float-a 14s ease-in-out infinite',
+				'hashtag-float-b': 'hashtag-float-b 16s ease-in-out infinite',
+				'hashtag-float-c': 'hashtag-float-c 18s ease-in-out infinite',
+				'hashtag-float-d': 'hashtag-float-d 20s ease-in-out infinite'
   		}
   	}
   },
