@@ -9,7 +9,6 @@ module.exports = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-<<<<<<< HEAD
     container: {
       center: true,
       padding: {
@@ -42,8 +41,6 @@ module.exports = {
       },
       content: "#2F2E2C",
     },
-=======
->>>>>>> origin/dev
     extend: {
       spacing: {
         128: "32rem",

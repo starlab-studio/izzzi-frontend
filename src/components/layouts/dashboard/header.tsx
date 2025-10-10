@@ -8,7 +8,7 @@ import Switch from "@/components/ui/switch";
 const Header = () => {
   return (
     <nav className="fixed top-0 left-0 w-full z-50 bg-background py-4">
-      <div className="container flex items-center justify-between">
+      <div className="w-full flex items-center justify-between px-4 md:px-6 lg:px-8">
         <Link href="/dashboard" className="inline-flex items-center gap-2">
           <Image
             src={images.LogoHeader}

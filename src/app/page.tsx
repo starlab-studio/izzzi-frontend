@@ -13,7 +13,7 @@ export default function Page() {
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
   const [query, setQuery] = React.useState("");
   return (
-    <div className="bg-background min-h-screen pt-[80px]">
+    <div className="bg-background min-h-screen">
       <main>
         <h1 className="text-title font-title leading-title">
           Collectez <br /> les retours des <br /> étudiants en live
