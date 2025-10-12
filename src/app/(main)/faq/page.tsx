@@ -144,7 +144,7 @@ const FAQ_TABS: TabConfig[] = [
 ] as const;
 
 const FAQAccordionItem = ({ item }: { item: FAQItem }) => (
-  <AccordionItem value={item.id} className="w-full md:w-[674px]">
+  <AccordionItem value={item.id} className="w-full lg:w-[674px]">
     <AccordionTrigger>
       {item.question}
     </AccordionTrigger>
@@ -193,7 +193,7 @@ const GeneralFAQSection = ({ items }: { items: readonly FAQItem[] }) => (
       <h2 className="font-title text-[18px] leading-none text-content mb-8 text-left">
         Questions fréquentes
       </h2>
-      <div className="flex flex-col md:flex-row gap-6 justify-start">
+      <div className="flex flex-col lg:flex-row gap-6 justify-start">
         <div className="space-y-4" role="list" aria-label="Questions fréquentes - Colonne 1">
           {items.slice(0, Math.ceil(items.length / 2)).map((item) => (
             <Accordion key={item.id} type="single" collapsible role="listitem">
@@ -248,7 +248,7 @@ const TabbedFAQSection = ({
         role="tabpanel" 
         id={`tabpanel-${activeTab}`}
         aria-labelledby={`tab-${activeTab}`}
-        className="flex flex-col md:flex-row gap-6 justify-start"
+        className="flex flex-col lg:flex-row gap-6 justify-start"
       >
         <div className="space-y-6" role="list" aria-label={`Questions ${FAQ_TABS.find(tab => tab.id === activeTab)?.label} - Colonne 1`}>
           {currentFAQItems.slice(0, Math.ceil(currentFAQItems.length / 2)).map((item) => (
