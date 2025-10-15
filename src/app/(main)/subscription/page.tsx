@@ -1,4 +1,130 @@
-const Subscription = () => {
-  return <div>Subscription</div>;
+"use client";
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import PricingCard from "@/components/subscription/PricingCard";
+import PricingSlider from "@/components/subscription/PricingSlider";
+import PricingSwitch from "@/components/subscription/PricingSwitch";
+import PricingComparison from "@/components/subscription/PricingComparison";
+import ContactSection from "@/components/subscription/ContactSection";
+import HashtagSection from "@/components/layouts/hashtag";
+import { pricingPlans } from "@/data/pricingData";
+import { PricingPlan } from "@/types/subscription";
+
+const SubscriptionPage = () => {
+  const [billingPeriod, setBillingPeriod] = useState<"annual" | "monthly">("annual");
+  const [numberOfClasses, setNumberOfClasses] = useState(7);
+  const [plans, setPlans] = useState<PricingPlan[]>([]);
+
+  // Charger les plans de tarification au montage du composant
+  useEffect(() => {
+    // TODO: Remplacer par un appel API réel
+    // fetchPricingPlans().then(setPlans);
+    setPlans(pricingPlans);
+  }, []);
+
+  const handleIzzziCta = () => {
+    // TODO: Rediriger vers la page d'inscription
+    console.log("Démarrer l'essai gratuit");
+  };
+
+  const handleSuperIzzziCta = () => {
+    if (numberOfClasses >= 20) {
+      // Mode contact pour 20+ classes
+      handleContactClick();
+    } else {
+      // TODO: Rediriger vers la page de paiement avec le nombre de classes sélectionné
+      console.log("Passer en mode illimité avec", numberOfClasses, "classes");
+    }
+  };
+
+  const handleDetailsClick = (planId: string) => {
+    // TODO: Ouvrir un modal ou naviguer vers les détails du plan
+    console.log("Voir les détails du plan:", planId);
+  };
+
+  const handleContactClick = () => {
+    // TODO: Ouvrir le client email ou un formulaire de contact
+    window.location.href = "mailto:hello@izzzi.io";
+  };
+
+  const izzziPlan = plans.find((plan) => plan.id === "izzzi");
+  const superIzzziPlan = plans.find((plan) => plan.id === "super-izzzi");
+
+  return (
+    <div className="min-h-screen bg-background-muted flex flex-col">
+
+      <div className="relative bg-background-muted pt-24 pb-32">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex flex-col items-center gap-8 relative">
+            <div className="relative">
+              <h1 className="font-title text-2xl sm:text-3xl md:text-subtitle text-content text-center">
+                Deux plans. Zéro friction.
+              </h1>
+              <div className="absolute top-3 -right-10 sm:top-4 sm:-right-16 md:top-6 md:-right-24 rotate-[13deg]">
+                <Image
+                  src="/images/arrowPlan.svg"
+                  alt=""
+                  width={70}
+                  height={72}
+                  className="w-[35px] h-[36px] sm:w-[50px] sm:h-[51px] md:w-[70px] md:h-[72px]"
+                />
+              </div>
+            </div>
+
+            <p className="font-content text-base text-content text-center max-w-[380px]">
+              Commencez gratuitement et passez au niveau supérieur quand vous êtes prêts.
+            </p>
+
+            <PricingSwitch selected={billingPeriod} onChange={setBillingPeriod} />
+
+            <div className="flex gap-5 items-start mt-8 w-full justify-center flex-wrap lg:flex-nowrap">
+              {izzziPlan && (
+                <PricingCard
+                  {...izzziPlan}
+                  onCtaClick={handleIzzziCta}
+                  onDetailsClick={() => handleDetailsClick(izzziPlan.id)}
+                />
+              )}
+
+              {superIzzziPlan && (
+                <PricingCard
+                  {...superIzzziPlan}
+                  estimateSection={
+                    <div className="flex flex-col gap-8">
+                      <p className="font-content text-base font-bold text-content">
+                        Estimez le prix de votre abonnement
+                      </p>
+                      <PricingSlider 
+                        onChange={setNumberOfClasses} 
+                        billingPeriod={billingPeriod}
+                      />
+                    </div>
+                  }
+                  ctaText={numberOfClasses >= 20 ? "Nous contacter" : superIzzziPlan.ctaText}
+                  onCtaClick={handleSuperIzzziCta}
+                  onDetailsClick={() => handleDetailsClick(superIzzziPlan.id)}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-24">
+        <PricingComparison
+          onIzzziCtaClick={handleIzzziCta}
+          onSuperIzzziCtaClick={handleSuperIzzziCta}
+          billingPeriod={billingPeriod}
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 pb-24">
+        <ContactSection onContactClick={handleContactClick} />
+      </div>
+
+      <HashtagSection />
+    </div>
+  );
 };
-export default Subscription;
+
+export default SubscriptionPage;
