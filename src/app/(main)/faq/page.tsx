@@ -28,7 +28,7 @@ const FAQ_DATA = {
       question: "Quelle est la différence entre une \"matière\" et une \"classe\" ?",
       answer: (
         <ul className="list-disc list-inside space-y-1">
-          <li>Une classe correspond à un groupe d'étudiants.</li>
+          <li>Une classe correspond à un groupe d&apos;étudiants.</li>
           <li>Une matière est un enseignement, associé à un intervenant. Une même classe peut regrouper plusieurs matières.</li>
         </ul>
       )
@@ -42,7 +42,7 @@ const FAQ_DATA = {
           <ul className="list-disc list-inside space-y-1">
             <li>les filtrer par matière ou type de réponse,</li>
             <li>les exporter en un clic,</li>
-            <li>générer un QR code pour faciliter l'accès au formulaire,</li>
+            <li>générer un QR code pour faciliter l&apos;accès au formulaire,</li>
             <li>relancer les étudiants depuis la plateforme,</li>
             <li>recevoir des alertes automatiques en cas de signaux faibles (positifs ou négatifs) dans les retours.</li>
           </ul>
@@ -144,12 +144,12 @@ const FAQ_TABS: TabConfig[] = [
 ] as const;
 
 const FAQAccordionItem = ({ item }: { item: FAQItem }) => (
-  <AccordionItem value={item.id} className="w-full md:w-[674px]">
-    <AccordionTrigger>
+  <AccordionItem value={item.id} className="w-full">
+    <AccordionTrigger className="text-left">
       {item.question}
     </AccordionTrigger>
     <AccordionContent>
-      <div className="font-content text-base leading-none text-content">
+      <div className="font-content text-sm sm:text-base leading-relaxed text-content">
         {typeof item.answer === 'string' ? (
           <p>{item.answer}</p>
         ) : (
@@ -176,10 +176,10 @@ const FAQTabButton = ({
     aria-selected={isActive}
     aria-controls={`tabpanel-${tab.id}`}
     id={`tab-${tab.id}`}
-    className={`font-content text-base text-content pb-2 transition-colors ${
+    className={`font-content text-sm sm:text-base text-content pb-2 px-1 sm:px-2 transition-colors whitespace-nowrap ${
       isActive
         ? "border-b-2 border-black font-bold"
-        : ""
+        : "hover:text-gray-700"
     }`}
   >
     {tab.label}
@@ -188,27 +188,17 @@ const FAQTabButton = ({
 
 
 const GeneralFAQSection = ({ items }: { items: readonly FAQItem[] }) => (
-  <section className="py-10">
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-      <h2 className="font-title text-[18px] leading-none text-content mb-8 text-left">
+  <section className="py-6 sm:py-8 lg:py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 className="font-title text-lg sm:text-xl lg:text-2xl leading-tight text-content mb-6 sm:mb-8 text-left">
         Questions fréquentes
       </h2>
-      <div className="flex flex-col md:flex-row gap-6 justify-start">
-        <div className="space-y-4" role="list" aria-label="Questions fréquentes - Colonne 1">
-          {items.slice(0, Math.ceil(items.length / 2)).map((item) => (
-            <Accordion key={item.id} type="single" collapsible role="listitem">
-              <FAQAccordionItem item={item} />
-            </Accordion>
-          ))}
-        </div>
-        
-        <div className="space-y-4" role="list" aria-label="Questions fréquentes - Colonne 2">
-          {items.slice(Math.ceil(items.length / 2)).map((item) => (
-            <Accordion key={item.id} type="single" collapsible role="listitem">
-              <FAQAccordionItem item={item} />
-            </Accordion>
-          ))}
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        {items.map((item) => (
+          <Accordion key={item.id} type="single" collapsible role="listitem">
+            <FAQAccordionItem item={item} />
+          </Accordion>
+        ))}
       </div>
     </div>
   </section>
@@ -223,14 +213,14 @@ const TabbedFAQSection = ({
   currentFAQItems: readonly FAQItem[];
   handleTabChange: (tabId: keyof typeof FAQ_DATA) => void;
 }) => (
-  <section className="py-8">
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 ">
-      <h2 className="font-title text-[18px] leading-none text-content mb-6 text-left">
+  <section className="py-6 sm:py-8 lg:py-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 className="font-title text-lg sm:text-xl lg:text-2xl leading-tight text-content mb-6 sm:mb-8 text-left">
         Autres questions
       </h2>
       
       <nav 
-        className="flex flex-wrap gap-4 sm:gap-8 mb-8" 
+        className="flex flex-wrap gap-3 sm:gap-4 lg:gap-6 mb-6 sm:mb-8" 
         role="tablist" 
         aria-label="Catégories de questions"
       >
@@ -248,23 +238,13 @@ const TabbedFAQSection = ({
         role="tabpanel" 
         id={`tabpanel-${activeTab}`}
         aria-labelledby={`tab-${activeTab}`}
-        className="flex flex-col md:flex-row gap-6 justify-start"
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6"
       >
-        <div className="space-y-6" role="list" aria-label={`Questions ${FAQ_TABS.find(tab => tab.id === activeTab)?.label} - Colonne 1`}>
-          {currentFAQItems.slice(0, Math.ceil(currentFAQItems.length / 2)).map((item) => (
-            <Accordion key={item.id} type="single" collapsible role="listitem">
-              <FAQAccordionItem item={item} />
-            </Accordion>
-          ))}
-        </div>
-        
-        <div className="space-y-6" role="list" aria-label={`Questions ${FAQ_TABS.find(tab => tab.id === activeTab)?.label} - Colonne 2`}>
-          {currentFAQItems.slice(Math.ceil(currentFAQItems.length / 2)).map((item) => (
-            <Accordion key={item.id} type="single" collapsible role="listitem">
-              <FAQAccordionItem item={item} />
-            </Accordion>
-          ))}
-        </div>
+        {currentFAQItems.map((item) => (
+          <Accordion key={item.id} type="single" collapsible role="listitem">
+            <FAQAccordionItem item={item} />
+          </Accordion>
+        ))}
       </div>
     </div>
   </section>
@@ -282,16 +262,16 @@ export default function FAQ() {
 
   return (
     <main>
-      <header className="py-10">
-        <div className="max-w-[714px] mx-auto px-4 text-center">
-          <h1 className="font-title text-[32px] leading-none text-content mb-6">
+      <header className="py-6 sm:py-8 lg:py-10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <h1 className="font-title text-[32px] leading-tight text-content mb-4 sm:mb-6">
             Comment peut-on vous aider ?
           </h1>
           
           <div className="flex justify-center">
             <SearchBar 
               placeholder="Tapez votre recherche ici"
-              containerClassName="bg-white"
+              containerClassName="bg-white w-full max-w-md"
             />
           </div>
         </div>
