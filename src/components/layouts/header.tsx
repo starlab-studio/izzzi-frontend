@@ -9,7 +9,7 @@ import { MoveUpRight, Menu } from "lucide-react";
 const Header = () => {
   const [open, setOpen] = React.useState(false);
   return (
-    <nav className="sticky top-0 left-0 w-full z-50 bg-background py-4 px-3 md:px-5 lg:px-6">
+    <nav className="sticky top-0 left-0 w-full z-[100] bg-background py-4 px-3 md:px-5 lg:px-6">
       <div className="mx-auto max-w-7xl w-full flex items-center justify-between">
         <div className="w-full flex items-center justify-between px-4 md:px-6 lg:px-8 py-5 md:py-4 rounded-xl md:rounded-none">
         <Link href="/" className="inline-flex items-center gap-2">

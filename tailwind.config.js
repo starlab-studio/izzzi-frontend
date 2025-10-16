@@ -40,6 +40,7 @@ module.exports = {
         10: "#EAEAE9",
       },
       content: "#2F2E2C",
+      white: "#FFFFFF",
     },
     extend: {
       spacing: {
@@ -116,6 +117,7 @@ module.exports = {
       },
       fontWeight: {
         regular: 400,
+        semibold: 600,
       },
       screens: {
         "2xl": "1440px",
