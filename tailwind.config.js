@@ -70,6 +70,10 @@ module.exports = {
           dark: "var(--content)",
         },
         content: "var(--content)",
+        card: {
+          light: "var(--card-light)",
+        },
+        "border-light": "var(--border-light)",
       },
       fontFamily: {
         title: ["Mochiy Pop One", "sans-serif"],

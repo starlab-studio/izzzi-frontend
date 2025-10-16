@@ -8,12 +8,12 @@ interface PricingSwitchProps {
 
 const PricingSwitch: React.FC<PricingSwitchProps> = ({ selected, onChange }) => {
   return (
-    <div className="bg-background-muted border border-input-normal rounded-lg flex items-center gap-[30px] pl-2.5 pr-10 py-2.5">
+    <div className="bg-white border border-input-normal rounded-lg flex items-center gap-[30px] pl-2.5 pr-10 py-2.5">
       <button
         onClick={() => onChange("annual")}
         className={`${
           selected === "annual"
-            ? "bg-content text-background-muted"
+            ? "bg-content text-white"
             : "bg-transparent text-content"
         } px-10 py-[18px] rounded-lg transition-colors`}
       >
@@ -26,7 +26,7 @@ const PricingSwitch: React.FC<PricingSwitchProps> = ({ selected, onChange }) => 
         onClick={() => onChange("monthly")}
         className={`${
           selected === "monthly"
-            ? "bg-content text-background-muted"
+            ? "bg-content text-white"
             : "bg-transparent text-content"
         } px-10 py-[18px] rounded-lg transition-colors`}
       >

@@ -48,7 +48,7 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({
           onClick={() => setSelectedPlan("izzzi")}
           className={`${
             selectedPlan === "izzzi"
-              ? "bg-content text-background-muted"
+              ? "bg-content text-white"
               : "bg-background-muted border border-input-normal text-content"
           } rounded-[30px] px-[18px] py-4 transition-colors flex-1`}
         >
@@ -58,7 +58,7 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({
           onClick={() => setSelectedPlan("superIzzzi")}
           className={`${
             selectedPlan === "superIzzzi"
-              ? "bg-content text-background-muted"
+              ? "bg-content text-white"
               : "bg-background-muted border border-input-normal text-content"
           } rounded-[30px] px-[18px] py-4 transition-colors flex-1`}
         >
@@ -125,15 +125,11 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({
         </div>
       </div>
 
-      {/* Desktop: Full Comparison Table */}
       <div className="hidden md:block bg-white border border-input-normal rounded-lg overflow-hidden">
-        {/* Header with pricing cards */}
         <div className="bg-background-muted border-b border-input-normal px-[30px] py-8">
           <div className="grid grid-cols-3 gap-8">
-            {/* Empty cell for labels column */}
             <div />
             
-            {/* Izzzi Plan Header */}
             <div className="flex flex-col gap-[18px] items-center">
               <div className="bg-white border border-input-normal rounded-[30px] px-10 py-5">
                 <p className="font-title text-sm text-content">👌🏻 Izzzi</p>
