@@ -66,7 +66,11 @@ module.exports = {
           light: "#2F2E2C",
           dark: "#2F2E2C",
         },
-        content: "#2F2E2C",
+        content: "var(--content)",
+        card: {
+          light: "var(--card-light)",
+        },
+        "border-light": "var(--border-light)",
       },
       fontFamily: {
         title: ["Mochiy Pop One", "sans-serif"],

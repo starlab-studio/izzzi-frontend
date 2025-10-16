@@ -51,9 +51,9 @@ const SubscriptionPage = () => {
   const superIzzziPlan = plans.find((plan) => plan.id === "super-izzzi");
 
   return (
-    <div className="min-h-screen bg-background-muted flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
 
-      <div className="relative bg-background-muted pt-24 pb-32">
+      <div className="relative bg-background pt-24 pb-32">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex flex-col items-center gap-8 relative">
             <div className="relative">
@@ -110,7 +110,7 @@ const SubscriptionPage = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-24">
+      <div className="max-w-7xl mx-auto px-4 py-24 bg-white">
         <PricingComparison
           onIzzziCtaClick={handleIzzziCta}
           onSuperIzzziCtaClick={handleSuperIzzziCta}
@@ -118,7 +118,7 @@ const SubscriptionPage = () => {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 pb-24">
+      <div className="max-w-7xl mx-auto px-4 pb-24 bg-white">
         <ContactSection onContactClick={handleContactClick} />
       </div>
 

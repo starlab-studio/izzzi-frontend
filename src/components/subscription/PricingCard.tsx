@@ -45,18 +45,15 @@ const PricingCard: React.FC<PricingCardProps> = ({
   return (
     <div
       className={`${
-        isPremium ? "bg-primary-light border-background-muted" : "bg-background-muted border-input-normal"
+        isPremium ? "bg-primary-light border-background" : "bg-card-light border-input-normal"
       } border rounded-lg px-[73px] py-[60px] flex flex-col gap-[60px] w-full max-w-[521px]`}
     >
-      {/* Header Section */}
       <div className="flex flex-col gap-10 w-full">
         <div className="flex flex-col gap-8 w-full">
-          {/* Badge */}
           <div className={`${isPremium ? "bg-secondary-dark" : "bg-white border border-input-normal"} rounded-[30px] px-10 py-5 inline-flex self-start`}>
             <p className="font-title text-sm text-content">{badge}</p>
           </div>
 
-          {/* Estimate Section or Price */}
           {estimateSection ? (
             estimateSection
           ) : (
@@ -68,7 +65,6 @@ const PricingCard: React.FC<PricingCardProps> = ({
             </div>
           )}
 
-          {/* CTA Button */}
           <Button
             className={`${
               isPremium
@@ -83,7 +79,6 @@ const PricingCard: React.FC<PricingCardProps> = ({
         </div>
       </div>
 
-      {/* Features Section */}
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-4">
           {features.map((feature, index) => (
@@ -99,7 +94,6 @@ const PricingCard: React.FC<PricingCardProps> = ({
           ))}
         </div>
 
-        {/* Additional Section */}
         {additionalSection && (
           <div className="flex flex-col gap-4">
             <p className="font-content text-xs font-bold text-content">
@@ -119,13 +113,12 @@ const PricingCard: React.FC<PricingCardProps> = ({
           </div>
         )}
 
-        {/* Details Button */}
         <Button
           variant="outline"
           className={`${
             isPremium
               ? "bg-primary-light border-content hover:bg-primary-light/90"
-              : "bg-background-muted border-input-normal hover:bg-background/90"
+              : "bg-card-light border-border-light hover:bg-background/90"
           } px-[26px] py-5 rounded-lg w-full`}
           onClick={onDetailsClick}
         >
