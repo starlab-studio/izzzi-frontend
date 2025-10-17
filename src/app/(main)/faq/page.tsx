@@ -4,144 +4,28 @@ import { useState, useCallback, useMemo } from "react";
 import { SearchBar } from "@/components/ui/searchbar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import HashtagSection from "@/components/layouts/hashtag";
+import { FAQItem, TabConfig, FAQCategory, FAQAnswer } from "@/types/faq";
+import { 
+  getFAQCategory, 
+  getGeneralFAQCategory, 
+  getTabbedFAQCategories 
+} from "@/data/faqData";
 
-interface FAQItem {
-  readonly id: string;
-  readonly question: string;
-  readonly answer: string | React.ReactNode;
-}
-
-interface TabConfig {
-  id: keyof typeof FAQ_DATA;
-  label: string;
-}
-
-const FAQ_DATA = {
-  general: [
-    {
-      id: "general-1",
-      question: "À quoi sert izzzi ?",
-      answer: "Izzzi permet de collecter les retours des étudiants en temps réel pour améliorer l'enseignement."
-    },
-    {
-      id: "general-2", 
-      question: "Quelle est la différence entre une \"matière\" et une \"classe\" ?",
-      answer: (
-        <ul className="list-disc list-inside space-y-1">
-          <li>Une classe correspond à un groupe d&apos;étudiants.</li>
-          <li>Une matière est un enseignement, associé à un intervenant. Une même classe peut regrouper plusieurs matières.</li>
-        </ul>
-      )
-    },
-    {
-      id: "general-3",
-      question: "Que peut-on faire avec les retours ?",
-      answer: (
-        <div>
-          <p className="mb-2">Tous les retours sont centralisés dans un dashboard clair et interactif. Vous pouvez :</p>
-          <ul className="list-disc list-inside space-y-1">
-            <li>les filtrer par matière ou type de réponse,</li>
-            <li>les exporter en un clic,</li>
-            <li>générer un QR code pour faciliter l&apos;accès au formulaire,</li>
-            <li>relancer les étudiants depuis la plateforme,</li>
-            <li>recevoir des alertes automatiques en cas de signaux faibles (positifs ou négatifs) dans les retours.</li>
-          </ul>
-        </div>
-      )
-    },
-    {
-      id: "general-4",
-      question: "Les retours sont-ils vraiment anonymes ?",
-      answer: "Oui. Par défaut, tous les retours sont anonymes. Dans l'offre Super Izzzi, l'étudiant peut toutefois choisir de lever l'anonymat s'il le souhaite pour un message."
-    }
-  ],
-  usage: [
-    {
-      id: "usage-1",
-      question: "Comment créer un nouveau cours ?",
-      answer: "Pour créer un nouveau cours, rendez-vous dans votre dashboard et cliquez sur 'Nouveau cours'. Vous pourrez ensuite configurer les paramètres et inviter vos étudiants."
-    },
-    {
-      id: "usage-2", 
-      question: "Comment partager un questionnaire avec mes étudiants ?",
-      answer: "Une fois votre cours créé, vous pouvez générer un QR code ou un lien de partage directement depuis votre dashboard. Les étudiants peuvent scanner le QR code ou cliquer sur le lien pour accéder au questionnaire."
-    },
-    {
-      id: "usage-3",
-      question: "Puis-je utiliser izzzi pendant le cours ?",
-      answer: "Oui, izzzi est conçu pour être utilisé en temps réel pendant vos cours. Les étudiants peuvent donner leurs retours instantanément, et vous pouvez voir les résultats en direct."
-    }
-  ],
-  fonctionnalites: [
-    {
-      id: "func-1",
-      question: "Quelles sont les fonctionnalités du dashboard ?",
-      answer: (
-        <div>
-          <p className="mb-2">Le dashboard vous permet de :</p>
-          <ul className="list-disc list-inside space-y-1">
-            <li>Visualiser tous vos retours en temps réel</li>
-            <li>Filtrer par matière, classe ou période</li>
-            <li>Exporter les données en PDF ou Excel</li>
-            <li>Générer des QR codes pour vos questionnaires</li>
-            <li>Recevoir des alertes automatiques</li>
-          </ul>
-        </div>
-      )
-    },
-    {
-      id: "func-2",
-      question: "Comment fonctionnent les alertes automatiques ?",
-      answer: "Les alertes se déclenchent automatiquement quand izzzi détecte des signaux faibles dans les retours (positifs ou négatifs). Vous recevez une notification par email pour vous permettre d'agir rapidement."
-    },
-    {
-      id: "func-3",
-      question: "Puis-je personnaliser les questionnaires ?",
-      answer: "Actuellement, les questionnaires sont standardisés pour garantir une cohérence dans l'analyse. La personnalisation des questionnaires est prévue dans une prochaine mise à jour."
-    }
-  ],
-  donnees: [
-    {
-      id: "data-1",
-      question: "Les retours sont-ils vraiment anonymes ?",
-      answer: "Oui. Par défaut, tous les retours sont anonymes. Dans l'offre Super Izzzi, l'étudiant peut toutefois choisir de lever l'anonymat s'il le souhaite pour un message."
-    },
-    {
-      id: "data-2",
-      question: "Comment sont stockées mes données ?",
-      answer: "Vos données sont stockées de manière sécurisée sur des serveurs européens conformes au RGPD. Nous ne partageons jamais vos données avec des tiers sans votre consentement explicite."
-    },
-    {
-      id: "data-3",
-      question: "Puis-je supprimer mes données ?",
-      answer: "Oui, vous pouvez demander la suppression de vos données à tout moment en contactant notre équipe. Nous nous engageons à traiter votre demande dans les plus brefs délais."
-    }
-  ],
-  administratif: [
-    {
-      id: "admin-1",
-      question: "Comment gérer les accès de mon équipe ?",
-      answer: "En tant qu'administrateur, vous pouvez inviter des membres de votre équipe et définir leurs permissions. Chaque membre peut avoir des droits différents selon son rôle."
-    },
-    {
-      id: "admin-2",
-      question: "Comment facturer l'utilisation de izzzi ?",
-      answer: "La facturation se fait selon le nombre d'utilisateurs actifs et de questionnaires envoyés. Vous pouvez consulter votre consommation en temps réel dans votre espace administrateur."
-    },
-    {
-      id: "admin-3",
-      question: "Puis-je intégrer izzzi avec mon LMS existant ?",
-      answer: "Oui, izzzi propose des intégrations avec les principaux LMS (Moodle, Canvas, etc.). Contactez notre équipe pour configurer l'intégration selon vos besoins."
-    }
-  ]
-} as const;
-
-const FAQ_TABS: TabConfig[] = [
-  { id: "usage", label: "Usage" },
-  { id: "fonctionnalites", label: "Fonctionnalités" },
-  { id: "donnees", label: "Données & confidentialité" },
-  { id: "administratif", label: "Gestion administrative" }
-] as const;
+const renderFAQAnswer = (answer: FAQAnswer) => {
+  if (typeof answer === 'string') {
+    return <p>{answer}</p>;
+  }
+  return (
+    <div>
+      <p className="mb-2">{answer.paragraph}</p>
+      <ul className="list-disc list-inside space-y-1">
+        {answer.list.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 const FAQAccordionItem = ({ item }: { item: FAQItem }) => (
   <AccordionItem value={item.id} className="w-full">
@@ -150,11 +34,7 @@ const FAQAccordionItem = ({ item }: { item: FAQItem }) => (
     </AccordionTrigger>
     <AccordionContent>
       <div className="font-content text-sm sm:text-base leading-relaxed text-content">
-        {typeof item.answer === 'string' ? (
-          <p>{item.answer}</p>
-        ) : (
-          item.answer
-        )}
+        {renderFAQAnswer(item.answer)}
       </div>
     </AccordionContent>
   </AccordionItem>
@@ -167,7 +47,7 @@ const FAQTabButton = ({
 }: { 
   tab: TabConfig; 
   isActive: boolean; 
-  onClick: (tabId: keyof typeof FAQ_DATA) => void;
+  onClick: (tabId: string) => void;
 }) => (
   <button
     type="button"
@@ -187,14 +67,14 @@ const FAQTabButton = ({
 );
 
 
-const GeneralFAQSection = ({ items }: { items: readonly FAQItem[] }) => (
+const GeneralFAQSection = ({ category }: { category: FAQCategory }) => (
   <section className="py-6 sm:py-8 lg:py-10">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <h2 className="font-title text-lg sm:text-xl lg:text-2xl leading-tight text-content mb-6 sm:mb-8 text-left">
-        Questions fréquentes
+        {category.label}
       </h2>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {items.map((item) => (
+        {category.items.map((item) => (
           <Accordion key={item.id} type="single" collapsible role="listitem">
             <FAQAccordionItem item={item} />
           </Accordion>
@@ -206,12 +86,14 @@ const GeneralFAQSection = ({ items }: { items: readonly FAQItem[] }) => (
 
 const TabbedFAQSection = ({ 
   activeTab, 
-  currentFAQItems, 
-  handleTabChange 
+  currentCategory, 
+  handleTabChange,
+  tabbedCategories
 }: { 
-  activeTab: keyof typeof FAQ_DATA;
-  currentFAQItems: readonly FAQItem[];
-  handleTabChange: (tabId: keyof typeof FAQ_DATA) => void;
+  activeTab: string;
+  currentCategory: FAQCategory | undefined;
+  handleTabChange: (tabId: string) => void;
+  tabbedCategories: FAQCategory[];
 }) => (
   <section className="py-6 sm:py-8 lg:py-10">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -224,11 +106,11 @@ const TabbedFAQSection = ({
         role="tablist" 
         aria-label="Catégories de questions"
       >
-        {FAQ_TABS.map((tab) => (
+        {tabbedCategories.map((category) => (
           <FAQTabButton
-            key={tab.id}
-            tab={tab}
-            isActive={activeTab === tab.id}
+            key={category.id}
+            tab={{ id: category.id, label: category.label }}
+            isActive={activeTab === category.id}
             onClick={handleTabChange}
           />
         ))}
@@ -240,7 +122,7 @@ const TabbedFAQSection = ({
         aria-labelledby={`tab-${activeTab}`}
         className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6"
       >
-        {currentFAQItems.map((item) => (
+        {currentCategory?.items.map((item) => (
           <Accordion key={item.id} type="single" collapsible role="listitem">
             <FAQAccordionItem item={item} />
           </Accordion>
@@ -251,14 +133,14 @@ const TabbedFAQSection = ({
 );
 
 export default function FAQ() {
-  const [activeTab, setActiveTab] = useState<keyof typeof FAQ_DATA>("usage");
+  const tabbedCategories = useMemo(() => getTabbedFAQCategories(), []);
+  const [activeTab, setActiveTab] = useState<string>(tabbedCategories[0]?.id || "");
 
-  const handleTabChange = useCallback((tabId: keyof typeof FAQ_DATA) => {
+  const handleTabChange = useCallback((tabId: string) => {
     setActiveTab(tabId);
   }, []);
-
-  const currentFAQItems = useMemo(() => FAQ_DATA[activeTab], [activeTab]);
-  const generalFAQItems = useMemo(() => FAQ_DATA.general, []);
+  const generalCategory = useMemo(() => getGeneralFAQCategory(), []);
+  const currentCategory = useMemo(() => getFAQCategory(activeTab), [activeTab]);
 
   return (
     <main>
@@ -267,7 +149,6 @@ export default function FAQ() {
           <h1 className="font-title text-[32px] leading-tight text-content mb-4 sm:mb-6">
             Comment peut-on vous aider ?
           </h1>
-          
           <div className="flex justify-center">
             <SearchBar 
               placeholder="Tapez votre recherche ici"
@@ -277,11 +158,12 @@ export default function FAQ() {
         </div>
       </header>
       <section className="bg-white">
-        <GeneralFAQSection items={generalFAQItems} />
+        {generalCategory && <GeneralFAQSection category={generalCategory} />}
         <TabbedFAQSection 
           activeTab={activeTab}
-          currentFAQItems={currentFAQItems}
+          currentCategory={currentCategory}
           handleTabChange={handleTabChange}
+          tabbedCategories={tabbedCategories}
         />
         <HashtagSection />
       </section>
