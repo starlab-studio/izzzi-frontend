@@ -9,6 +9,39 @@ module.exports = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
+    container: {
+      center: true,
+      padding: {
+        DEFAULT: "1rem",
+        sm: "1rem",
+        md: "2rem",
+        lg: "2rem",
+        xl: "2rem",
+        "2xl": "2rem",
+        "3xl": "2rem",
+      },
+    },
+    colors: {
+      primary: {
+        light: "#F69D04",
+        dark: "#F26103",
+      },
+      secondary: {
+        light: "#FFF9D8",
+        dark: "#FFE552",
+      },
+      tertiary: "#106721",
+      quaternary: {
+        light: "#2F2E2C",
+        dark: "#2F2E2C",
+      },
+      background: {
+        DEFAULT: "#F4F4F4",
+        10: "#EAEAE9",
+      },
+      content: "#2F2E2C",
+      white: "#FFFFFF",
+    },
     extend: {
       spacing: {
         128: "32rem",
@@ -84,6 +117,11 @@ module.exports = {
       },
       fontWeight: {
         regular: 400,
+        semibold: 600,
+      },
+      screens: {
+        "2xl": "1440px",
+        "3xl": "1728px",
       },
       fontSize: {
         title: "58px",

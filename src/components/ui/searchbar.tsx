@@ -28,7 +28,7 @@ export function SearchBar({
     disabled,
     width,
     height,
-    }: SearchBarProps) {
+}: SearchBarProps) {
     const [internalValue, setInternalValue] = React.useState(defaultValue ?? "")
     const isControlled = value !== undefined
     const currentValue = isControlled ? value! : internalValue
@@ -59,8 +59,8 @@ export function SearchBar({
     return (
         <form
             onSubmit={handleSubmit}
-            className={cn("relative", containerClassName)}
-            style={{ width: width ?? 425 }}
+            className={cn("relative w-full", containerClassName)}
+            style={width ? { width } : undefined}
         >
             <button
                 type="submit"

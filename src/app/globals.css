@@ -100,3 +100,32 @@
 .animate-accordion-up {
   animation: accordion-up 0.2s ease-out;
 }
+
+@keyframes orange-ribbon {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+.orange-ribbon {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  animation: orange-ribbon 20s linear infinite;
+}
+.marquee {
+  overflow: hidden;
+}
+.marquee__inner {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  gap: 2rem;
+  animation: marquee-scroll 30s linear infinite;
+}
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
