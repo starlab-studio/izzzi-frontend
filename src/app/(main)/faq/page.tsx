@@ -56,10 +56,10 @@ const FAQTabButton = ({
     aria-selected={isActive}
     aria-controls={`tabpanel-${tab.id}`}
     id={`tab-${tab.id}`}
-    className={`font-content text-sm sm:text-base text-content pb-2 px-1 sm:px-2 transition-colors whitespace-nowrap ${
+    className={`font-content text-sm sm:text-base text-content transition-colors whitespace-nowrap inline-block leading-none ${
       isActive
-        ? "border-b-2 border-black font-bold"
-        : "hover:text-gray-700"
+        ? "border-b-2 border-black font-bold relative"
+        : ""
     }`}
   >
     {tab.label}
@@ -73,12 +73,21 @@ const GeneralFAQSection = ({ category }: { category: FAQCategory }) => (
       <h2 className="font-title text-lg sm:text-xl lg:text-2xl leading-tight text-content mb-6 sm:mb-8 text-left">
         {category.label}
       </h2>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {category.items.map((item) => (
-          <Accordion key={item.id} type="single" collapsible role="listitem">
-            <FAQAccordionItem item={item} />
-          </Accordion>
-        ))}
+      <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+        <div className="flex-1 space-y-5">
+          {category.items.filter((_, index) => index % 2 === 0).map((item) => (
+            <Accordion key={item.id} type="single" collapsible>
+              <FAQAccordionItem item={item} />
+            </Accordion>
+          ))}
+        </div>
+        <div className="flex-1 space-y-5">
+          {category.items.filter((_, index) => index % 2 === 1).map((item) => (
+            <Accordion key={item.id} type="single" collapsible>
+              <FAQAccordionItem item={item} />
+            </Accordion>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -120,13 +129,22 @@ const TabbedFAQSection = ({
         role="tabpanel" 
         id={`tabpanel-${activeTab}`}
         aria-labelledby={`tab-${activeTab}`}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6"
+        className="flex flex-col lg:flex-row gap-4 sm:gap-6"
       >
-        {currentCategory?.items.map((item) => (
-          <Accordion key={item.id} type="single" collapsible role="listitem">
-            <FAQAccordionItem item={item} />
-          </Accordion>
-        ))}
+        <div className="flex-1 space-y-5">
+          {currentCategory?.items.filter((_, index) => index % 2 === 0).map((item) => (
+            <Accordion key={item.id} type="single" collapsible>
+              <FAQAccordionItem item={item} />
+            </Accordion>
+          ))}
+        </div>
+        <div className="flex-1 space-y-5">
+          {currentCategory?.items.filter((_, index) => index % 2 === 1).map((item) => (
+            <Accordion key={item.id} type="single" collapsible>
+              <FAQAccordionItem item={item} />
+            </Accordion>
+          ))}
+        </div>
       </div>
     </div>
   </section>
