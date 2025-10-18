@@ -35,8 +35,8 @@ const PricingSlider: React.FC<PricingSliderProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-8 w-full">
-      <div className="relative w-full">
+    <div className="flex flex-col gap-8 md:gap-10 w-full">
+      <div className="relative w-full pb-12">
         <div className="relative h-2 bg-secondary-light rounded-lg">
           <div
             className="absolute h-2 bg-primary-dark rounded-lg"
@@ -62,11 +62,11 @@ const PricingSlider: React.FC<PricingSliderProps> = ({
         />
 
         <div
-          className="absolute top-0 -translate-x-1/2 -translate-y-full mb-2"
+          className="absolute top-0 -translate-x-1/2 -translate-y-full -mt-2"
           style={{ left: `${((value - 1) / 19) * 100}%` }}
         >
           <div className="bg-primary-dark rounded-[40px] px-3.5 py-1.5 whitespace-nowrap">
-            <p className="font-content text-sm font-bold text-secondary-light">
+            <p className="font-content text-base md:text-sm font-bold text-secondary-light">
               {value} {value === 1 ? "classe" : "classes"}
             </p>
           </div>
@@ -77,7 +77,7 @@ const PricingSlider: React.FC<PricingSliderProps> = ({
           style={{ left: `${((value - 1) / 19) * 100}%` }}
         />
 
-        <div className="flex justify-between mt-3 px-0.5 relative">
+        <div className="flex justify-between mt-4 px-0.5 relative">
           {markers.map((marker) => (
             <p
               key={marker}

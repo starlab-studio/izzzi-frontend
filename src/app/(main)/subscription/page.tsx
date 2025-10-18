@@ -53,31 +53,31 @@ const SubscriptionPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col">
 
-      <div className="relative bg-background pt-24 pb-32">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex flex-col items-center gap-8 relative">
+      <div className="relative bg-background pt-16 md:pt-24 pb-20 md:pb-32">
+        <div className="max-w-7xl mx-auto px-5 md:px-4">
+          <div className="flex flex-col items-start md:items-center gap-[30px] md:gap-8 relative">
             <div className="relative">
-              <h1 className="font-title text-2xl sm:text-3xl md:text-subtitle text-content text-center">
+              <h1 className="font-title text-lg md:text-subtitle text-content text-left md:text-center">
                 Deux plans. Zéro friction.
               </h1>
-              <div className="absolute top-3 -right-10 sm:top-4 sm:-right-16 md:top-6 md:-right-24 rotate-[13deg]">
+              <div className="absolute top-0 right-0 translate-x-full -translate-y-1/3 md:top-6 md:-right-24 rotate-[13deg]">
                 <Image
                   src="/images/arrowPlan.svg"
                   alt=""
                   width={70}
                   height={72}
-                  className="w-[35px] h-[36px] sm:w-[50px] sm:h-[51px] md:w-[70px] md:h-[72px]"
+                  className="w-[69px] h-[72px] md:w-[70px] md:h-[72px]"
                 />
               </div>
             </div>
 
-            <p className="font-content text-base text-content text-center max-w-[380px]">
+            <p className="font-content text-base text-content text-left md:text-center md:max-w-[380px]">
               Commencez gratuitement et passez au niveau supérieur quand vous êtes prêts.
             </p>
 
             <PricingSwitch selected={billingPeriod} onChange={setBillingPeriod} />
 
-            <div className="flex gap-5 items-start mt-8 w-full justify-center flex-wrap lg:flex-nowrap">
+            <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start mt-[17px] md:mt-8 w-full md:justify-center">
               {izzziPlan && (
                 <PricingCard
                   {...izzziPlan}
@@ -90,7 +90,7 @@ const SubscriptionPage = () => {
                 <PricingCard
                   {...superIzzziPlan}
                   estimateSection={
-                    <div className="flex flex-col gap-8">
+                    <div className="flex flex-col gap-8 md:gap-10">
                       <p className="font-content text-base font-bold text-content">
                         Estimez le prix de votre abonnement
                       </p>
@@ -110,7 +110,7 @@ const SubscriptionPage = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-5 md:px-4 py-[30px] md:py-24 bg-white">
         <PricingComparison
           onIzzziCtaClick={handleIzzziCta}
           onSuperIzzziCtaClick={handleSuperIzzziCta}
@@ -118,7 +118,7 @@ const SubscriptionPage = () => {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 pb-24 bg-white">
+      <div className="max-w-7xl mx-auto px-5 md:px-4 pb-[30px] md:pb-24 bg-white">
         <ContactSection onContactClick={handleContactClick} />
       </div>
 
