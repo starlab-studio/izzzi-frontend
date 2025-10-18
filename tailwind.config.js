@@ -39,6 +39,7 @@ module.exports = {
       },
       content: "#2F2E2C",
       white: "#FFFFFF",
+      black: "#000000",
     },
     extend: {
       spacing: {
