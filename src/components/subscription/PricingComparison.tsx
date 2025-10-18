@@ -40,34 +40,34 @@ const PricingComparison: React.FC<PricingComparisonProps> = ({
   ];
 
   return (
-    <div className="flex flex-col gap-8 md:gap-[50px] w-full">
-      <h2 className="font-title text-2xl md:text-subtitle text-content">Comparez nos plans</h2>
+    <div className="flex flex-col gap-[30px] md:gap-[50px] w-full">
+      <h2 className="font-title text-[26px] md:text-subtitle text-content">Comparez nos plans</h2>
       
-      <div className="md:hidden flex items-center gap-4 w-full">
+      <div className="md:hidden flex items-center gap-4 w-full max-w-full">
         <button
           onClick={() => setSelectedPlan("izzzi")}
           className={`${
             selectedPlan === "izzzi"
               ? "bg-content text-white"
-              : "bg-background-muted border border-input-normal text-content"
+              : "bg-card-light border border-input-normal text-content"
           } rounded-[30px] px-[18px] py-4 transition-colors flex-1`}
         >
-          <p className="font-title text-sm text-center">👌🏻 Izzzi</p>
+          <p className="font-title text-sm text-center whitespace-nowrap">👌🏻 Izzzi</p>
         </button>
         <button
           onClick={() => setSelectedPlan("superIzzzi")}
           className={`${
             selectedPlan === "superIzzzi"
               ? "bg-content text-white"
-              : "bg-background-muted border border-input-normal text-content"
+              : "bg-card-light border border-input-normal text-content"
           } rounded-[30px] px-[18px] py-4 transition-colors flex-1`}
         >
-          <p className="font-title text-sm text-center">🙌 Super Izzzi</p>
+          <p className="font-title text-sm text-center whitespace-nowrap">🙌 Super Izzzi</p>
         </button>
       </div>
 
       <div className="md:hidden bg-white border border-input-normal rounded-lg overflow-hidden">
-        <div className="bg-background-muted border-b border-input-normal px-6 py-8">
+        <div className="bg-card-light border-b border-input-normal px-6 py-8">
           <div className="flex flex-col gap-[18px] items-center">
             <div className="bg-white border border-input-normal rounded-[30px] px-10 py-5">
               <p className="font-title text-sm text-content">
