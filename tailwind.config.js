@@ -7,6 +7,40 @@ module.exports = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
+    container: {
+      center: true,
+      padding: {
+        DEFAULT: "1rem",
+        sm: "1rem",
+        md: "2rem",
+        lg: "2rem",
+        xl: "2rem",
+        "2xl": "2rem",
+        "3xl": "2rem",
+      },
+    },
+    colors: {
+      primary: {
+        light: "#F69D04",
+        dark: "#F26103",
+      },
+      secondary: {
+        light: "#FFF9D8",
+        dark: "#FFE552",
+      },
+      tertiary: "#106721",
+      quaternary: {
+        light: "#2F2E2C",
+        dark: "#2F2E2C",
+      },
+      background: {
+        DEFAULT: "#F4F4F4",
+        10: "#EAEAE9",
+      },
+      content: "#2F2E2C",
+      white: "#FFFFFF",
+      black: "#000000",
+    },
     extend: {
       spacing: {
         128: "32rem",
@@ -14,50 +48,46 @@ module.exports = {
       },
       borderRadius: {
         "4xl": "2rem",
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "0.5rem",
+        md: "0.375rem",
+        sm: "0.25rem",
       },
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: "#F4F4F4",
+        foreground: "#0A0A0A",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "var(--primary-foreground)",
-          light: "var(--primary-light)",
-          dark: "var(--primary-dark)",
+          foreground: "#FAFAFA",
+          light: "#F69D04",
+          dark: "#F26103",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "var(--secondary-foreground)",
-          light: "var(--secondary-light)",
-          dark: "var(--secondary-dark)",
+          foreground: "#171717",
+          light: "#FFF9D8",
+          dark: "#FFE552",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "var(--muted-foreground)",
+          foreground: "#737373",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "var(--accent-foreground)",
+          foreground: "#171717",
         },
         destructive: {
-          DEFAULT: "var(--destructive)",
-          foreground: "var(--destructive-foreground)",
+          DEFAULT: "#EF4444",
+          foreground: "#FAFAFA",
         },
-        border: "var(--border)",
+        border: "#E5E5E5",
         input: {
-          DEFAULT: "var(--input)",
-          normal: "var(--input-normal)",
-          error: "var(--input-error)",
+          DEFAULT: "#E5E5E5",
+          normal: "#E0E0E0",
+          error: "#FF0000",
         },
-        ring: "var(--ring)",
-        tertiary: "var(--tertiary)",
+        ring: "#0A0A0A",
+        tertiary: "#106721",
         quaternary: {
-          light: "var(--content)",
-          dark: "var(--content)",
+          light: "#2F2E2C",
+          dark: "#2F2E2C",
         },
-        content: "var(--content)",
+        content: "#2F2E2C",
       },
       fontFamily: {
         title: ["Mochiy Pop One", "sans-serif"],
@@ -66,6 +96,11 @@ module.exports = {
       },
       fontWeight: {
         regular: 400,
+        semibold: 600,
+      },
+      screens: {
+        "2xl": "1440px",
+        "3xl": "1728px",
       },
       fontSize: {
         title: "58px",
