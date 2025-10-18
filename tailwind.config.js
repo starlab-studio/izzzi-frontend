@@ -1,5 +1,3 @@
-const { error } = require('console');
-
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ["class"],
@@ -49,66 +47,46 @@ module.exports = {
       },
       borderRadius: {
         "4xl": "2rem",
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "0.5rem",
+        md: "0.375rem",
+        sm: "0.25rem",
       },
       colors: {
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
+        background: "#F4F4F4",
+        foreground: "#0A0A0A",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          foreground: "#FAFAFA",
           light: "#F69D04",
           dark: "#F26103",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
+          foreground: "#171717",
           light: "#FFF9D8",
           dark: "#FFE552",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          foreground: "#737373",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+          foreground: "#171717",
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: "#EF4444",
+          foreground: "#FAFAFA",
         },
-        border: "hsl(var(--border))",
+        border: "#E5E5E5",
         input: {
-          DEFAULT: "hsl(var(--input))",
+          DEFAULT: "#E5E5E5",
           normal: "#E0E0E0",
-          error: "#F26103",
+          error: "#FF0000",
         },
-        ring: "hsl(var(--ring))",
-        chart: {
-          1: "hsl(var(--chart-1))",
-          2: "hsl(var(--chart-2))",
-          3: "hsl(var(--chart-3))",
-          4: "hsl(var(--chart-4))",
-          5: "hsl(var(--chart-5))",
-        },
+        ring: "#0A0A0A",
         tertiary: "#106721",
         quaternary: {
           light: "#2F2E2C",
           dark: "#2F2E2C",
         },
         content: "#2F2E2C",
-        "background-muted": "#F4F4F4",
       },
       fontFamily: {
         title: ["Mochiy Pop One", "sans-serif"],

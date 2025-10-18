@@ -20,7 +20,7 @@ const HashtagSection = () => {
           />
           <HashTag 
             text="IA + education = <3" 
-            style="bg-background-muted border border-gray-200"
+            style="bg-background border border-gray-200"
             className="animate-hashtag-float-b [animation-delay:200ms]"
           />
         </div>
