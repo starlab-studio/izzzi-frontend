@@ -14,9 +14,9 @@ const Header = () => {
   const isSubscriptionPage = pathname === "/subscription";
 
   return (
-    <nav className="sticky top-0 left-0 w-full z-50 py-4 px-3 md:px-5 lg:px-6">
-      <div className="mx-auto max-w-7xl w-full">
-        <div className="w-full bg-white flex items-center justify-between px-5 md:px-6 lg:px-8 py-5 rounded-lg shadow-sm">
+    <nav className="sticky top-0 left-0 w-full z-[100] bg-background py-4 px-3 md:px-5 lg:px-6">
+      <div className="mx-auto max-w-7xl w-full flex items-center justify-between">
+        <div className="w-full flex items-center justify-between px-4 md:px-6 lg:px-8 py-5 md:py-4 rounded-xl md:rounded-none">
           <Link href="/" className="inline-flex items-center gap-2">
             <Image
               src={images.LogoHeader}
@@ -28,48 +28,44 @@ const Header = () => {
             />
           </Link>
 
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden md:flex items-center gap-4">
             <Link
               href="/subscription"
-              className={`relative inline-block font-content text-base font-bold text-content hover:text-primary-dark transition-colors ${
-                isSubscriptionPage
-                  ? 'after:content-[""] after:absolute after:left-0 after:bottom-[-8px] after:w-full after:h-[3px] after:bg-primary-dark after:rounded-full'
-                  : ""
-              }`}
+              className="relative inline-block text-sm font-medium underline-offset-4 hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
             >
               Nos tarifs
             </Link>
 
-            <div className="flex items-center gap-5">
-              <Button
-                className="bg-secondary-dark hover:bg-secondary-dark/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
-                asChild
-              >
-                <Link href="/signup" className="flex items-center gap-[29px]">
-                  S&rsquo;inscrire
-                  <MoveUpRight className="w-4 h-4" />
-                </Link>
-              </Button>
+            <Button
+              variant="secondary"
+              className="bg-secondary-dark text-black hover:bg-secondary-light hover:border hover:border-solid hover:border-secondary-dark"
+              asChild
+            >
+              <Link href="/signup">
+                S&rsquo;inscrire
+                <MoveUpRight />
+              </Link>
+            </Button>
 
-              <Button
-                variant="outline"
-                className="bg-background border-border-light hover:bg-background/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
-                asChild
-              >
-                <Link href="/login" className="flex items-center gap-[29px]">
-                  Se connecter
-                  <MoveUpRight className="w-4 h-4" />
-                </Link>
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              className="bg-background text-black hover:!bg-gris-10 hover:!text-black"
+              asChild
+            >
+              <Link href="/login">
+                Se connecter
+                <MoveUpRight />
+              </Link>
+            </Button>
           </div>
 
           <Button
-            className="md:hidden bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm px-4 py-3 rounded-lg"
+            variant="secondary"
+            className="md:hidden bg-secondary-dark text-black hover:bg-secondary-light"
             onClick={() => setOpen(true)}
           >
             MENU
-            <Menu className="w-4 h-4" />
+            <Menu />
           </Button>
         </div>
 
@@ -79,10 +75,10 @@ const Header = () => {
               className="absolute inset-0 bg-black/40"
               onClick={() => setOpen(false)}
             />
-            <div className="absolute right-0 top-0 h-full w-full bg-white shadow-lg py-6 px-4">
-              <div className="mx-auto max-w-7xl w-full px-6 flex flex-col gap-6 items-center">
+            <div className="absolute right-0 top-0 h-full w-full bg-background shadow-lg py-6 px-2 md:px-3 lg:px-4">
+              <div className="mx-auto max-w-7xl w-full px-10 md:px-5 lg:px-6 flex flex-col gap-4 items-center">
                 <button
-                  className="self-end font-content text-sm font-medium text-content"
+                  className="self-end text-sm font-medium"
                   onClick={() => setOpen(false)}
                 >
                   Fermer
@@ -90,42 +86,29 @@ const Header = () => {
 
                 <Link
                   href="/subscription"
-                  className={`font-content text-base font-bold text-content w-full text-center ${
-                    isSubscriptionPage
-                      ? "underline decoration-primary-dark decoration-[3px] underline-offset-4"
-                      : ""
-                  }`}
+                  className="text-base font-medium w-full text-center underline-offset-4 hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
                   onClick={() => setOpen(false)}
                 >
                   Nos tarifs
                 </Link>
 
                 <Button
-                  className="w-full bg-secondary-dark hover:bg-secondary-dark/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
+                  variant="secondary"
+                  className="w-full bg-secondary-dark text-black hover:bg-secondary-light hover:border hover:border-solid hover:border-secondary-dark"
                   asChild
                 >
-                  <Link
-                    href="/signup"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-center gap-[29px]"
-                  >
+                  <Link href="/signup" onClick={() => setOpen(false)}>
                     S&rsquo;inscrire
-                    <MoveUpRight className="w-4 h-4" />
                   </Link>
                 </Button>
 
                 <Button
                   variant="outline"
-                  className="w-full bg-background border-border-light hover:bg-background/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
+                  className="w-full bg-background text-black hover:!bg-gris-10 hover:!text-black"
                   asChild
                 >
-                  <Link
-                    href="/login"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-center gap-[29px]"
-                  >
+                  <Link href="/login" onClick={() => setOpen(false)}>
                     Se connecter
-                    <MoveUpRight className="w-4 h-4" />
                   </Link>
                 </Button>
               </div>
