@@ -6,34 +6,6 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: #F4F4F4;
-    --foreground: #0A0A0A;
-    --primary-foreground: #FAFAFA;
-    --secondary-foreground: #171717;
-    --muted-foreground: #737373;
-    --accent-foreground: #171717;
-    --destructive: #EF4444;
-    --destructive-foreground: #FAFAFA;
-    --border: #E5E5E5;
-    --input: #E5E5E5;
-    --ring: #0A0A0A;
-    --radius: 0.5rem;
-    --primary-light: #F69D04;
-    --primary-dark: #F26103;
-    --secondary-light: #FFF9D8;
-    --secondary-dark: #FFE552;
-    --input-normal: #E0E0E0;
-    --input-error: #FF0000;
-    --tertiary: #106721;
-    --content: #2F2E2C;
-    --card-light: #FBFBFB;
-    --border-light: #EAEAE9;
-   
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
@@ -71,4 +43,33 @@
 
 .animate-accordion-up {
   animation: accordion-up 0.2s ease-out;
+}
+
+@keyframes orange-ribbon {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+.orange-ribbon {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  animation: orange-ribbon 20s linear infinite;
+}
+.marquee {
+  overflow: hidden;
+}
+.marquee__inner {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  gap: 2rem;
+  animation: marquee-scroll 30s linear infinite;
+}
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
