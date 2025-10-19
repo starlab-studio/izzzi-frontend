@@ -19,28 +19,6 @@ module.exports = {
         "3xl": "2rem",
       },
     },
-    colors: {
-      primary: {
-        light: "#F69D04",
-        dark: "#F26103",
-      },
-      secondary: {
-        light: "#FFF9D8",
-        dark: "#FFE552",
-      },
-      tertiary: "#106721",
-      quaternary: {
-        light: "#2F2E2C",
-        dark: "#2F2E2C",
-      },
-      background: {
-        DEFAULT: "#F4F4F4",
-        10: "#EAEAE9",
-      },
-      content: "#2F2E2C",
-      white: "#FFFFFF",
-      black: "#000000",
-    },
     extend: {
       spacing: {
         128: "32rem",
