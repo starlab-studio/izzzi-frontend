@@ -19,38 +19,14 @@ module.exports = {
         "3xl": "2rem",
       },
     },
-    colors: {
-      primary: {
-        light: "#F69D04",
-        dark: "#F26103",
-      },
-      secondary: {
-        light: "#FFF9D8",
-        dark: "#FFE552",
-      },
-      tertiary: "#106721",
-      quaternary: {
-        light: "#2F2E2C",
-        dark: "#2F2E2C",
-      },
-      background: {
-        DEFAULT: "#F4F4F4",
-        10: "#EAEAE9",
-      },
-      content: "#2F2E2C",
-      white: "#FFFFFF",
-      black: "#000000",
-    },
     extend: {
       spacing: {
         128: "32rem",
         144: "36rem",
       },
       borderRadius: {
-        "4xl": "2rem",
-        lg: "0.5rem",
-        md: "0.375rem",
-        sm: "0.25rem",
+        "8px": "8px",
+        "18px": "18px",
       },
       colors: {
         background: "#F4F4F4",
@@ -76,6 +52,9 @@ module.exports = {
           foreground: "#FAFAFA",
         },
         border: "#E5E5E5",
+        form: {
+          border: "#EAEAE9",
+        },
         input: {
           DEFAULT: "#E5E5E5",
           normal: "#E0E0E0",
@@ -93,14 +72,26 @@ module.exports = {
         title: ["Mochiy Pop One", "sans-serif"],
         content: ["Poppins", "sans-serif"],
         fantasy: ["Pecita", "sans-serif"],
+        roboto: ["Roboto", "sans-serif"],
       },
       fontWeight: {
         regular: 400,
         semibold: 600,
       },
       screens: {
+        sm: "640px",
+        md: "768px",
+        lg: "1024px",
+        xl: "1280px",
         "2xl": "1440px",
         "3xl": "1728px",
+      },
+      height: {
+        input: "49px",
+      },
+      maxWidth: {
+        "custom-xl": "1728px",
+        "auth-form": "438px",
       },
       fontSize: {
         title: "58px",
