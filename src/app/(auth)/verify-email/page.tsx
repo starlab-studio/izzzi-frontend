@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+
 import {
   Card,
   CardContent,
@@ -10,17 +13,29 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
 import images from "@/constants/images";
 
+import { useAuthStore } from "@/store/auth.store";
+
 function VerifyEmail() {
+  const router = useRouter();
+  const { fromSuccessRegister, setFromSuccessRegister } = useAuthStore();
   const handleResendEmail = () => {
-    // Logique pour renvoyer l'email de vérification
+    // TODO : Logique pour renvoyer l'email de vérification
     console.log("Resending verification email...");
   };
 
+  useEffect(() => {
+    if (!fromSuccessRegister) router.replace("/signup");
+    setFromSuccessRegister(false);
+  }, [fromSuccessRegister, router, setFromSuccessRegister]);
+
+  if (!fromSuccessRegister) return null;
+
   return (
     <div className="min-h-screen max-w-custom-xl bg-background">
-      <div className="container flex justify-center items-center py-10">
+      <div className="container mx-auto flex justify-center items-center py-10">
         <div className="w-full flex flex-col justify-center items-center gap-10">
           <Image
             src={images.LogoHeader}
@@ -49,7 +64,7 @@ function VerifyEmail() {
                 </svg>
               </div>
               <CardTitle className="text-2xl font-bold">
-                Vérifiez votre email
+                Confirmez votre inscription
               </CardTitle>
               <CardDescription className="text-base">
                 Nous avons envoyé un lien de vérification à votre adresse email
@@ -63,8 +78,8 @@ function VerifyEmail() {
                   vérification pour activer votre compte.
                 </p>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <p className="text-sm text-blue-800">
+                <div className="bg-white border border-primary-light rounded-lg p-4">
+                  <p className="text-sm text-content">
                     <strong>Astuce :</strong> Vérifiez également votre dossier
                     spam ou courrier indésirable si vous ne trouvez pas l'email.
                   </p>
@@ -98,7 +113,7 @@ function VerifyEmail() {
                   <p className="text-sm text-muted-foreground">
                     Vous avez déjà vérifié votre compte ?
                   </p>
-                  <Link href="/auth/signin">
+                  <Link href="/signin">
                     <Button variant="link" className="text-primary">
                       Se connecter
                     </Button>

@@ -36,7 +36,7 @@ function SignUp() {
 
   return (
     <div className="min-h-screen max-w-custom-xl bg-background">
-      <div className="container flex justify-center items-center py-10">
+      <div className="container mx-auto flex justify-center items-center py-10">
         <div className="w-full flex flex-col justify-center items-center gap-10">
           <Image
             src={images.LogoHeader}

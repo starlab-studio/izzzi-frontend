@@ -6,7 +6,7 @@ export function getApiErrorMessage(
   error: unknown,
   t: (key: string) => string
 ): string {
-  let message = "Une erreur est survenue";
+  let message = "Une erreur est survenue. Veuillez réessayer plus tard";
 
   if (error && typeof error === "object") {
     const axiosError = error as AxiosError<any>;
