@@ -75,8 +75,8 @@ export default function ClassesPage() {
                 <section aria-label="Liste des classes">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {activeClasses.map((cls) => (
-                            <article key={cls.id} className="bg-white">
-                                <Card className="h-full">
+                            <article key={cls.id}>
+                                <Card className="h-full bg-white">
                                     <CardContent className="p-6">
                                         <div className="flex items-start justify-between mb-6">
                                             <div className="space-y-1">
