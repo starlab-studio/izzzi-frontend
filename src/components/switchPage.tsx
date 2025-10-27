@@ -16,7 +16,7 @@ const SwitchPage = ({ links }: { links: AuthLink[] }) => {
     links[0].value;
 
   return (
-    <div className="w-full grid grid-cols-2 rounded-8px bg-card p-1.5 border border-form-border mb-8">
+    <div className="w-full grid grid-cols-2 rounded-8px bg-card p-1.5 border border-input-default mb-8">
       {links.map((link: AuthLink) => {
         const isActive = active === link.value;
         return (

@@ -3,11 +3,5 @@ export default function AuthLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <html lang="en">
-      <body>
-        <div className="auth-layout min-h-screen">{children}</div>
-      </body>
-    </html>
-  );
+  return <div className="auth-layout min-h-screen">{children}</div>;
 }

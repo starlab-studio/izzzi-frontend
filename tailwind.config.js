@@ -7,18 +7,6 @@ module.exports = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-    container: {
-      center: true,
-      padding: {
-        DEFAULT: "1rem",
-        sm: "1rem",
-        md: "2rem",
-        lg: "2rem",
-        xl: "2rem",
-        "2xl": "2rem",
-        "3xl": "2rem",
-      },
-    },
     extend: {
       spacing: {
         128: "32rem",
@@ -51,12 +39,8 @@ module.exports = {
           DEFAULT: "#EF4444",
           foreground: "#FAFAFA",
         },
-        border: "#E5E5E5",
-        form: {
-          border: "#EAEAE9",
-        },
         input: {
-          DEFAULT: "#E5E5E5",
+          default: "#EAEAE9",
           normal: "#E0E0E0",
           error: "#FF0000",
         },
@@ -66,7 +50,7 @@ module.exports = {
           light: "#2F2E2C",
           dark: "#2F2E2C",
         },
-        content: "var(--content)",
+        content: "#2F2E2C",
         card: {
           light: "var(--card-light)",
         },
@@ -81,14 +65,6 @@ module.exports = {
       fontWeight: {
         regular: 400,
         semibold: 600,
-      },
-      screens: {
-        sm: "640px",
-        md: "768px",
-        lg: "1024px",
-        xl: "1280px",
-        "2xl": "1440px",
-        "3xl": "1728px",
       },
       height: {
         input: "49px",
