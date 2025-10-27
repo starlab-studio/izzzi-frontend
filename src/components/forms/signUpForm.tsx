@@ -34,6 +34,7 @@ const SignUpForm = ({ role, onSubmit }: SigUpFormProps) => {
       ...(role === "ADMIN" && { organization: "" }),
     },
   });
+
   return (
     <form
       id="signup"
