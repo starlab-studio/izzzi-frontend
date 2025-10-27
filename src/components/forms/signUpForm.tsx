@@ -19,9 +19,10 @@ export type SignUpFormDataType =
 export interface SigUpFormProps {
   role: Role;
   onSubmit: (data: z.infer<SignUpFormDataType>) => void;
+  isLoading: boolean;
 }
 
-const SignUpForm = ({ role, onSubmit }: SigUpFormProps) => {
+const SignUpForm = ({ role, onSubmit, isLoading }: SigUpFormProps) => {
   const schema = role === "ADMIN" ? signUpAdminSchema : signUpBaseSchema;
 
   const form = useForm<SignUpFormDataType>({
@@ -146,6 +147,7 @@ const SignUpForm = ({ role, onSubmit }: SigUpFormProps) => {
       <Button
         type="submit"
         form="signup"
+        isLoading={isLoading}
         className="w-2/3 p-6 text-base bg-secondary-dark text-black mt-8"
       >
         Créer un compte

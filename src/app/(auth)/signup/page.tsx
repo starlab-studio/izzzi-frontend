@@ -28,7 +28,7 @@ function SignUp() {
     },
   ];
 
-  const { mutate: signup, isPending, isError } = useSignUp();
+  const { mutate: signup, isPending, error } = useSignUp();
 
   function onSubmit(data: z.infer<SignUpFormDataType>) {
     signup(data as IAdminSignUpData);
@@ -48,7 +48,11 @@ function SignUp() {
           />
           <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center items-center p-4 lg:p-[48px] rounded-8px">
             <SwitchPage links={authSwitchLinks} />
-            <SignUpForm role="ADMIN" onSubmit={onSubmit} />
+            <SignUpForm
+              role="ADMIN"
+              onSubmit={onSubmit}
+              isLoading={isPending}
+            />
             <div className="flex flex-col gap-4 justify-center items-center mt-4">
               <span className="font-title text-lg font-bold">Ou</span>
               <div className="flex items-center gap-3 px-3 py-2.5 border border-black rounded-full text-sm font-roboto">
