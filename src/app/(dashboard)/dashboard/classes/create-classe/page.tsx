@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { MoveUpRight } from "lucide-react";
@@ -14,7 +15,7 @@ export default function CreateClassPage() {
     description: ""
   });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -34,7 +35,7 @@ export default function CreateClassPage() {
         <div className="mx-auto px-4 text-center">
           <div className="flex md:flex-row flex-col md:justify-end md:items-start md:gap-2 gap-1 mb-4 ml-auto mr-auto max-w-fit md:translate-x-20">
             <span className="transform md:-rotate-12 font-fantasy text-[22px] text-content/80 md:-mt-6 order-1 md:order-2">
-              C'est partiiii !
+              C&apos;est partiiii !
             </span>
             <div className="w-8 h-8 rounded-full bg-white border border-input-normal flex items-center justify-center order-2 md:order-1 mx-auto md:mx-0">
               <span className="text-sm font-medium text-content">1/2</span>
@@ -87,15 +88,14 @@ export default function CreateClassPage() {
                 <Label htmlFor="studentEmails" className="text-content font-content">
                   Adresses mail des étudiants
                 </Label>
-                <Input
+                <Textarea
                   id="studentEmails"
                   name="studentEmails"
-                  type="text"
                   value={formData.studentEmails}
                   onChange={handleInputChange}
-                  placeholder="Entrez les adresses mails étudiants 
+                  placeholder="Entrez les adresses mails étudiants
                   séparées par un point virgule (;)"
-                  className="h-[49px]"
+                  className="h-[60px] resize-none"
                   required
                 />
               </fieldset>
