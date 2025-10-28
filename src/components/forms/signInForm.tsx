@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowUpRight } from "lucide-react";
 
 import { Input } from "../ui/input";
-import { Button } from "../ui/button";
+import CustomButton from "../customButton";
 import { Field, FieldError, FieldLabel, FieldGroup } from "../ui/field";
 import { signInSchema } from "./schemas/signInSchema";
 
@@ -79,7 +79,7 @@ export const SignInForm = ({ onSubmit, isLoading }: SiginFormProps) => {
           )}
         />
       </FieldGroup>
-      <Button
+      <CustomButton
         type="submit"
         form="signin"
         isLoading={isLoading}
@@ -87,7 +87,7 @@ export const SignInForm = ({ onSubmit, isLoading }: SiginFormProps) => {
       >
         Se connecter
         <ArrowUpRight className="ml-5" />
-      </Button>
+      </CustomButton>
     </form>
   );
 };

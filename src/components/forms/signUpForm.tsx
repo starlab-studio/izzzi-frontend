@@ -6,10 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowUpRight } from "lucide-react";
 
 import { Input } from "../ui/input";
-import { Button } from "../ui/button";
 import { Field, FieldError, FieldLabel, FieldGroup } from "../ui/field";
 import { signUpBaseSchema, signUpAdminSchema } from "./schemas/signUpShema";
 
+import CustomButton from "../customButton";
 export type Role = "ADMIN" | "MEMBER";
 
 export type SignUpFormDataType =
@@ -144,7 +144,7 @@ const SignUpForm = ({ role, onSubmit, isLoading }: SigUpFormProps) => {
           )}
         />
       </FieldGroup>
-      <Button
+      <CustomButton
         type="submit"
         form="signup"
         isLoading={isLoading}
@@ -152,7 +152,7 @@ const SignUpForm = ({ role, onSubmit, isLoading }: SigUpFormProps) => {
       >
         Créer un compte
         <ArrowUpRight className="ml-5" />
-      </Button>
+      </CustomButton>
     </form>
   );
 };
