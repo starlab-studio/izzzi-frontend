@@ -75,15 +75,15 @@ export function Table<T extends Record<string, any>>({
                 <th
                   key={String(column.key)}
                   className="px-3 lg:px-4 py-3 text-left font-title text-xs lg:text-sm text-quaternary-light"
-                  style={{ width: column.width || "auto" }}
+                  style={{ width: column.width || 'auto' }}
                 >
                   {column.label}
                 </th>
               ))}
               {showActions && (
-                <th
+                <th 
                   className="px-3 lg:px-4 py-3 text-left font-title text-xs lg:text-sm text-quaternary-light"
-                  style={{ width: "120px" }}
+                  style={{ width: '120px' }}
                 >
                   Actions
                 </th>
@@ -128,9 +128,7 @@ export function Table<T extends Record<string, any>>({
                         ) : column.render ? (
                           column.render(value, row)
                         ) : (
-                          <span className="break-words">
-                            {String(value || "")}
-                          </span>
+                          <span className="break-words">{String(value || "")}</span>
                         )}
                       </td>
                     );
@@ -236,7 +234,7 @@ export function Table<T extends Record<string, any>>({
                   </div>
                 );
               })}
-
+              
               {/* Actions for mobile */}
               {showActions && (
                 <div className="flex items-center gap-2 pt-2 border-t border-input-normal">
@@ -247,9 +245,7 @@ export function Table<T extends Record<string, any>>({
                         className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-green-600 text-white hover:bg-green-700 transition-colors"
                       >
                         <Check className="w-4 h-4" />
-                        <span className="font-content text-sm">
-                          Enregistrer
-                        </span>
+                        <span className="font-content text-sm">Enregistrer</span>
                       </button>
                       <button
                         onClick={handleCancelClick}
@@ -276,9 +272,7 @@ export function Table<T extends Record<string, any>>({
                           className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
-                          <span className="font-content text-sm">
-                            Supprimer
-                          </span>
+                          <span className="font-content text-sm">Supprimer</span>
                         </button>
                       )}
                     </>

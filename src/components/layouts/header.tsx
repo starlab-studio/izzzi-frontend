@@ -104,22 +104,23 @@ const Header = () => {
               </Link>
 
               <Button
-                variant="secondary"
-                className="w-full bg-secondary-dark text-black hover:bg-secondary-light hover:border hover:border-solid hover:border-secondary-dark"
+                className="w-full bg-secondary-dark hover:bg-secondary-dark/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
                 asChild
               >
                 <Link href="/signup" onClick={() => setIsMenuOpen(false)}>
                   S&rsquo;inscrire
+                  <MoveUpRight className="w-4 h-4" />
                 </Link>
               </Button>
 
               <Button
                 variant="outline"
-                className="w-full bg-background text-black hover:!bg-gris-10 hover:!text-black"
+                className="w-full bg-background border-border-light hover:bg-background/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
                 asChild
               >
                 <Link href="/login" onClick={() => setIsMenuOpen(false)}>
                   Se connecter
+                  <MoveUpRight className="w-4 h-4" />
                 </Link>
               </Button>
             </div>
