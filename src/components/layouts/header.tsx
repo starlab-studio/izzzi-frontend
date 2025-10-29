@@ -109,7 +109,7 @@ const Header = () => {
               >
                 <Link href="/signup" onClick={() => setIsMenuOpen(false)}>
                   S&rsquo;inscrire
-                  <MoveUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </Button>
 
@@ -120,7 +120,7 @@ const Header = () => {
               >
                 <Link href="/login" onClick={() => setIsMenuOpen(false)}>
                   Se connecter
-                  <MoveUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </Button>
             </div>

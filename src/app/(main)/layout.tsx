@@ -7,10 +7,10 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="main-layout">
       <Header />
       {children}
       <Footer />
-    </>
+    </div>
   );
 }
