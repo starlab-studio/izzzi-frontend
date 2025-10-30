@@ -37,8 +37,8 @@ const HashtagSection = () => {
           style="bg-primary-light"
           className="animate-hashtag-float-c [animation-delay:400ms]"
         />
-        <HashTag 
-          text="#Simple" 
+        <HashTag
+          text="#Simple"
           style="bg-secondary-dark"
           className="animate-hashtag-float-d [animation-delay:600ms]"
         />

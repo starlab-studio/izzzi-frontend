@@ -2,95 +2,103 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+
 import images from "@/constants/images";
 import { Button } from "@/components/ui/button";
-import { MoveUpRight, Menu } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 const Header = () => {
-  const [open, setOpen] = React.useState(false);
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const pathname = usePathname();
   const isSubscriptionPage = pathname === "/subscription";
 
   return (
-    <nav className="sticky top-0 left-0 w-full z-50 py-4 px-3 md:px-5 lg:px-6">
-      <div className="mx-auto max-w-7xl w-full">
-        <div className="w-full bg-white flex items-center justify-between px-5 md:px-6 lg:px-8 py-5 rounded-lg shadow-sm">
-        <Link href="/" className="inline-flex items-center gap-2">
-          <Image
-            src={images.LogoHeader}
-            alt="Logo IZZZI"
-            className="text-content"
-            width={112}
-            height={53}
-            priority
-          />
-        </Link>
-
-        <div className="hidden md:flex items-center gap-10">
-          <Link
-            href="/subscription"
-            className={`relative inline-block font-content text-base font-bold text-content hover:text-primary-dark transition-colors ${
-              isSubscriptionPage ? 'after:content-[""] after:absolute after:left-0 after:bottom-[-8px] after:w-full after:h-[3px] after:bg-primary-dark after:rounded-full' : ''
-            }`}
-          >
-            Nos tarifs
+    <header>
+      <nav className="container fixed right-1/2 translate-x-1/2 mx-auto my-4 flex items-center justify-between bg-white rounded-8px backdrop-blur-md z-50">
+        <div className="w-full flex items-center justify-between px-4 py-3">
+          <Link href="/" className="inline-flex items-center gap-2">
+            <Image
+              src={images.LogoHeader}
+              alt="Logo IZZZI"
+              className="text-content"
+              width={112}
+              height={53}
+              priority
+            />
           </Link>
 
-          <div className="flex items-center gap-5">
-            <Button
-              className="bg-secondary-dark hover:bg-secondary-dark/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
-              asChild
+          <div className="hidden md:flex items-center gap-6">
+            <Link
+              href="/subscription"
+              className="relative inline-block text-sm font-medium underline-offset-4 hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
             >
-              <Link href="/signup" className="flex items-center gap-[29px]">
-                S&rsquo;inscrire
-                <MoveUpRight className="w-4 h-4" />
-              </Link>
-            </Button>
+              Nos tarifs
+            </Link>
 
+            <div className="flex items-center gap-4">
+              <Button
+                variant="secondary"
+                className="py-5 bg-secondary-dark text-black hover:bg-secondary-light border border-solid border-secondary-dark"
+                asChild
+              >
+                <Link href="/signup" className="flex items-center gap-5">
+                  S&rsquo;inscrire
+                  <ArrowUpRight />
+                </Link>
+              </Button>
+
+              <Button
+                variant="outline"
+                className="py-5 bg-background border-border text-black hover:!bg-gris-10 hover:!text-black"
+                asChild
+              >
+                <Link href="/login" className="flex items-center gap-5">
+                  Se connecter
+                  <ArrowUpRight />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* MLobile */}
+          <div className="md:hidden bg-banner">
             <Button
-              variant="outline"
-              className="bg-background border-border-light hover:bg-background/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
-              asChild
+              variant="secondary"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav"
+              className=" bg-secondary-dark text-black hover:bg-secondary-light"
+              onClick={() => setIsMenuOpen((v) => !v)}
             >
-              <Link href="/login" className="flex items-center gap-[29px]">
-                Se connecter
-                <MoveUpRight className="w-4 h-4" />
-              </Link>
+              MENU
+              {isMenuOpen ? <X /> : <Menu />}
             </Button>
           </div>
         </div>
 
-        <Button
-          className="md:hidden bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm px-4 py-3 rounded-lg"
-          onClick={() => setOpen(true)}
-        >
-          MENU
-          <Menu className="w-4 h-4" />
-        </Button>
-      </div>
+        <div
+          className={`fixed z-30 inset-0 min-h-screen bottom-0 right-0 top-20 bg-black/20 transition-opacity ${
+            isMenuOpen
+              ? "opacity-100 pointer-events-auto"
+              : "opacity-0 pointer-events-none"
+          }`}
+          onClick={() => setIsMenuOpen(false)}
+        />
 
-      {open && (
-        <div className="fixed inset-0 z-50">
+        <div className="relative md:hidden">
           <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setOpen(false)}
-          />
-          <div className="absolute right-0 top-0 h-full w-full bg-white shadow-lg py-6 px-4">
-            <div className="mx-auto max-w-7xl w-full px-6 flex flex-col gap-6 items-center">
-              <button
-                className="self-end font-content text-sm font-medium text-content"
-                onClick={() => setOpen(false)}
-              >
-                Fermer
-              </button>
-
+            id="mobile-nav"
+            role="dialog"
+            aria-modal="true"
+            className={`fixed left-0 right-0 top-[4.5rem] transition-transform duration-300 z-40 ${
+              isMenuOpen ? "translate-x-0" : "translate-x-full"
+            }`}
+          >
+            <div className="container mx-auto flex flex-col items-center py-10 bg-white rounded-b-8px gap-4">
               <Link
                 href="/subscription"
-                className={`font-content text-base font-bold text-content w-full text-center ${
-                  isSubscriptionPage ? 'underline decoration-primary-dark decoration-[3px] underline-offset-4' : ''
-                }`}
-                onClick={() => setOpen(false)}
+                className="text-base font-medium w-full text-center underline-offset-4 hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
+                onClick={() => setIsMenuOpen(false)}
               >
                 Nos tarifs
               </Link>
@@ -99,9 +107,9 @@ const Header = () => {
                 className="w-full bg-secondary-dark hover:bg-secondary-dark/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
                 asChild
               >
-                <Link href="/signup" onClick={() => setOpen(false)} className="flex items-center justify-center gap-[29px]">
+                <Link href="/signup" onClick={() => setIsMenuOpen(false)}>
                   S&rsquo;inscrire
-                  <MoveUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </Button>
 
@@ -110,17 +118,16 @@ const Header = () => {
                 className="w-full bg-background border-border-light hover:bg-background/90 text-content px-[26px] py-5 rounded-lg font-content text-base"
                 asChild
               >
-                <Link href="/login" onClick={() => setOpen(false)} className="flex items-center justify-center gap-[29px]">
+                <Link href="/login" onClick={() => setIsMenuOpen(false)}>
                   Se connecter
-                  <MoveUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </Button>
             </div>
           </div>
         </div>
-      )}
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 };
 export default Header;
