@@ -1,0 +1,145 @@
+"use client";
+
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { MoveUpRight } from "lucide-react";
+
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Field, FieldError, FieldLabel, FieldGroup } from "../ui/field";
+import {
+  createClassSchema,
+  CreateClassFormDataType,
+  CreateClassFormInputType,
+} from "./schemas/createClassSchema";
+import CustomButton from "../CustomButton";
+
+export interface CreateClassFormProps {
+  onSubmit: (data: CreateClassFormDataType) => void;
+  isLoading: boolean;
+}
+
+const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
+  const form = useForm<CreateClassFormInputType, unknown, CreateClassFormDataType>({
+    resolver: zodResolver(createClassSchema),
+    defaultValues: {
+      className: "",
+      studentCount: "" as unknown as number,
+      studentEmails: "",
+      description: "",
+    },
+  });
+
+  return (
+    <form
+      id="create-class"
+      className="w-full flex flex-col justify-center items-center font-content"
+      onSubmit={form.handleSubmit(onSubmit)}
+    >
+      <FieldGroup>
+        <Controller
+          name="className"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="className" className="text-sm">
+                Nom de la classe
+              </FieldLabel>
+              <Input
+                {...field}
+                id="className"
+                aria-invalid={fieldState.invalid}
+                placeholder="Entrez le nom de la classe"
+                autoComplete="off"
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="studentCount"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="studentCount" className="text-sm">
+                Nombre d&apos;étudiants
+              </FieldLabel>
+              <Input
+                {...field}
+                id="studentCount"
+                type="number"
+                aria-invalid={fieldState.invalid}
+                placeholder="Entrez le nombre d'étudiants"
+                min="1"
+                value={String(field.value ?? "")}
+                onChange={(e) => {
+                  field.onChange(e.target.value as unknown as number);
+                }}
+                autoComplete="off"
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="studentEmails"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="studentEmails" className="text-sm">
+                Adresses mail des étudiants
+              </FieldLabel>
+              <Textarea
+                {...field}
+                id="studentEmails"
+                aria-invalid={fieldState.invalid}
+                placeholder="Entrez les adresses mails étudiants
+                  séparées par un point virgule (;)"
+                className="h-[80px] resize-none"
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+
+        <Controller
+          name="description"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="description" className="text-sm">
+                Description (facultatif)
+              </FieldLabel>
+              <Input
+                {...field}
+                id="description"
+                type="text"
+                aria-invalid={fieldState.invalid}
+                placeholder="Entrez une description (spé, rythme...)"
+                autoComplete="off"
+              />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
+          )}
+        />
+      </FieldGroup>
+
+      <div className="pt-4 flex justify-center md:justify-start w-full">
+        <CustomButton
+          type="submit"
+          form="create-class"
+          isLoading={isLoading}
+          className="p-6 text-base bg-secondary-dark text-black"
+        >
+          Créer la classe
+          <MoveUpRight className="ml-5" />
+        </CustomButton>
+      </div>
+    </form>
+  );
+};
+
+export default CreateClassForm;
+
