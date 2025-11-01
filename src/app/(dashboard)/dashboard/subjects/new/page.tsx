@@ -29,7 +29,7 @@ export default function NewSubjectsPage() {
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <span aria-hidden="true" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-content shadow text-lg">
-                        <MoveUpLeft className="w-4 h-4" />
+                        <MoveUpLeft size={12} />
                     </span>
                     <Link href="/dashboard/classes" className="font-content text-sm text-content hover:text-primary-dark underline underline-offset-4">
                         Retour aux informations de la classe
@@ -46,11 +46,11 @@ export default function NewSubjectsPage() {
                 </span>
             </div>
 
-            <h1 className="font-title font-regular not-italic text-content text-center mx-auto w-[356px] max-[356px]:w-[90%] h-[23px] leading-[23px] max-[320px]:text-[20px] text-[24px] sm:text-[28px] md:text-[32px]">
+            <h1 className="font-title font-regular text-content text-center mx-auto w-[356px] max-[356px]:w-[90%] h-[23px] leading-[23px] max-[320px]:text-[20px] text-[24px] sm:text-[28px] md:text-subtitle">
                 Entrer les matières
             </h1>
 
-            <Card className="max-w-3xl mx-auto bg-white p-[40px]">
+            <Card className="max-w-3xl mx-auto bg-white p-card">
             <CardHeader>
                 <CardTitle className="font-title text-lg text-content">Télécharger le CSV pour ajouter toutes tes matières d’un coup.</CardTitle>
                 <CardDescription className="font-content text-sm">
@@ -64,10 +64,10 @@ export default function NewSubjectsPage() {
             </Card>
 
             <div className="flex justify-center">
-                <span className="font-title font-regular not-italic text-[32px] text-primary">ou</span>
+                <span className="font-title font-regular text-subtitle text-primary">ou</span>
             </div>
 
-            <Card className="max-w-3xl mx-auto bg-white p-[40px]">
+            <Card className="max-w-3xl mx-auto bg-white p-card">
             <CardHeader>
                 <CardTitle className="font-title text-lg text-content">Ajouter les matières une par une.</CardTitle>
             </CardHeader>

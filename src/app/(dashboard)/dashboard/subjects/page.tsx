@@ -6,9 +6,15 @@ import { Table, type Column } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Subject } from "@/types/subject";
 import { MoveUpRight, Plus } from "lucide-react";
+import { formatDate } from "@/lib/utils";
 
 export default function ClassesPage() {
     const [subjects, setSubjects] = useState<Subject[]>([]);
+
+    // TODO : Valider et traiter la liste des matières sélectionnées
+    const handleValidate = () => {
+        console.log("Valider", subjects);
+    };
 
     useEffect(() => {
         const mockRows: Subject[] = [
@@ -31,12 +37,6 @@ export default function ClassesPage() {
         ];
         setSubjects(mockRows);
     }, []);
-
-    const formatDate = (d?: string) => {
-        if (!d) return "";
-        const [y, m, day] = d.split("-");
-        return `${day}/${m}/${y}`;
-    };
 
     const columns: Column<Subject>[] = [
         { key: "name", label: "Matière" },
@@ -68,16 +68,16 @@ export default function ClassesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
                 <h1 className="text-2xl font-semibold text-subtitle flex items-baseline gap-2">
                     Mes matières
-                    <span className="font-content text-[16px] font-regular">B3UI</span>
+                    <span className="font-content text-base font-regular">B3UI</span>
                 </h1>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
                     <Button
                         variant="outline"
                         asChild
-                        className="w-full sm:w-[256px] h-[56px] gap-[1.99px] rounded-[8px] border"
+                        className="w-full sm:w-[256px] h-[56px] gap-[1.99px] rounded-lg border border-gris-10"
                     >
-                        <Link href="/dashboard/subjects/new" className="flex items-center justify-center sm:justify-start gap-[1.99px]">
+                        <Link href="/dashboard/subjects/new" className="flex items-center justify-center sm:justify-between gap-[1.99px] px-4">
                             <span>Ajouter une matière</span>
                             <Plus className="w-4 h-4" />
                         </Link>
@@ -86,7 +86,7 @@ export default function ClassesPage() {
                     <Button
                         type="submit"
                         className="bg-secondary-dark text-content hover:bg-secondary-light hover:border hover:border-solid hover:border-secondary-dark w-full sm:w-[154px] h-[56px] px-[26px] rounded-[8px]"
-                        onClick={() => console.log("Valider", subjects)}
+                        onClick={handleValidate}
                     >
                         Valider
                         <MoveUpRight className="w-4 h-4" />

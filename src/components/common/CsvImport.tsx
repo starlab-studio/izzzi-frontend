@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Column } from "@/components/ui/table";
 import { Upload, Download } from "lucide-react";
 
@@ -40,9 +41,6 @@ export default function CsvImport<T>({
         const { valid, errors } = validateRows(parsed);
         setRows(parsed);
         setErrors(errors);
-        if (!valid) {
-            console.warn("CSV contient des erreurs:", errors);
-        }
     };
 
     const handleEditRow = (updated: T, index: number) => {
@@ -101,9 +99,9 @@ export default function CsvImport<T>({
 
         {errors.length > 0 && (
             <div className="border border-input-normal bg-background-muted text-content rounded-md p-3">
-            <p className="font-title text-sm mb-1">
+            <Label className="font-title text-sm mb-1">
                 {labels.errorsTitle ?? "Le CSV contient des points à corriger :"}
-            </p>
+            </Label>
             <ul className="list-disc list-inside font-content text-sm space-y-1">
                 {errors.map((e, i) => <li key={i}>{e}</li>)}
             </ul>

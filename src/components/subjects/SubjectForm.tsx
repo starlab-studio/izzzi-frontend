@@ -1,21 +1,49 @@
 "use client";
 
-import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Subject } from "@/types/subject";
 import { MoveUpRight, Info } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 
+const formSchema = z.object({
+    name: z
+        .string()
+        .min(1, "Le nom de la matière est requis.")
+        .min(2, "Le nom de la matière doit contenir au moins 2 caractères.")
+        .max(100, "Le nom de la matière ne peut pas dépasser 100 caractères."),
+    instructorName: z
+        .string()
+        .optional()
+        .or(z.literal(""))
+        .refine((val) => !val || val.length >= 2, {
+            message: "Le nom de l'intervenant doit contenir au moins 2 caractères."
+        }),
+    instructorEmail: z
+        .string()
+        .optional()
+        .or(z.literal(""))
+        .refine((val) => !val || z.string().email().safeParse(val).success, {
+            message: "L'email doit être valide."
+        }),
+    firstCourseDate: z.string().optional().or(z.literal("")),
+    lastCourseDate: z.string().optional().or(z.literal(""))
+});
+
+export type FormData = z.infer<typeof formSchema>;
+
 interface SubjectFormProps {
-    onSubmit: (s: Subject) => Promise<void>;
-    defaultValues?: Partial<Subject>;
+    onSubmit: (data: FormData) => void;
+    defaultValues?: Partial<FormData>;
+    loading?: boolean;
+    resetForm?: boolean;
 }
 
-export default function SubjectForm({ onSubmit, defaultValues }: SubjectFormProps) {
-    const formMethods = useForm<Subject>({
+export default function SubjectForm({ onSubmit, defaultValues, loading = false, resetForm = false }: SubjectFormProps) {
+    const formMethods = useForm<FormData>({
+        resolver: zodResolver(formSchema),
         defaultValues: {
             name: defaultValues?.name || "",
             instructorName: defaultValues?.instructorName || "",
@@ -24,33 +52,9 @@ export default function SubjectForm({ onSubmit, defaultValues }: SubjectFormProp
             lastCourseDate: defaultValues?.lastCourseDate || "",
         },
     });
-    const [loading, setLoading] = useState(false);
-    const [message, setMessage] = useState<string | null>(null);
 
-    const onValidSubmit = async (data: Subject) => {
-        setMessage(null);
-        setLoading(true);
-        try {
-            await onSubmit(data);
-            setMessage("Matière créée avec succès (mock).");
-            formMethods.reset({
-                name: "",
-                instructorName: "",
-                instructorEmail: "",
-                firstCourseDate: "",
-                lastCourseDate: "",
-            });
-        } catch (err: unknown) {
-            const msg =
-                typeof err === "string"
-                    ? err
-                    : err instanceof Error
-                    ? err.message
-                    : "Une erreur est survenue.";
-            setMessage(msg);
-        } finally {
-            setLoading(false);
-        }
+    const onValidSubmit = (data: FormData) => {
+        onSubmit(data);
     };
 
     return (
@@ -60,7 +64,6 @@ export default function SubjectForm({ onSubmit, defaultValues }: SubjectFormProp
                     <FormField
                         control={formMethods.control}
                         name="name"
-                        rules={{ required: "Le nom de la matière est requis." }}
                         render={({ field }) => (
                             <FormItem className="space-y-[10px]">
                                 <FormLabel>Nom de la matière</FormLabel>
