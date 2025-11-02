@@ -25,7 +25,7 @@ export default function NewSubjectsPage() {
 
     return (
         <main className="bg-background min-h-screen">
-        <div className="container py-6 space-y-6">
+        <div className="py-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <span aria-hidden="true" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-content shadow text-lg">
