@@ -16,6 +16,7 @@ import HashtagSection from "@/components/layouts/hashtag";
 import { ContactFormConfig, ContactFormData } from "@/types";
 import { fetchContactFormConfig, submitContactRequest } from "@/services/contactService";
 import { MoveUpRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 function ContactPage() {
     const [config, setConfig] = useState<ContactFormConfig | null>(null);
@@ -23,6 +24,7 @@ function ContactPage() {
     const [submitting, setSubmitting] = useState<boolean>(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [submitSuccess, setSubmitSuccess] = useState<boolean>(false);
+    const router = useRouter();
 
     const form = useForm<ContactFormData>({
         defaultValues: {
@@ -31,7 +33,7 @@ function ContactPage() {
             firstName: "",
             email: "",
             phone: "",
-            approxClasses: 22,
+            approxClasses: 0,
             message: "",
             wantsCallback: false,
         },
@@ -71,6 +73,7 @@ function ContactPage() {
         try {
             await submitContactRequest(values);
             setSubmitSuccess(true);
+            router.push("/contact/success");
             form.reset({
                 organization: "",
                 lastName: "",
