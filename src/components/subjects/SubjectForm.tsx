@@ -7,6 +7,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { useState } from "react";
+import RedirectLoaderModal from "./RedirectLoaderModal";
 
 const formSchema = z.object({
     name: z
@@ -53,7 +55,10 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
         },
     });
 
+    const [showRedirectModal, setShowRedirectModal] = useState(false);
+
     const onValidSubmit = (data: FormData) => {
+        setShowRedirectModal(true);
         onSubmit(data);
     };
 
@@ -169,6 +174,7 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
                     <MoveUpRight className="w-4 h-4" />
                 </Button>
             </form>
+            <RedirectLoaderModal open={showRedirectModal} />
         </Form>
     );
 }

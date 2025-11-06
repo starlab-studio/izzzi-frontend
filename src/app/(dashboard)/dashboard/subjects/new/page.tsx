@@ -8,10 +8,12 @@ import { createSubject, bulkCreateSubjects } from "@/lib/api/subjects";
 import { Subject } from "@/types/subject";
 import { MoveUpLeft } from "lucide-react";
 import SubjectCsvImport from "@/components/subjects/SubjectCsvImport";
+import HelpCsvModal from "@/components/subjects/HelpCsvModal";
 
 export default function NewSubjectsPage() {
     const [classId] = useState("mock-class-1");
     const [notice, setNotice] = useState<string | null>(null);
+    const [isHelpOpen, setIsHelpOpen] = useState(false);
 
     const handleCreateOne = async (s: Subject) => {
         const res = await createSubject(classId, s);
@@ -54,7 +56,13 @@ export default function NewSubjectsPage() {
             <CardHeader>
                 <CardTitle className="font-title text-lg text-content">Télécharger le CSV pour ajouter toutes tes matières d’un coup.</CardTitle>
                 <CardDescription className="font-content text-sm">
-                    <span className="underline">Comment ça marche ?</span>
+                    <button
+                        type="button"
+                        className="underline underline-offset-4 hover:text-primary-dark"
+                        onClick={() => setIsHelpOpen(true)}
+                    >
+                        Comment ça marche ?
+                    </button>
                     <span className="ml-2">(1 minute)</span>
                 </CardDescription>
             </CardHeader>
@@ -81,6 +89,7 @@ export default function NewSubjectsPage() {
             </CardContent>
             </Card>
         </div>
+        <HelpCsvModal open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
         </main>
     );
 }
