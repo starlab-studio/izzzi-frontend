@@ -4,36 +4,37 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Table, type Column } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import Modal from "@/components/ui/modal";
 import { Subject } from "@/types/subject";
 import { MoveUpRight, Plus } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 export default function ClassesPage() {
     const [subjects, setSubjects] = useState<Subject[]>([]);
+    const [pendingDelete, setPendingDelete] = useState<{ row: Subject; index: number } | null>(null);
 
-    // TODO : Valider et traiter la liste des matières sélectionnées
     const handleValidate = () => {
         console.log("Valider", subjects);
     };
 
     useEffect(() => {
         const mockRows: Subject[] = [
-            {
-                id: "mock-1",
-                name: "UI design",
-                instructorName: "Kathleen Alcini",
-                instructorEmail: "kathleen.alcini@jedy.fr",
-                firstCourseDate: "2022-08-31",
-                lastCourseDate: "2022-12-31",
-            },
-            {
-                id: "mock-2",
-                name: "UI design",
-                instructorName: "Kathleen Alcini",
-                instructorEmail: "kathleen.alcini@jedy.fr",
-                firstCourseDate: "2022-08-31",
-                lastCourseDate: "2022-12-31",
-            },
+        {
+            id: "mock-1",
+            name: "UI design",
+            instructorName: "Kathleen Alcini",
+            instructorEmail: "kathleen.alcini@jedy.fr",
+            firstCourseDate: "2022-08-31",
+            lastCourseDate: "2022-12-31",
+        },
+        {
+            id: "mock-2",
+            name: "UI design",
+            instructorName: "Kathleen Alcini",
+            instructorEmail: "kathleen.alcini@jedy.fr",
+            firstCourseDate: "2022-08-31",
+            lastCourseDate: "2022-12-31",
+        },
         ];
         setSubjects(mockRows);
     }, []);
@@ -56,6 +57,10 @@ export default function ClassesPage() {
 
     const handleEdit = (row: Subject, index: number) => {
         setSubjects((prev) => prev.map((r, i) => (i === index ? row : r)));
+    };
+
+    const handleDeleteRequest = (row: Subject, index: number) => {
+        setPendingDelete({ row, index });
     };
 
     const handleDelete = (_row: Subject, index: number) => {
@@ -88,21 +93,55 @@ export default function ClassesPage() {
                         className="bg-secondary-dark text-content hover:bg-secondary-light hover:border hover:border-solid hover:border-secondary-dark w-full sm:w-[154px] h-[56px] px-[26px] rounded-[8px]"
                         onClick={handleValidate}
                     >
-                        Valider
-                        <MoveUpRight className="w-4 h-4" />
+                    Valider
+                    <MoveUpRight className="w-4 h-4" />
                     </Button>
                 </div>
             </div>
 
             <div className="mt-4">
-            <Table<Subject>
-                data={subjects}
-                columns={columns}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                className="bg-white"
-            />
+                <Table<Subject>
+                    data={subjects}
+                    columns={columns}
+                    onEdit={handleEdit}
+                    onDelete={handleDeleteRequest}
+                    className="bg-white"
+                />
             </div>
+
+            <Modal
+                open={!!pendingDelete}
+                onClose={() => setPendingDelete(null)}
+                title="Supprimer cette matière ?"
+            >
+                <p className="font-content text-base text-content/80">
+                    Cette action est irréversible. La matière et toutes ses<br></br> informations associées seront définitivement<br></br> supprimées. Voulez-vous vraiment continuer ?
+                </p>
+
+                <div className="mt-8 flex gap-6 items-center">
+                    <button
+                        className="inline-flex items-center justify-center gap-3 w-[280px] h-[56px] rounded-[8px] bg-secondary-dark hover:bg-secondary-light border border-solid border-secondary-dark text-content px-6"
+                        onClick={() => {
+                            if (pendingDelete) {
+                                setSubjects((prev) => prev.filter((_, i) => i !== pendingDelete.index));
+                            }
+                            setPendingDelete(null);
+                        }}
+                        title="Supprimer la matière"
+                    >
+                    Supprimer la matière
+                    <MoveUpRight/>
+                    </button>
+                    <button
+                        className="inline-flex items-center justify-center gap-3 h-[56px] px-6 rounded-[8px] bg-transparent text-content hover:bg-gris-10"
+                        onClick={() => setPendingDelete(null)}
+                        title="Annuler"
+                        >
+                        Annuler
+                    <MoveUpRight/>
+                    </button>
+                </div>
+            </Modal>
         </main>
         </div>
     );
