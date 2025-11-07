@@ -1,0 +1,188 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { ClassDetails, Subject } from "@/types/class";
+import { fetchClassDetails } from "@/data/classData";
+import { ArchivedSubjectRow } from "@/components/classes";
+import { Loader2, MoveUpLeft, Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export default function ArchivedClassDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const classId = params.classId as string;
+
+  const [classDetails, setClassDetails] = useState<ClassDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadClassDetails = async () => {
+      try {
+        setLoading(true);
+        const data = await fetchClassDetails(classId);
+        
+        if (!data) {
+          setError("Classe non trouvée");
+          return;
+        }
+        
+        setClassDetails(data);
+      } catch (err) {
+        setError("Erreur lors du chargement des détails de la classe");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadClassDetails();
+  }, [classId]);
+
+  const handleBack = () => {
+    router.push("/dashboard/classes?tab=archived");
+  };
+
+  const handleCopyLink = (link: string) => {
+    console.log("Link copied:", link);
+  };
+
+  const handleDownloadQR = (qrUrl: string) => {
+    console.log("Download QR code:", qrUrl);
+    window.open(qrUrl, "_blank");
+  };
+
+  const handleViewFeedback = (subjectId: string, momentId: string) => {
+    console.log("View feedback:", { subjectId, momentId });
+    router.push(`/dashboard/classes/archived/${classId}/feedback/${momentId}`);
+  };
+
+  const handleExportClass = () => {
+    console.log("Export class as PDF:", classId);
+    // TODO: Implement PDF export
+    alert("Export PDF fonctionnalité à implémenter");
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-background min-h-screen">
+        <div className="px-[50px] py-6">
+          <div className="flex items-center justify-center min-h-[400px]">
+            <div className="flex flex-col items-center gap-4">
+              <Loader2 className="w-8 h-8 animate-spin text-primary-dark" />
+              <p className="text-sm text-muted-foreground font-content">
+                Chargement des détails de la classe archivée...
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !classDetails) {
+    return (
+      <div className="bg-background min-h-screen">
+        <div className="px-[50px] py-6">
+          <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+            <div className="text-center">
+              <h1 className="text-2xl font-title text-content mb-2">
+                {error || "Classe non trouvée"}
+              </h1>
+              <p className="text-sm text-muted-foreground font-content mb-6">
+                La classe que vous recherchez n&apos;existe pas ou a été supprimée.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-background min-h-screen pb-12">
+      <div className="px-[50px]">
+        {/* Back Button */}
+        <div className="pt-6 pb-14">
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-3 group"
+          >
+            <div className="w-[43px] h-[43px] bg-white rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
+              <MoveUpLeft className="w-4 h-4 text-content" />
+            </div>
+            <span className="font-content text-sm text-content underline decoration-1 underline-offset-2">
+              Retour à mes classes archivées
+            </span>
+          </button>
+        </div>
+
+        {/* Header */}
+        <div className="flex items-center justify-between mb-10">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-title text-[32px] text-content leading-none">
+              {classDetails.name}
+            </h1>
+            <p className="font-content text-base text-content">
+              {classDetails.studentsCount} étudiants
+            </p>
+          </div>
+
+          <Button
+            onClick={handleExportClass}
+            variant="outline"
+            className="bg-white border-input-default hover:bg-background text-content font-content text-base px-6 py-4 h-auto rounded-lg flex items-center gap-3"
+          >
+            Exporter la classe (PDF)
+            <Download className="w-4 h-4" />
+          </Button>
+        </div>
+
+        {/* Subjects Table */}
+        <div className="bg-white rounded-lg overflow-hidden">
+          <table className="w-full border-collapse">
+            <thead className="sticky top-0 z-10 bg-white">
+              <tr>
+                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight w-[220px]">
+                  Les matières
+                </th>
+                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
+                  Lien des formulaires de retours
+                </th>
+                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
+                  QR code
+                </th>
+                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
+                  Accès aux résultats
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {classDetails.subjects.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center">
+                    <p className="text-sm text-muted-foreground font-content">
+                      Aucune matière trouvée dans cette classe archivée.
+                    </p>
+                  </td>
+                </tr>
+              ) : (
+                classDetails.subjects.map((subject) => (
+                  <ArchivedSubjectRow
+                    key={subject.id}
+                    subject={subject}
+                    onCopyLink={handleCopyLink}
+                    onDownloadQR={handleDownloadQR}
+                    onViewFeedback={handleViewFeedback}
+                  />
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+

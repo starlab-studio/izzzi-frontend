@@ -1,5 +1,4 @@
 import Header from "@/components/layouts/dashboard/header";
-import Footer from "@/components/layouts/dashboard/footer";
 
 export default function RootLayout({
   children,
@@ -10,7 +9,6 @@ export default function RootLayout({
     <div className="dashboard-layout">
       <Header />
       {children}
-      <Footer />
     </div>
   );
 }
