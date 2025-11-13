@@ -3,6 +3,7 @@
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MoveUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
@@ -41,7 +42,7 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
           name="className"
           control={form.control}
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
+            <Field >
               <FieldLabel htmlFor="className" className="text-sm">
                 Nom de la classe
               </FieldLabel>
@@ -51,6 +52,9 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                 aria-invalid={fieldState.invalid}
                 placeholder="Entrez le nom de la classe"
                 autoComplete="off"
+                className={cn(
+                  fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                )}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -61,7 +65,7 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
           name="studentCount"
           control={form.control}
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
+            <Field>
               <FieldLabel htmlFor="studentCount" className="text-sm">
                 Nombre d&apos;étudiants
               </FieldLabel>
@@ -77,6 +81,9 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                   field.onChange(e.target.value as unknown as number);
                 }}
                 autoComplete="off"
+                className={cn(
+                  fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                )}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -87,7 +94,7 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
           name="studentEmails"
           control={form.control}
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
+            <Field>
               <FieldLabel htmlFor="studentEmails" className="text-sm">
                 Adresses mail des étudiants
               </FieldLabel>
@@ -97,7 +104,10 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                 aria-invalid={fieldState.invalid}
                 placeholder="Entrez les adresses mails étudiants
                   séparées par un point virgule (;)"
-                className="h-[80px] resize-none"
+                className={cn(
+                  "h-[80px] resize-none",
+                  fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                )}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -108,7 +118,7 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
           name="description"
           control={form.control}
           render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
+            <Field>
               <FieldLabel htmlFor="description" className="text-sm">
                 Description (facultatif)
               </FieldLabel>
@@ -119,6 +129,9 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                 aria-invalid={fieldState.invalid}
                 placeholder="Entrez une description (spé, rythme...)"
                 autoComplete="off"
+                className={cn(
+                  fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                )}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
@@ -131,7 +144,7 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
           type="submit"
           form="create-class"
           isLoading={isLoading}
-          className="p-6 text-base bg-secondary-dark text-black"
+          className="p-6 text-base bg-secondary-dark text-black hover:brightness-90 "
         >
           Créer la classe
           <MoveUpRight className="ml-5" />

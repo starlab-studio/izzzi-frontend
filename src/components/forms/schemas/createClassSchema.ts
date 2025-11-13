@@ -3,7 +3,7 @@ import * as z from "zod";
 export const createClassSchema = z.object({
   className: z
     .string()
-    .min(2, "Le nom de la classe doit contenir au moins 2 caractères")
+    .min(1, "Le nom de la classe doit contenir au moins 1 caractères")
     .max(100, "Le nom de la classe ne peut pas dépasser 100 caractères")
     .regex(
       /^[A-Za-z0-9À-ÖØ-öø-ÿ'-\s]+$/,
