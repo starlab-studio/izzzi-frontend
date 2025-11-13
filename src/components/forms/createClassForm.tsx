@@ -56,7 +56,10 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                   fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
                 )}
               />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} 
+                className="text-primary-dark" />
+              )}
             </Field>
           )}
         />
@@ -85,7 +88,10 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                   fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
                 )}
               />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} 
+                className="text-primary-dark" />
+              )}
             </Field>
           )}
         />
@@ -109,7 +115,10 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                   fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
                 )}
               />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} 
+                className="text-primary-dark" />
+              )}
             </Field>
           )}
         />
@@ -133,7 +142,10 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
                   fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
                 )}
               />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} 
+                className="text-primary-dark" />
+              )}
             </Field>
           )}
         />
