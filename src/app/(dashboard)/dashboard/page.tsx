@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Info, Search } from "lucide-react";
 import { AlertBanner } from "@/components/ui/alert-banner";
 import { SubjectCard, EmptyFeedbackState } from "@/components/dashboard";
 import { SearchBar } from "@/components/ui/searchbar";
@@ -13,6 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  feedbackSubjects,
+  feedbackTrial,
+} from "@/data/feedbackData";
 import { FeedbackSubject, SortOption, FilterOption } from "@/types/feedback";
 import { cn } from "@/lib/utils";
 
@@ -22,136 +25,8 @@ export default function DashboardPage() {
   const [sortBy, setSortBy] = React.useState<SortOption>("plus_recent");
   const [filterBy, setFilterBy] = React.useState<FilterOption>("tous");
   const [showAlertsOnly, setShowAlertsOnly] = React.useState(false);
-  
-  // Simulated data - replace with actual API call
-  const [subjects, setSubjects] = React.useState<FeedbackSubject[]>([
-    {
-      id: "1",
-      name: "UI design",
-      code: "A3UI",
-      teacher: "Zoé Doe",
-      formType: "end",
-      feedbackCount: 17,
-      score: 7.8,
-      alertsCount: 3,
-      alerts: [
-        {
-          id: "1",
-          type: "negative",
-          number: "1/3",
-          content:
-            "Ricotta Chicago Aussie extra pie. Ranch parmesan anchovies sautéed lovers red Chicago stuffed.",
-          timestamp: "Il y a 2 heures",
-        },
-      ],
-      summary:
-        "Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna.",
-      trialInfo:
-        "En essai jusqu'au 25 sept. 2025. Retours visibles (anonymes sur le plan gratuit)",
-      hasVisibleRetours: true,
-    },
-    {
-      id: "2",
-      name: "UI design",
-      code: "A3UI",
-      teacher: "Zoé Doe",
-      formType: "during",
-      feedbackCount: 17,
-      score: 7.8,
-      alertsCount: 3,
-      alerts: [
-        {
-          id: "1",
-          type: "positive",
-          number: "1/2",
-          content:
-            "Ricotta Chicago Aussie extra pie. Ranch parmesan anchovies sautéed lovers red Chicago stuffed.",
-          timestamp: "Il y a 2 heures",
-        },
-      ],
-      summary:
-        "Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna.",
-      trialInfo:
-        "En essai jusqu'au 25 sept. 2025. Retours visibles (anonymes sur le plan gratuit)",
-      hasVisibleRetours: true,
-    },
-    {
-      id: "3",
-      name: "UI design",
-      code: "A3UI",
-      teacher: "Zoé Doe",
-      formType: "end",
-      feedbackCount: 17,
-      score: 7.8,
-      alertsCount: 3,
-      alerts: [
-        {
-          id: "1",
-          type: "negative",
-          number: "1/3",
-          content:
-            "Ricotta Chicago Aussie extra pie. Ranch parmesan anchovies sautéed lovers red Chicago stuffed.",
-          timestamp: "Il y a 2 heures",
-        },
-      ],
-      summary:
-        "Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna.",
-      trialInfo:
-        "En essai jusqu'au 25 sept. 2025. Retours visibles (anonymes sur le plan gratuit)",
-      hasVisibleRetours: true,
-    },
-    {
-      id: "4",
-      name: "UI design",
-      code: "A3UI",
-      teacher: "Zoé Doe",
-      formType: "during",
-      feedbackCount: 17,
-      score: 7.8,
-      alertsCount: 0,
-      alerts: [],
-      summary:
-        "Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna.",
-      trialInfo:
-        "En essai jusqu'au 25 sept. 2025. Retours visibles (anonymes sur le plan gratuit)",
-      hasVisibleRetours: true,
-    },
-    {
-      id: "5",
-      name: "UI design",
-      code: "A3UI",
-      teacher: "Zoé Doe",
-      formType: "end",
-      feedbackCount: 17,
-      score: 7.8,
-      alertsCount: 0,
-      alerts: [],
-      summary:
-        "Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna.",
-      trialInfo:
-        "En essai jusqu'au 25 sept. 2025. Retours visibles (anonymes sur le plan gratuit)",
-      hasVisibleRetours: true,
-    },
-    {
-      id: "6",
-      name: "UI design",
-      code: "A3UI",
-      teacher: "Zoé Doe",
-      formType: "during",
-      feedbackCount: 17,
-      score: 7.8,
-      alertsCount: 0,
-      alerts: [],
-      summary:
-        "Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna.",
-      trialInfo:
-        "En essai jusqu'au 25 sept. 2025. Retours visibles (anonymes sur le plan gratuit)",
-      hasVisibleRetours: true,
-    },
-  ]);
-
-  const trialEndDate = "18 septembre 2025";
-  const isTrialActive = true; // Change to false for "trial ended" banner
+  const [subjects] = React.useState<FeedbackSubject[]>(feedbackSubjects);
+  const { trialEndDate, isTrialActive } = feedbackTrial;
 
   // Filter subjects
   const filteredSubjects = React.useMemo(() => {
@@ -216,69 +91,16 @@ export default function DashboardPage() {
     <div className="bg-background min-h-screen pb-12">
       <div className="px-4 sm:px-[50px]">
         {/* Trial Banner */}
-        {isTrialActive ? (
-          <div className="pt-0 pb-6">
-            <div className="bg-primary-light/20 border border-primary-light rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <Info className="w-[26px] h-[26px] text-primary-light flex-shrink-0" />
-                <p className="text-[12px] font-bold font-content text-primary-light">
-                  Période d'essai en cours :<br />
-                  tout est illimité jusqu'au {trialEndDate}.
-                </p>
-              </div>
-              <button className="flex items-center gap-2.5 text-sm sm:text-base font-content text-primary-light hover:opacity-80 transition-opacity whitespace-nowrap">
-                Je passe au plan Super Izzzi
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="flex-shrink-0"
-                >
-                  <path
-                    d="M3.67 11.06L11.06 3.67M11.06 3.67H5.61M11.06 3.67V9.12"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="pt-0 pb-6">
-            <div className="bg-primary-dark/20 border border-primary-dark rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <Info className="w-[26px] h-[26px] text-primary-dark flex-shrink-0" />
-                <p className="text-[12px] font-bold font-content text-primary-dark">
-                  Période d'essai terminée :<br />
-                  changez de plan pour débloquer les retours illimités
-                </p>
-              </div>
-              <button className="flex items-center gap-2.5 text-sm sm:text-base font-content text-primary-dark hover:opacity-80 transition-opacity whitespace-nowrap">
-                Je passe au plan Super Izzzi
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="flex-shrink-0"
-                >
-                  <path
-                    d="M3.67 11.06L11.06 3.67M11.06 3.67H5.61M11.06 3.67V9.12"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="pt-0 pb-6">
+          <AlertBanner
+            variant={isTrialActive ? "trial-active" : "trial-ended"}
+            message={
+              isTrialActive
+                ? `Période d'essai en cours :<br />tout est illimité jusqu'au ${trialEndDate}.`
+                : "Période d'essai terminée :<br />changez de plan pour débloquer les retours illimités"
+            }
+          />
+        </div>
 
         {/* Tabs */}
         <div className="flex items-end gap-5 mb-10">

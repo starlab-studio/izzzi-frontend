@@ -67,11 +67,11 @@ export default function ArchivedClassDetailPage() {
   if (loading) {
     return (
       <div className="bg-background min-h-screen">
-        <div className="px-[50px] py-6">
+        <div className="px-4 sm:px-[50px] py-6">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="flex flex-col items-center gap-4">
               <Loader2 className="w-8 h-8 animate-spin text-primary-dark" />
-              <p className="text-sm text-muted-foreground font-content">
+              <p className="text-sm text-muted-foreground font-content text-center">
                 Chargement des détails de la classe archivée...
               </p>
             </div>
@@ -84,7 +84,7 @@ export default function ArchivedClassDetailPage() {
   if (error || !classDetails) {
     return (
       <div className="bg-background min-h-screen">
-        <div className="px-[50px] py-6">
+        <div className="px-4 sm:px-[50px] py-6">
           <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
             <div className="text-center">
               <h1 className="text-2xl font-title text-content mb-2">
@@ -102,9 +102,9 @@ export default function ArchivedClassDetailPage() {
 
   return (
     <div className="bg-background min-h-screen pb-12">
-      <div className="px-[50px]">
+      <div className="px-4 sm:px-[50px]">
         {/* Back Button */}
-        <div className="pt-6 pb-14">
+        <div className="pt-6 pb-10 sm:pb-14">
           <button
             onClick={handleBack}
             className="flex items-center gap-3 group"
@@ -119,12 +119,12 @@ export default function ArchivedClassDetailPage() {
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between mb-10">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between mb-10">
           <div className="flex flex-col gap-2">
-            <h1 className="font-title text-[32px] text-content leading-none">
+            <h1 className="font-title text-[28px] sm:text-[32px] text-content leading-none">
               {classDetails.name}
             </h1>
-            <p className="font-content text-base text-content">
+            <p className="font-content text-sm sm:text-base text-content">
               {classDetails.studentsCount} étudiants
             </p>
           </div>
@@ -132,7 +132,7 @@ export default function ArchivedClassDetailPage() {
           <Button
             onClick={handleExportClass}
             variant="outline"
-            className="bg-white border-input-default hover:bg-background text-content font-content text-base px-6 py-4 h-auto rounded-lg flex items-center gap-3"
+            className="bg-white border-input-default hover:bg-background text-content font-content text-base px-6 py-4 h-auto rounded-lg flex items-center justify-center gap-3 w-full sm:w-auto"
           >
             Exporter la classe (PDF)
             <Download className="w-4 h-4" />
@@ -140,46 +140,48 @@ export default function ArchivedClassDetailPage() {
         </div>
 
         {/* Subjects Table */}
-        <div className="bg-white rounded-lg overflow-hidden">
-          <table className="w-full border-collapse">
-            <thead className="sticky top-0 z-10 bg-white">
-              <tr>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight w-[220px]">
-                  Les matières
-                </th>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
-                  Lien des formulaires de retours
-                </th>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
-                  QR code
-                </th>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
-                  Accès aux résultats
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {classDetails.subjects.length === 0 ? (
+        <div className="bg-white rounded-lg shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse min-w-[720px]">
+              <thead className="sticky top-0 z-10 bg-white">
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center">
-                    <p className="text-sm text-muted-foreground font-content">
-                      Aucune matière trouvée dans cette classe archivée.
-                    </p>
-                  </td>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight w-[220px]">
+                    Les matières
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    Lien des formulaires de retours
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    QR code
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    Accès aux résultats
+                  </th>
                 </tr>
-              ) : (
-                classDetails.subjects.map((subject) => (
-                  <ArchivedSubjectRow
-                    key={subject.id}
-                    subject={subject}
-                    onCopyLink={handleCopyLink}
-                    onDownloadQR={handleDownloadQR}
-                    onViewFeedback={handleViewFeedback}
-                  />
-                ))
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {classDetails.subjects.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center">
+                      <p className="text-sm text-muted-foreground font-content">
+                        Aucune matière trouvée dans cette classe archivée.
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  classDetails.subjects.map((subject) => (
+                    <ArchivedSubjectRow
+                      key={subject.id}
+                      subject={subject}
+                      onCopyLink={handleCopyLink}
+                      onDownloadQR={handleDownloadQR}
+                      onViewFeedback={handleViewFeedback}
+                    />
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

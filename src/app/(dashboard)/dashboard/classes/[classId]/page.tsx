@@ -138,11 +138,11 @@ export default function ClassDetailPage() {
   if (loading) {
     return (
       <div className="bg-background min-h-screen">
-        <div className="px-[50px] py-6">
+        <div className="px-4 sm:px-[50px] py-6">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="flex flex-col items-center gap-4">
               <Loader2 className="w-8 h-8 animate-spin text-primary-dark" />
-              <p className="text-sm text-muted-foreground font-content">
+              <p className="text-sm text-muted-foreground font-content text-center">
                 Chargement des détails de la classe...
               </p>
             </div>
@@ -155,7 +155,7 @@ export default function ClassDetailPage() {
   if (error || !classDetails) {
     return (
       <div className="bg-background min-h-screen">
-        <div className="px-[50px] py-6">
+        <div className="px-4 sm:px-[50px] py-6">
           <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
             <div className="text-center">
               <h1 className="text-2xl font-title text-content mb-2">
@@ -174,8 +174,8 @@ export default function ClassDetailPage() {
   const trialAlert = getTrialAlert();
 
   return (
-    <div className="bg-background min-h-screen">
-      <div className="px-[50px] pb-12">
+    <div className="bg-background min-h-screen pb-12">
+      <div className="px-4 sm:px-[50px]">
         {/* Trial Alert */}
         {trialAlert && <div className="pt-0 pb-6">{trialAlert}</div>}
 
@@ -191,55 +191,57 @@ export default function ClassDetailPage() {
         </div>
 
         {/* Subjects Table */}
-        <div className="bg-white rounded-lg overflow-hidden">
-          <table className="w-full border-collapse">
-            <thead className="sticky top-0 z-10 bg-white">
-              <tr>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight w-[220px]">
-                  Les matières
-                </th>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
-                  Lien des formulaires de retours
-                </th>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
-                  QR code
-                </th>
-                <th className="px-6 py-6 text-left font-title text-sm text-content leading-tight">
-                  Accès aux résultats
-                </th>
-                <th className="px-6 py-6 text-center font-title text-sm text-content leading-tight w-[80px]">
-                  {/* Actions */}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredSubjects.length === 0 ? (
+        <div className="bg-white rounded-lg shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse min-w-[720px]">
+              <thead className="sticky top-0 z-10 bg-white">
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center">
-                    <p className="text-sm text-muted-foreground font-content">
-                      Aucune matière trouvée. Ajoutez votre première matière pour commencer.
-                    </p>
-                  </td>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight w-[220px]">
+                    Les matières
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    Lien des formulaires de retours
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    QR code
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    Accès aux résultats
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-center font-title text-xs sm:text-sm text-content leading-tight w-[80px]">
+                    {/* Actions */}
+                  </th>
                 </tr>
-              ) : (
-                filteredSubjects.map((subject) => (
-                  <SubjectRow
-                    key={subject.id}
-                    subject={subject}
-                    plan={classDetails.plan}
-                    onChooseForm={handleChooseForm}
-                    onModifyForm={handleModifyForm}
-                    onCopyLink={handleCopyLink}
-                    onDownloadQR={handleDownloadQR}
-                    onSendReminder={handleSendReminder}
-                    onViewFeedback={handleViewFeedback}
-                    onEditSubject={handleEditSubject}
-                    onDeleteSubject={handleDeleteSubject}
-                  />
-                ))
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filteredSubjects.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center">
+                      <p className="text-sm text-muted-foreground font-content">
+                        Aucune matière trouvée. Ajoutez votre première matière pour commencer.
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredSubjects.map((subject) => (
+                    <SubjectRow
+                      key={subject.id}
+                      subject={subject}
+                      plan={classDetails.plan}
+                      onChooseForm={handleChooseForm}
+                      onModifyForm={handleModifyForm}
+                      onCopyLink={handleCopyLink}
+                      onDownloadQR={handleDownloadQR}
+                      onSendReminder={handleSendReminder}
+                      onViewFeedback={handleViewFeedback}
+                      onEditSubject={handleEditSubject}
+                      onDeleteSubject={handleDeleteSubject}
+                    />
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

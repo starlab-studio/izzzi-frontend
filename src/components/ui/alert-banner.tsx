@@ -1,7 +1,9 @@
 "use client";
 
-import { Info, AlertTriangle } from "lucide-react";
+import { Info, CircleAlert, MoveUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+
+import { cn } from "@/lib/utils";
 
 interface AlertBannerProps {
   variant: "trial-active" | "trial-ended";
@@ -9,6 +11,7 @@ interface AlertBannerProps {
   actionLabel?: string;
   actionHref?: string;
   onActionClick?: () => void;
+  className?: string;
 }
 
 export function AlertBanner({
@@ -17,6 +20,7 @@ export function AlertBanner({
   actionLabel = "Je passe au plan Super Izzzi",
   actionHref = "/subscription",
   onActionClick,
+  className,
 }: AlertBannerProps) {
   const router = useRouter();
 
@@ -32,43 +36,40 @@ export function AlertBanner({
 
   return (
     <div
-      className={`flex items-center gap-14 justify-center p-4 rounded-lg border ${
+      className={cn(
+        "ml-auto flex w-full max-w-[680px] flex-col items-start gap-3 rounded-lg border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 lg:px-5",
         isActive
-          ? "bg-[rgba(246,157,4,0.2)] border-primary-light"
-          : "bg-[#FDD2B7] border-[#F26103]"
-      }`}
+          ? "border-primary-light bg-primary-light/15"
+          : "border-primary-dark bg-primary-dark/10",
+        className
+      )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex w-full items-center gap-2.5 sm:w-auto">
         {isActive ? (
-          <Info className="w-[26px] h-[26px] text-primary-light flex-shrink-0" />
+          <Info className="h-8 w-8 text-primary-light" />
         ) : (
-          <AlertTriangle className="w-[26px] h-[26px] text-[#F26103] flex-shrink-0" />
+          <CircleAlert className="h-8 w-8 text-primary-dark" />
         )}
         <p
-          className={`font-bold text-xs leading-normal ${
-            isActive ? "text-primary-light" : "text-[#F26103]"
-          }`}
+          className={cn(
+            "font-content text-[11px] font-semibold leading-relaxed sm:text-[13px]",
+            isActive ? "text-primary-light" : "text-primary-dark"
+          )}
           dangerouslySetInnerHTML={{ __html: message }}
         />
       </div>
       <button
         onClick={handleClick}
-        className={`flex items-center gap-2.5 font-content text-base hover:underline flex-shrink-0 ${
-          isActive ? "text-primary-light" : "text-[#F26103]"
-        }`}
+        className={cn(
+          "inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:w-auto sm:text-sm",
+          isActive
+            ? "text-primary-light hover:bg-primary-light/10"
+            : "text-primary-dark hover:bg-primary-dark/10"
+        )}
       >
         {actionLabel}
-        <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M6 12L10 8L6 4"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <MoveUpRight className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
       </button>
     </div>
   );
 }
-
