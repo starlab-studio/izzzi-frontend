@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, MoveUpRight, X } from "lucide-react";
+import * as z from "zod";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { MoveUpRight, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -9,9 +12,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import CustomButton from "@/components/CustomButton";
+import { messageModalSchema, MessageModalFormData } from "@/components/forms/schemas/messageModalSchema";
 import { cn } from "@/lib/utils";
 
 interface MessageModalProps {
@@ -37,21 +41,29 @@ export function MessageModal({
   onCancel,
   className,
 }: MessageModalProps) {
-  const [subject, setSubject] = React.useState(defaultSubject);
-  const [message, setMessage] = React.useState(defaultMessage);
+  const form = useForm<MessageModalFormData>({
+    resolver: zodResolver(messageModalSchema),
+    defaultValues: {
+      subject: defaultSubject,
+      message: defaultMessage,
+    },
+  });
 
   React.useEffect(() => {
-    setSubject(defaultSubject);
-    setMessage(defaultMessage);
-  }, [defaultSubject, defaultMessage]);
+    form.reset({
+      subject: defaultSubject,
+      message: defaultMessage,
+    });
+  }, [defaultSubject, defaultMessage, form]);
 
-  const handleSend = () => {
+  const handleSubmit = (data: MessageModalFormData) => {
     if (onSend) {
-      onSend(subject, message);
+      onSend(data.subject, data.message);
     }
     if (onOpenChange) {
       onOpenChange(false);
     }
+    form.reset();
   };
 
   const handleCancel = () => {
@@ -61,6 +73,7 @@ export function MessageModal({
     if (onOpenChange) {
       onOpenChange(false);
     }
+    form.reset();
   };
 
   return (
@@ -82,53 +95,69 @@ export function MessageModal({
 
         <Separator className="bg-input-normal h-px my-4" />
 
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3">
-            <Label htmlFor="subject" className="text-[14px] font-content text-content font-normal">
-              Objet
-            </Label>
-            <Input
-              id="subject"
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Entrez l'objet du message"
-              className="h-[50px] px-5 py-[19px] border-input-normal text-base"
-            />
-          </div>
+        <form id="message-form" onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-4">
+          <Controller
+            name="subject"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+                <FieldLabel htmlFor="subject" className="text-[14px] font-content text-content font-normal">
+                  Objet
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id="subject"
+                  type="text"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Entrez l'objet du message"
+                  className="h-[50px] px-5 py-[19px] border-input-normal text-base"
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
 
-          <div className="flex flex-col gap-3">
-            <Label htmlFor="message" className="text-[14px] font-content text-content font-normal">
-              Message
-            </Label>
-            <Textarea
-              id="message"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Entrez votre message"
-              className="min-h-[200px] sm:min-h-[250px] border-input-normal text-base px-5 py-[19px]"
-            />
-          </div>
-        </div>
+          <Controller
+            name="message"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+                <FieldLabel htmlFor="message" className="text-[14px] font-content text-content font-normal">
+                  Message
+                </FieldLabel>
+                <Textarea
+                  {...field}
+                  id="message"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Entrez votre message"
+                  className="min-h-[200px] sm:min-h-[250px] border-input-normal text-base px-5 py-[19px]"
+                />
+                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+              </Field>
+            )}
+          />
 
-        <DialogFooter className="flex-col sm:flex-row mt-4 gap-4">
-          <CustomButton
-            onClick={handleCancel}
-            variant="outline"
-            className="flex items-center justify-center gap-[29px] px-[26px] bg-white border-input-default h-auto py-3 font-content text-base"
-          >
-            Annuler
-            <X className="h-4 w-4" />
-          </CustomButton>
+          <DialogFooter className="flex-col sm:flex-row mt-4 gap-4">
+            <CustomButton
+              type="button"
+              onClick={handleCancel}
+              variant="outline"
+              className="flex items-center justify-center gap-[29px] px-[26px] bg-white border-input-default h-auto py-3 font-content text-base"
+            >
+              Annuler
+              <X className="h-4 w-4" />
+            </CustomButton>
 
-          <CustomButton
-            onClick={handleSend}
-            className="flex items-center justify-center gap-[29px] px-[26px]  bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-base text-content"
-          >
-            Envoyer le message
-            <MoveUpRight className="w-4 h-4" />
-          </CustomButton>
-        </DialogFooter>
+            <CustomButton
+              type="submit"
+              form="message-form"
+              className="flex items-center justify-center gap-[29px] px-[26px]  bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-base text-content"
+            >
+              Envoyer le message
+              <MoveUpRight className="h-4 w-4" />
+            </CustomButton>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
