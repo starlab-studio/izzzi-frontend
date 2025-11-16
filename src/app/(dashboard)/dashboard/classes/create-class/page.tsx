@@ -19,7 +19,7 @@ export default function CreateClassPage() {
             <div className="mx-auto px-4 text-center">
               <div className="flex md:flex-row flex-col md:justify-end md:items-start md:gap-2 gap-1 mb-4 ml-auto mr-auto max-w-fit md:translate-x-20">
                 <span className="transform md:-rotate-12 font-fantasy text-[22px] text-content/80 md:-mt-6 order-1 md:order-2">
-                  C&apos;est partiiii !
+                  C&apos;est partiii !
                 </span>
                 <div className="w-8 h-8 rounded-full bg-white border border-input-normal flex items-center justify-center order-2 md:order-1 mx-auto md:mx-0">
                   <span className="text-sm font-medium text-content">1/2</span>
@@ -34,7 +34,7 @@ export default function CreateClassPage() {
           </section>
           <section className="py-0 w-full">
             <div className="w-full max-w-[400px] mx-auto px-4">
-              <div className="bg-white rounded-lg p-4 md:p-5 lg:p-6 shadow-sm">
+              <div className="bg-white rounded-lg p-12 shadow-sm">
                 <CreateClassForm onSubmit={handleSubmit} isLoading={false} />
               </div>
             </div>

@@ -2,7 +2,7 @@
 
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MoveUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 import { Input } from "../ui/input";
@@ -151,15 +151,15 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
         />
       </FieldGroup>
 
-      <div className="pt-4 flex justify-center md:justify-start w-full">
+      <div className="mt-6 flex justify-center md:justify-start w-full">
         <CustomButton
           type="submit"
           form="create-class"
           isLoading={isLoading}
-          className="p-6 text-base bg-secondary-dark text-black hover:brightness-90 "
+          className="h-14 py-5 px-[26px] rounded-lg text-base bg-secondary-dark text-black hover:brightness-90 "
         >
           Créer la classe
-          <MoveUpRight className="ml-5" />
+          <ArrowUpRight className="h-4 w-4 ml-5" />
         </CustomButton>
       </div>
     </form>
