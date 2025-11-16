@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import { getApiErrorMessage } from "@/utils/handleApiError.utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import SubjectForm from "@/components/subjects/SubjectForm";
 import { createSubject, bulkCreateSubjects } from "@/lib/api/subjects";
@@ -15,14 +18,22 @@ export default function NewSubjectsPage() {
     const [notice, setNotice] = useState<string | null>(null);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-    const handleCreateOne = async (s: Subject) => {
-        const res = await createSubject(classId, s);
-        setNotice(res.success ? "Matière créée (mock)" : res.message || "Erreur");
-    };
+    const t = useTranslations();
+
+    const { mutate: createOne, isPending: isCreating } = useMutation({
+        mutationFn: (s: Subject) => createSubject(classId, s),
+        onSuccess: (res) => setNotice(res.success ? "Matière créée (mock)" : res.message || "Erreur"),
+        onError: (error) => setNotice(getApiErrorMessage(error, t)),
+    });
+
+    const { mutateAsync: bulkCreateAll } = useMutation({
+        mutationFn: (rows: Subject[]) => bulkCreateSubjects(classId, rows),
+        onSuccess: (_res, rows) => setNotice(`${rows.length} matière(s) créées (mock)`),
+        onError: (error) => setNotice(getApiErrorMessage(error, t)),
+    });
 
     const handleBulkCreate = async (rows: Subject[]) => {
-        const res = await bulkCreateSubjects(classId, rows);
-        setNotice(res.success ? `${rows.length} matière(s) créées (mock)` : res.message || "Erreur");
+        await bulkCreateAll(rows);
     };
 
     return (
@@ -80,7 +91,7 @@ export default function NewSubjectsPage() {
                 <CardTitle className="font-title text-lg text-content">Ajouter les matières une par une.</CardTitle>
             </CardHeader>
             <CardContent>
-                <SubjectForm onSubmit={handleCreateOne} />
+                <SubjectForm onSubmit={createOne} loading={isCreating} />
                 {notice && (
                 <div className="mt-4 p-3 rounded-md border border-input-normal bg-background-muted font-content text-sm text-content">
                     {notice}
