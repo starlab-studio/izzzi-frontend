@@ -19,11 +19,11 @@ function ClassCard({ name, description, student_count }: ClassCardProps) {
   return (
     <article>
       <Card className="h-full bg-white">
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between mb-6">
-            <div className="space-y-1">
-              <h3 className="font-title text-[18px] text-content">{name}</h3>
-              <p className="text-[12px] font-content text-content">
+        <CardContent className="p-4 md:p-6">
+          <div className="flex items-start justify-between mb-4 md:mb-6">
+            <div className="space-y-1 flex-1 min-w-0">
+              <h3 className="font-title text-base md:text-[18px] text-content">{name}</h3>
+              <p className="text-[11px] md:text-[12px] font-content text-content">
                 {description || "Description de la classe"}
               </p>
               <p className="text-[10px] font-semibold font-content text-content">
@@ -34,28 +34,28 @@ function ClassCard({ name, description, student_count }: ClassCardProps) {
             <button 
               type="button"
               aria-label={`Voir les détails de la classe ${name}`}
-              className="flex items-center gap-3"
+              className="flex items-center gap-2 md:gap-3 flex-shrink-0 ml-2"
             >
-              <span className="text-sm font-content text-content">Voir la classe</span>
-              <div className="w-9 h-9 rounded-full bg-secondary-dark flex items-center justify-center" aria-hidden="true">
-                <ArrowUpRight className="w-4 h-4 text-content" />
+              <span className="hidden sm:inline text-xs md:text-sm font-content text-content">Voir la classe</span>
+              <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-secondary-dark flex items-center justify-center" aria-hidden="true">
+                <ArrowUpRight className="w-3 h-3 md:w-4 md:h-4 text-content" />
               </div>
             </button>
           </div>
           
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between text-xs md:text-sm">
             <button 
               type="button"
               aria-label={`Modifier la classe ${name}`}
-              className="flex items-center gap-2 text-sm font-content text-content underline"
+              className="flex items-center gap-1.5 md:gap-2 text-xs md:text-sm font-content text-content underline"
             >
-              <Pencil className="w-4 h-4" aria-hidden="true" />
-              Modifier la classe
+              <Pencil className="w-3 h-3 md:w-4 md:h-4" aria-hidden="true" />
+              Modifier
             </button>
             <button 
               type="button"
               aria-label={`Archiver la classe ${name}`}
-              className="text-sm font-content text-content underline"
+              className="text-xs md:text-sm font-content text-content underline"
             >
               Archiver
             </button>
@@ -71,18 +71,18 @@ export default function ClassesPage() {
     const [classes] = useState<Class[]>(mockClasses);
     // TODO: Implémenter le chargement des données depuis l'API
     const filteredClasses = classes.filter((cls) =>
-        cls.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        cls.className.toLowerCase().includes(searchTerm.toLowerCase()) ||
         cls.description?.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    const activeClasses = filteredClasses.filter((cls) => cls.is_active);
+    const activeClasses = filteredClasses;
     const activeClassesCount = activeClasses.length;
     return (
-        <div className="min-h-screen">
-            <main className="container py-6 space-y-6">
+        <div className="min-h-screen bg-background">
+            <main className="container mx-auto pt-28 md:pt-32 pb-6 space-y-6 px-4 md:px-0">
                 {activeClassesCount > 0 ? (
                 <div className="space-y-6">
                 <Card className="w-full max-w-[680px] bg-primary-light/20 border border-primary-light">
-                    <CardContent className="p-4 md:p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <CardContent className="p-4 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div className="flex items-start md:items-center gap-3">
                             <Info className="w-5 h-5 md:w-6 md:h-6 text-primary-light flex-shrink-0 mt-0.5 md:mt-0" />
                             <div className="flex flex-col leading-none">
@@ -124,9 +124,14 @@ export default function ClassesPage() {
                             </div>
                         </div>
                         
-                        <Button className="h-[56px] bg-secondary-dark text-sm md:text-base text-content hover:bg-secondary-dark/90 flex-shrink-0 self-start lg:self-auto ">
-                            Ajouter une classe
-                            <Plus className="w-4 h-4" />
+                        <Button 
+                            asChild
+                            className="h-12 md:h-[56px] bg-secondary-dark text-sm md:text-base text-content hover:bg-secondary-dark/90 flex-shrink-0 self-start lg:self-auto w-full md:w-auto"
+                        >
+                            <Link href="/dashboard/classes/create-class">
+                                Ajouter une classe
+                                <Plus className="w-4 h-4" />
+                            </Link>
                         </Button>
                     </div>
 
@@ -135,9 +140,9 @@ export default function ClassesPage() {
                         {activeClasses.map((cls) => (
                             <ClassCard 
                                 key={cls.id}
-                                name={cls.name}
+                                name={cls.className}
                                 description={cls.description}
-                                student_count={cls.student_count}
+                                student_count={cls.studentCount}
                             />
                         ))}
                     </div>
@@ -170,9 +175,14 @@ export default function ClassesPage() {
                             <br />
                             créez une classe
                         </h2>
-                        <Button className="h-12 md:h-[56px] bg-secondary-dark text-sm md:text-base text-content hover:bg-secondary-dark/90">
-                            Je crée une classe
-                            <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5" />
+                        <Button 
+                            asChild
+                            className="h-12 md:h-[56px] bg-secondary-dark text-sm md:text-base text-content hover:bg-secondary-dark/90"
+                        >
+                            <Link href="/dashboard/classes/create-class">
+                                Je crée une classe
+                                <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5" />
+                            </Link>
                         </Button>
                     </div>
                 </section>
