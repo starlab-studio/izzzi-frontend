@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
 import {
@@ -13,13 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 import images from "@/constants/images";
-
 import { useAuthStore } from "@/store/auth.store";
 
 function VerifyEmail() {
   const router = useRouter();
+
   const { fromSuccessRegister, setFromSuccessRegister } = useAuthStore();
   const handleResendEmail = () => {
     // TODO : Logique pour renvoyer l'email de vérification
@@ -28,7 +28,6 @@ function VerifyEmail() {
 
   useEffect(() => {
     if (!fromSuccessRegister) router.replace("/signup");
-    setFromSuccessRegister(false);
   }, [fromSuccessRegister, router, setFromSuccessRegister]);
 
   if (!fromSuccessRegister) return null;
