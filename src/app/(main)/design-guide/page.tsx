@@ -20,15 +20,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
+import { useModal } from "@/hooks/useModal";
 
 export default function BrouillonsPage() {
-  const [messageModalOpen, setMessageModalOpen] = React.useState(false);
-  const [alertsModalOpen, setAlertsModalOpen] = React.useState(false);
-  const [notificationsModalOpen, setNotificationsModalOpen] = React.useState(false);
-  const [cgvModalOpen, setCgvModalOpen] = React.useState(false);
-  const [feedbackSummaryModalOpen, setFeedbackSummaryModalOpen] = React.useState(false);
-  const [deleteAccountModalOpen, setDeleteAccountModalOpen] = React.useState(false);
-  const [loaderModalOpen, setLoaderModalOpen] = React.useState(false);
+  const messageModalState = useModal();
+  const alertsModalState = useModal();
+  const notificationsModalState = useModal();
+  const cgvModalState = useModal();
+  const feedbackSummaryModalState = useModal();
+  const deleteAccountModalState = useModal();
+  const loaderModalState = useModal();
   const [showSuccessToast, setShowSuccessToast] = React.useState(false);
   
   // States for UI components
@@ -237,15 +238,15 @@ export default function BrouillonsPage() {
             </p>
 
             <Button
-              onClick={() => setNotificationsModalOpen(true)}
+              onClick={notificationsModalState.onOpen}
               className="w-full"
             >
               Ouvrir
             </Button>
 
             <NotificationsModal
-              open={notificationsModalOpen}
-              onOpenChange={setNotificationsModalOpen}
+              open={notificationsModalState.open}
+              onOpenChange={notificationsModalState.onOpenChange}
               notifications={notifications}
               onMarkAsRead={handleMarkNotificationAsRead}
               onMarkAllAsRead={handleMarkAllAsRead}
@@ -262,15 +263,15 @@ export default function BrouillonsPage() {
             </p>
 
             <Button
-              onClick={() => setAlertsModalOpen(true)}
+              onClick={alertsModalState.onOpen}
               className="w-full"
             >
               Ouvrir
             </Button>
 
             <AlertsModal
-              open={alertsModalOpen}
-              onOpenChange={setAlertsModalOpen}
+              open={alertsModalState.open}
+              onOpenChange={alertsModalState.onOpenChange}
               courseName="UI Design"
               courseCode="B3UI"
               teacherName="Kathleen Alcini"
@@ -299,15 +300,15 @@ export default function BrouillonsPage() {
             </p>
 
             <Button
-              onClick={() => setMessageModalOpen(true)}
+              onClick={messageModalState.onOpen}
               className="w-full"
             >
               Ouvrir
             </Button>
 
             <MessageModal
-              open={messageModalOpen}
-              onOpenChange={setMessageModalOpen}
+              open={messageModalState.open}
+              onOpenChange={messageModalState.onOpenChange}
               defaultSubject="Suite à vos retours sur le cours UI design"
               defaultMessage={`Bonjour à tous,
 
@@ -331,15 +332,15 @@ L'équipe pédagogique`}
             </p>
 
             <Button
-              onClick={() => setCgvModalOpen(true)}
+              onClick={cgvModalState.onOpen}
               className="w-full"
             >
               Ouvrir
             </Button>
 
             <CgvModal
-              open={cgvModalOpen}
-              onOpenChange={setCgvModalOpen}
+              open={cgvModalState.open}
+              onOpenChange={cgvModalState.onOpenChange}
               onPrivacyPolicyClick={() => {
                 console.log("Naviguer vers la politique de confidentialité");
                 alert("Naviguer vers la politique de confidentialité");
@@ -357,15 +358,15 @@ L'équipe pédagogique`}
             </p>
 
             <Button
-              onClick={() => setFeedbackSummaryModalOpen(true)}
+              onClick={feedbackSummaryModalState.onOpen}
               className="w-full"
             >
               Ouvrir
             </Button>
 
             <FeedbackSummaryModal
-              open={feedbackSummaryModalOpen}
-              onOpenChange={setFeedbackSummaryModalOpen}
+              open={feedbackSummaryModalState.open}
+              onOpenChange={feedbackSummaryModalState.onOpenChange}
               summary="Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna extra. Deep ipsum steak thin personal party. Personal mouth large broccoli bbq crust Hawaiian pesto mushrooms. Lasagna extra."
             />
           </Card>
@@ -380,15 +381,15 @@ L'équipe pédagogique`}
             </p>
 
             <Button
-              onClick={() => setDeleteAccountModalOpen(true)}
+              onClick={deleteAccountModalState.onOpen}
               className="w-full"
             >
               Ouvrir
             </Button>
 
             <DeleteAccountModal
-              open={deleteAccountModalOpen}
-              onOpenChange={setDeleteAccountModalOpen}
+              open={deleteAccountModalState.open}
+              onOpenChange={deleteAccountModalState.onOpenChange}
               onConfirm={() => {
                 console.log("Compte supprimé");
                 alert("Compte supprimé !");
@@ -410,9 +411,9 @@ L'équipe pédagogique`}
 
             <Button
               onClick={() => {
-                setLoaderModalOpen(true);
+                loaderModalState.onOpen();
                 // Fermer automatiquement après 3 secondes pour la démo
-                setTimeout(() => setLoaderModalOpen(false), 3000);
+                setTimeout(() => loaderModalState.onClose(), 3000);
               }}
               className="w-full"
             >
@@ -420,8 +421,8 @@ L'équipe pédagogique`}
             </Button>
 
             <LoaderModal
-              open={loaderModalOpen}
-              onOpenChange={setLoaderModalOpen}
+              open={loaderModalState.open}
+              onOpenChange={loaderModalState.onOpenChange}
               title="Votre matière a bien été ajoutée."
               subtitle="Redirection en cours…"
             />

@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { FileText, MoveUpRight } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Modal } from "@/components/ui/modal";
+import { DialogTitle } from "@/components/ui/dialog";
 import CustomButton from "@/components/CustomButton";
 import { cn } from "@/lib/utils";
 
@@ -31,20 +32,18 @@ export function FeedbackSummaryModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          "max-w-[calc(100%-2rem)] sm:max-w-[531px] p-12 gap-7",
-          className
-        )}
-      >
+    <Modal
+      open={open ?? false}
+      onOpenChange={onOpenChange ?? (() => {})}
+      className={cn("sm:max-w-[531px] p-12 gap-7", className)}
+    >
         <div className="flex items-center gap-2.5 mb-6">
           <div className="flex items-center justify-center rounded">
             <FileText className="w-4 h-4 text-content" />
           </div>
-          <h2 className="text-[18px] font-title text-content leading-normal">
+          <DialogTitle className="text-[18px] font-title text-content leading-normal">
             Synthèse des retours
-          </h2>
+          </DialogTitle>
         </div>
 
         <p className="text-[14px] font-content text-content leading-normal">
@@ -61,8 +60,7 @@ export function FeedbackSummaryModal({
             <MoveUpRight className="h-4 w-4" />
           </CustomButton>
         </div>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }
 

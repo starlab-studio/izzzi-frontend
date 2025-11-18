@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { AlertTriangle, MessageSquare, Mail, Check } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Modal } from "@/components/ui/modal";
+import { DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import CustomButton from "@/components/CustomButton";
 import { cn } from "@/lib/utils";
@@ -49,17 +50,15 @@ export function AlertsModal({
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          "max-w-[calc(100%-2rem)] sm:max-w-[733px] p-12 gap-7",
-          className
-        )}
-      >
+    <Modal
+      open={open ?? false}
+      onOpenChange={onOpenChange ?? (() => {})}
+      className={cn("sm:max-w-[733px] p-12 gap-7", className)}
+    >
         <div className="flex items-center gap-4 mb-4">
-          <h2 className="text-[18px] font-title text-content leading-normal">
+          <DialogTitle className="text-[18px] font-title text-content leading-normal">
             Alertes
-          </h2>
+          </DialogTitle>
           <div className="flex items-center gap-2 px-4 py-4 border border-input-normal rounded-8px">
             <span className="text-[12px] font-bold font-content text-content">
               {courseName}
@@ -190,8 +189,7 @@ export function AlertsModal({
             ))
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }
 

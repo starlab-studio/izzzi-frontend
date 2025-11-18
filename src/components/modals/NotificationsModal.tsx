@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { AlertTriangle, Heart, CheckCheck, Check } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Modal } from "@/components/ui/modal";
+import { DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
@@ -41,17 +42,15 @@ export function NotificationsModal({
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          "max-w-[calc(100%-2rem)] sm:max-w-[529px] p-12 gap-7",
-          className
-        )}
-      >
+    <Modal
+      open={open ?? false}
+      onOpenChange={onOpenChange ?? (() => {})}
+      className={cn("sm:max-w-[529px] p-12 gap-7", className)}
+    >
         <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-title text-content leading-normal">
+          <DialogTitle className="text-[18px] font-title text-content leading-normal">
             Notifications
-          </h2>
+          </DialogTitle>
           <div className="flex gap-2.5">
             <button
               onClick={() => setActiveTab("unread")}
@@ -144,8 +143,7 @@ export function NotificationsModal({
             ))
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }
 

@@ -25,6 +25,7 @@ export {
 } from "./accordion";
 export { Alert, AlertTitle, AlertDescription } from "./alert";
 export { AlertBanner } from "./alert-banner";
+export { Modal } from "./modal";
 export { Switch } from "./switch";
 export {
   Table,

@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { ArrowLeft, MoveUpRight } from "lucide-react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Modal } from "@/components/ui/modal";
+import { DialogTitle } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import CustomButton from "@/components/CustomButton";
 import { cn } from "@/lib/utils";
@@ -31,13 +32,11 @@ export function CgvModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          "max-w-[calc(100%-2rem)] sm:max-w-[687px] p-12 gap-10",
-          className
-        )}
-      >
+    <Modal
+      open={open ?? false}
+      onOpenChange={onOpenChange ?? (() => {})}
+      className={cn("sm:max-w-[687px] p-12 gap-10", className)}
+    >
         {/* Back Button (optional) */}
         {showBackButton && (
           <button
@@ -52,9 +51,9 @@ export function CgvModal({
         )}
 
         {/* Header */}
-        <h2 className="text-[18px] font-title text-content leading-normal">
+        <DialogTitle className="text-[18px] font-title text-content leading-normal">
           Condition Générales de Vente
-        </h2>
+        </DialogTitle>
 
         {/* Content - Scrollable */}
         <div className="flex flex-col gap-7 h-[414px] overflow-y-auto scrollbar-hide relative">
@@ -222,8 +221,7 @@ export function CgvModal({
             <MoveUpRight className="h-4 w-4" />
           </CustomButton>
         </div>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }
 

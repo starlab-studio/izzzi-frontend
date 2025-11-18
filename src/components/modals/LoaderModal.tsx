@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Modal } from "@/components/ui/modal";
+import { DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 interface LoaderModalProps {
@@ -20,14 +21,12 @@ export function LoaderModal({
   subtitle = "Redirection en cours…",
 }: LoaderModalProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          "max-w-[calc(100%-2rem)] sm:max-w-[450px] p-12 gap-2 border border-input-default",
-          className
-        )}
-        showClose={false}
-      >
+    <Modal
+      open={open ?? false}
+      onOpenChange={onOpenChange ?? (() => {})}
+      className={cn("sm:max-w-[450px] p-12 gap-2 border border-input-default", className)}
+      contentProps={{ showClose: false }}
+    >
         <div className="flex items-center justify-center mb-4">
           <div className="relative w-[181px] h-[181px]">
             <svg
@@ -69,15 +68,14 @@ export function LoaderModal({
         </div>
 
         <div className="flex flex-col gap-4 items-center justify-center text-center">
-          <h2 className="text-[18px] font-title text-content leading-normal">
+          <DialogTitle className="text-[18px] font-title text-content leading-normal">
             {title}
-          </h2>
+          </DialogTitle>
           <p className="text-base font-content text-content leading-normal">
             {subtitle}
           </p>
         </div>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }
 

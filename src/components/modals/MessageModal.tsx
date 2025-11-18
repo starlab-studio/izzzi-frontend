@@ -1,15 +1,11 @@
 "use client";
 
 import * as React from "react";
-import * as z from "zod";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MoveUpRight, X } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
@@ -77,17 +73,15 @@ export function MessageModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          "max-w-[calc(100%-2rem)] sm:max-w-[683px] p-6 sm:p-12 gap-6",
-          className
-        )}
-      >
+    <Modal
+      open={open ?? false}
+      onOpenChange={onOpenChange ?? (() => {})}
+      className={cn("sm:max-w-[683px] p-6 sm:p-12 gap-6", className)}
+    >
         <div className="flex flex-col gap-4">
-          <h2 className="text-[18px] font-title text-content leading-normal">
+          <DialogTitle className="text-[18px] font-title text-content leading-normal">
             {title}
-          </h2>
+          </DialogTitle>
           <p className="text-[12px] font-content text-content leading-normal">
             {description}
           </p>
@@ -158,8 +152,7 @@ export function MessageModal({
             </CustomButton>
           </DialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+    </Modal>
   );
 }
 
