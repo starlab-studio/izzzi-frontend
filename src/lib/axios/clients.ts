@@ -3,25 +3,25 @@ import axios from "axios";
 import AppConfig from "@/constants/config";
 
 const httpClientPublic = axios.create({
-  baseURL: AppConfig.backend.base_url,
+  baseURL: AppConfig.backend.api_base_url,
   timeout: Number.parseInt(AppConfig.backend.timeout),
   withCredentials: false,
 });
 
 const httpClientPrivate = axios.create({
-  baseURL: AppConfig.backend.base_url,
+  baseURL: AppConfig.backend.api_base_url,
   timeout: Number.parseInt(AppConfig.backend.timeout),
   withCredentials: true,
 });
 
 const aiHttpClientPublic = axios.create({
-  baseURL: AppConfig.backend.ai_base_url,
+  baseURL: AppConfig.backend.ai_api_base_url,
   timeout: Number.parseInt(AppConfig.backend.timeout),
   withCredentials: false,
 });
 
 const aiHttpClientPrivate = axios.create({
-  baseURL: AppConfig.backend.ai_base_url,
+  baseURL: AppConfig.backend.ai_api_base_url,
   timeout: Number.parseInt(AppConfig.backend.timeout),
   withCredentials: true,
 });
