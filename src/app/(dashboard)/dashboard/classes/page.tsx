@@ -1,26 +1,52 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { mockClassDetails } from "@/data/classData";
 import { ClassDetails } from "@/types/class";
-import { Button } from "@/components/ui/button";
-import { Plus, Users, BookOpen, ChevronRight } from "lucide-react";
+import { AlertBanner } from "@/components/ui/alert-banner";
+import {
+  ClassesPageTabs,
+  ClassesPageHeader,
+  ClassCard,
+  ClassesEmptyState,
+  ClassesViewSwitch,
+} from "@/components/classes";
+import {
+  AddClassModal,
+  EditClassModal,
+  ArchiveClassModal,
+} from "@/components/modals";
+import { useModal } from "@/hooks/useModal";
+import { ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
 
 export default function ClassesPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const activeTab = searchParams.get("tab") === "archived" ? "archived" : "active";
+
   const [classes, setClasses] = useState<ClassDetails[]>([]);
+  const [archivedClasses, setArchivedClasses] = useState<ClassDetails[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [selectedClass, setSelectedClass] = useState<ClassDetails | null>(null);
+
+  const addClassModal = useModal();
+  const editClassModal = useModal();
+  const archiveClassModal = useModal();
 
   useEffect(() => {
-    // TODO: Replace with actual API call
     const loadClasses = async () => {
       try {
         setLoading(true);
-        // Simulate API call
         await new Promise((resolve) => setTimeout(resolve, 300));
         const classList = Object.values(mockClassDetails);
-        setClasses(classList);
+        
+        const active = classList.filter((c) => !c.id.startsWith("archived-"));
+        const archived = classList.filter((c) => c.id.startsWith("archived-"));
+        
+        setClasses(active);
+        setArchivedClasses(archived);
       } catch (error) {
         console.error("Error loading classes:", error);
       } finally {
@@ -32,115 +58,193 @@ export default function ClassesPage() {
   }, []);
 
   const handleCreateClass = () => {
-    // TODO: Implement class creation
-    console.log("Create new class");
+    addClassModal.onOpen();
   };
 
   const handleClassClick = (classId: string) => {
-    router.push(`/dashboard/classes/${classId}`);
+    if (activeTab === "archived") {
+      router.push(`/dashboard/classes/archived/${classId}`);
+    } else {
+      router.push(`/dashboard/classes/${classId}`);
+    }
   };
+
+  const handleEditClass = (e: React.MouseEvent, classId: string) => {
+    e.stopPropagation();
+    const classToEdit = classes.find((c) => c.id === classId);
+    if (classToEdit) {
+      setSelectedClass(classToEdit);
+      editClassModal.onOpen();
+    }
+  };
+
+  const handleArchiveClass = (e: React.MouseEvent, classId: string) => {
+    e.stopPropagation();
+    const classToArchive = classes.find((c) => c.id === classId);
+    if (classToArchive) {
+      setSelectedClass(classToArchive);
+      archiveClassModal.onOpen();
+    }
+  };
+
+  const handleAddClass = (data: ClassModalFormData) => {
+    console.log("Add class:", data);
+    // TODO: Implement API call to add class
+    // After success, refresh classes list
+  };
+
+  const handleEditClassSubmit = (data: ClassModalFormData) => {
+    console.log("Edit class:", selectedClass?.id, data);
+    // TODO: Implement API call to update class
+    // After success, refresh classes list
+  };
+
+  const handleArchiveClassConfirm = () => {
+    if (selectedClass) {
+      console.log("Archive class:", selectedClass.id);
+      // TODO: Implement API call to archive class
+      // After success, refresh classes list and close modal
+      archiveClassModal.onClose();
+      setSelectedClass(null);
+    }
+  };
+
+  const handleViewArchived = () => {
+    router.push("/dashboard/classes?tab=archived");
+  };
+
+  const handleViewActive = () => {
+    router.push("/dashboard/classes");
+  };
+
+  const filteredClasses = activeTab === "archived" 
+    ? archivedClasses.filter((c) => 
+        c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        c.code.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : classes.filter((c) =>
+        c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        c.code.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+  const trialInfo = classes.length > 0 && classes[0].trialEndsAt
+    ? {
+        isActive: new Date(classes[0].trialEndsAt).getTime() > new Date().getTime(),
+        endDate: new Date(classes[0].trialEndsAt).toLocaleDateString("fr-FR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }),
+      }
+    : null;
 
   if (loading) {
     return (
       <div className="bg-background min-h-screen">
-        <main className="container py-6">
+        <div className="px-4 sm:px-[50px] py-6">
           <div className="flex items-center justify-center min-h-[400px]">
             <p className="text-sm text-muted-foreground font-content">
               Chargement des classes...
             </p>
           </div>
-        </main>
+        </div>
       </div>
     );
   }
 
+  const displayClasses = activeTab === "archived" ? archivedClasses : classes;
+  const displayCount = displayClasses.length;
+  const maxClasses = 5; // Based on plan
+
   return (
-    <div className="bg-background min-h-screen">
-      <main className="container py-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-title text-content">
-              Mes classes
-            </h1>
-            <p className="text-sm text-muted-foreground font-content mt-1">
-              Gérez vos classes et suivez les retours de vos étudiants
-            </p>
-          </div>
-          <Button
-            onClick={handleCreateClass}
-            className="flex items-center gap-2 w-full sm:w-auto bg-primary-dark hover:bg-primary-dark/90"
-          >
-            <Plus className="w-4 h-4" />
-            Créer une classe
-          </Button>
-        </div>
-
-        {/* Classes List */}
-        {classes.length === 0 ? (
-          <div className="bg-white rounded-lg border border-input-normal p-12 text-center">
-            <div className="max-w-md mx-auto">
-              <div className="mb-4">
-                <Users className="w-12 h-12 mx-auto text-muted-foreground" />
-              </div>
-              <h2 className="text-xl font-title text-content mb-2">
-                Aucune classe pour le moment
-              </h2>
-              <p className="text-sm text-muted-foreground font-content mb-6">
-                Créez votre première classe pour commencer à recevoir des
-                retours de vos étudiants.
-              </p>
-              <Button onClick={handleCreateClass} className="flex items-center gap-2 bg-primary-dark hover:bg-primary-dark/90">
-                <Plus className="w-4 h-4" />
-                Créer ma première classe
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {classes.map((classItem) => (
-              <div
-                key={classItem.id}
-                onClick={() => handleClassClick(classItem.id)}
-                className="bg-white rounded-lg border border-input-normal p-5 shadow-sm hover:shadow-md transition-all cursor-pointer group"
-              >
-                {/* Header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-title text-content group-hover:text-primary-dark transition-colors">
-                      {classItem.name}
-                    </h3>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
-                          classItem.plan === "super-izzzi"
-                            ? "bg-primary-light/20 text-primary-dark"
-                            : "bg-gray-100 text-gray-700"
-                        }`}
-                      >
-                        {classItem.plan === "super-izzzi" ? "🙌 Super Izzzi" : "👌🏻 Izzzi"}
-                      </span>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary-dark group-hover:translate-x-1 transition-all" />
-                </div>
-
-                {/* Stats */}
-                <div className="flex items-center gap-4 text-sm text-content/70 font-content border-t border-input-normal pt-3">
-                  <div className="flex items-center gap-1.5">
-                    <Users className="w-4 h-4" />
-                    <span>{classItem.studentsCount} étudiants</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <BookOpen className="w-4 h-4" />
-                    <span>{classItem.subjects.length} matières</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+    <div className="bg-background min-h-screen pb-12">
+      <div className="px-4 sm:px-[50px]">
+        {activeTab === "active" && trialInfo && (
+          <div className="pt-0 pb-6">
+            <AlertBanner
+              variant={trialInfo.isActive ? "trial-active" : "trial-ended"}
+              message={
+                trialInfo.isActive
+                  ? `Période d'essai en cours :<br />tout est illimité jusqu'au ${trialInfo.endDate}.`
+                  : "Période d'essai terminée :<br />changez de plan pour débloquer les retours illimités"
+              }
+            />
           </div>
         )}
-      </main>
+
+        <ClassesPageTabs
+          activeTab={activeTab}
+          onViewActive={handleViewActive}
+          onViewArchived={handleViewArchived}
+        />
+
+        <ClassesPageHeader
+          activeTab={activeTab}
+          displayCount={displayCount}
+          maxClasses={maxClasses}
+          onSearchChange={setSearchQuery}
+          onCreateClass={activeTab === "active" ? handleCreateClass : undefined}
+        />
+
+        {/* Classes Grid */}
+        {filteredClasses.length === 0 ? (
+          <ClassesEmptyState
+            activeTab={activeTab}
+            onCreateClass={activeTab === "active" ? handleCreateClass : undefined}
+          />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-[17px] mb-8">
+              {filteredClasses.map((classItem) => (
+                <ClassCard
+                  key={classItem.id}
+                  classItem={classItem}
+                  activeTab={activeTab}
+                  onClassClick={handleClassClick}
+                  onEditClass={activeTab === "active" ? handleEditClass : undefined}
+                  onArchiveClass={activeTab === "active" ? handleArchiveClass : undefined}
+                />
+              ))}
+            </div>
+
+            {/* Link to other view */}
+            <ClassesViewSwitch
+              activeTab={activeTab}
+              onViewActive={handleViewActive}
+              onViewArchived={handleViewArchived}
+            />
+          </>
+        )}
+
+        {/* Modals */}
+        <AddClassModal
+          open={addClassModal.open}
+          onOpenChange={addClassModal.onOpenChange}
+          onSubmit={handleAddClass}
+          onCancel={addClassModal.onClose}
+        />
+
+        <EditClassModal
+          open={editClassModal.open}
+          onOpenChange={editClassModal.onOpenChange}
+          classData={selectedClass}
+          onSubmit={handleEditClassSubmit}
+          onCancel={() => {
+            editClassModal.onClose();
+            setSelectedClass(null);
+          }}
+        />
+
+        <ArchiveClassModal
+          open={archiveClassModal.open}
+          onOpenChange={archiveClassModal.onOpenChange}
+          onArchive={handleArchiveClassConfirm}
+          onCancel={() => {
+            archiveClassModal.onClose();
+            setSelectedClass(null);
+          }}
+        />
+      </div>
     </div>
   );
 }
