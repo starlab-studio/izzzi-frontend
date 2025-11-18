@@ -45,7 +45,7 @@ module.exports = {
         input: {
           default: "#EAEAE9",
           normal: "#E0E0E0",
-          error: "#FF0000",
+          error: "#F26103",
         },
         ring: "#0A0A0A",
         tertiary: "#106721",
