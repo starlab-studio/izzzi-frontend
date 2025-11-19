@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { mockClassDetails } from "@/data/classData";
 import { ClassDetails } from "@/types/class";
-import { AlertBanner, Spinner } from "@/components/ui";
+import { Spinner } from "@/components/ui";
+import { SubscriptionAlertBanner } from "@/components/subscription";
+import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   ClassesPageTabs,
   ClassesPageHeader,
@@ -24,6 +27,7 @@ export default function ClassesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeTab = searchParams.get("tab") === "archived" ? "archived" : "active";
+  const subscriptionFeatures = useSubscriptionFeatures();
 
   const [classes, setClasses] = useState<ClassDetails[]>([]);
   const [archivedClasses, setArchivedClasses] = useState<ClassDetails[]>([]);
@@ -127,17 +131,6 @@ export default function ClassesPage() {
         c.code.toLowerCase().includes(searchQuery.toLowerCase())
       );
 
-  const trialInfo = classes.length > 0 && classes[0].trialEndsAt
-    ? {
-        isActive: new Date(classes[0].trialEndsAt).getTime() > new Date().getTime(),
-        endDate: new Date(classes[0].trialEndsAt).toLocaleDateString("fr-FR", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        }),
-      }
-    : null;
-
   if (loading) {
     return (
       <div className="bg-background min-h-screen">
@@ -152,21 +145,16 @@ export default function ClassesPage() {
 
   const displayClasses = activeTab === "archived" ? archivedClasses : classes;
   const displayCount = displayClasses.length;
-  const maxClasses = 5; // Based on plan
+  const maxClasses: number | null = subscriptionFeatures.maxClasses; // null = illimité
 
   return (
-    <div>
+    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
       <div>
-        {activeTab === "active" && trialInfo && (
+        <div>
+          {/* Subscription Alert Banner */}
+          {activeTab === "active" && (
           <div className="pt-0 pb-6">
-            <AlertBanner
-              variant={trialInfo.isActive ? "trial-active" : "trial-ended"}
-              message={
-                trialInfo.isActive
-                  ? `Période d'essai en cours :<br />tout est illimité jusqu'au ${trialInfo.endDate}.`
-                  : "Période d'essai terminée :<br />changez de plan pour débloquer les retours illimités"
-              }
-            />
+              <SubscriptionAlertBanner />
           </div>
         )}
 
@@ -241,5 +229,6 @@ export default function ClassesPage() {
         />
       </div>
     </div>
+    </RoleGuard>
   );
 }

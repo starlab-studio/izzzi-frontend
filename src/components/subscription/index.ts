@@ -7,4 +7,4 @@ export { default as PricingComparison } from "./PricingComparison";
 export type { ComparisonRow } from "./PricingComparison";
 
 export { default as ContactSection } from "./ContactSection";
-
+export { SubscriptionAlertBanner } from "./SubscriptionAlertBanner";

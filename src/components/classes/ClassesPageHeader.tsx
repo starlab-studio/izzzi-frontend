@@ -7,7 +7,7 @@ import { Plus } from "lucide-react";
 interface ClassesPageHeaderProps {
   activeTab: "active" | "archived";
   displayCount: number;
-  maxClasses: number;
+  maxClasses: number | null; // null = illimité
   onSearchChange: (query: string) => void;
   onCreateClass?: () => void;
 }
@@ -32,7 +32,9 @@ export function ClassesPageHeader({
           <p className="font-content text-[14px] text-content text-right lg:text-left max-w-[412px]">
             {activeTab === "archived"
               ? "Les classes archivées ne sont plus modifiables mais restent consultables."
-              : `Vous pouvez ajouter jusqu'à ${maxClasses} classes.`
+              : maxClasses === null
+              ? "Vous pouvez ajouter un nombre illimité de classes."
+              : `Vous pouvez ajouter jusqu'à ${maxClasses} classe${maxClasses > 1 ? "s" : ""}.`
             }
           </p>
         </div>

@@ -6,7 +6,10 @@ import { MoveUpLeft } from "lucide-react";
 import { ClassDetails, Subject } from "@/types/class";
 import { fetchClassDetails } from "@/data/classData";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
-import { AlertBanner, Spinner } from "@/components/ui";
+import { Spinner } from "@/components/ui";
+import { SubscriptionAlertBanner } from "@/components/subscription";
+import { useOrganization } from "@/contexts/OrganizationContext";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   AddSubjectModal,
   EditSubjectModal,
@@ -29,12 +32,16 @@ export default function ClassDetailPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.classId as string;
+  const { activeSubscription } = useOrganization();
 
   const [classDetails, setClassDetails] = useState<ClassDetails | null>(null);
   const [filteredSubjects, setFilteredSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+
+  // Récupérer le plan depuis l'abonnement actif
+  const currentPlan: "izzzi" | "super-izzzi" = activeSubscription?.planId === "super-izzzi" ? "super-izzzi" : "izzzi";
 
   const addSubjectModal = useModal();
   const editSubjectModal = useModal();
@@ -239,36 +246,6 @@ export default function ClassDetailPage() {
     console.log("Download CSV template");
   };
 
-  const getTrialAlert = () => {
-    if (!classDetails?.trialEndsAt) return null;
-
-    const trialEndDate = new Date(classDetails.trialEndsAt);
-    const now = new Date();
-    const isTrialEnded = trialEndDate.getTime() < now.getTime();
-
-    const formattedDate = trialEndDate.toLocaleDateString("fr-FR", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-
-    if (isTrialEnded) {
-      return (
-        <AlertBanner
-          variant="trial-ended"
-          message="Période d'essai terminée :<br />changez de plan pour débloquer les retours illimités"
-        />
-      );
-    }
-
-    return (
-      <AlertBanner
-        variant="trial-active"
-        message={`Période d'essai en cours :<br />tout est illimité jusqu'au ${formattedDate}.`}
-      />
-    );
-  };
-
   if (loading) {
     return (
       <div className="bg-background min-h-screen">
@@ -300,9 +277,8 @@ export default function ClassDetailPage() {
     );
   }
 
-  const trialAlert = getTrialAlert();
-
   return (
+    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
     <div>
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 pb-6">
@@ -318,7 +294,9 @@ export default function ClassDetailPage() {
             </span>
           </button>
 
-          {trialAlert && <div className="w-full sm:w-auto">{trialAlert}</div>}
+          <div className="w-full sm:w-auto">
+            <SubscriptionAlertBanner />
+          </div>
         </div>
 
         <div className="pb-6">
@@ -365,7 +343,7 @@ export default function ClassDetailPage() {
                     <SubjectRow
                       key={subject.id}
                       subject={subject}
-                      plan={classDetails.plan}
+                      plan={currentPlan}
                       onChooseForm={handleChooseForm}
                       onModifyForm={handleModifyForm}
                       onCopyLink={handleCopyLink}
@@ -428,5 +406,6 @@ export default function ClassDetailPage() {
         />
       </div>
     </div>
+    </RoleGuard>
   );
 }

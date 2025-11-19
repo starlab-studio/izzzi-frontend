@@ -5,6 +5,8 @@ import { AlertTriangle, Heart, FileText, RotateCcw, MoveUpRight } from "lucide-r
 import { FeedbackSubject } from "@/types/feedback";
 import CustomButton from "@/components/CustomButton";
 import { cn } from "@/lib/utils";
+import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
+import { getTrialInfo } from "@/utils/subscription.utils";
 
 interface SubjectCardProps {
   subject: FeedbackSubject;
@@ -21,6 +23,9 @@ export function SubjectCard({
   onViewAllAlerts,
   onViewMore,
 }: SubjectCardProps) {
+  const subscriptionFeatures = useSubscriptionFeatures();
+  const trialInfo = getTrialInfo(subscriptionFeatures);
+
   return (
     <div className="bg-white rounded-lg p-[30px] flex flex-col lg:flex-row gap-8 relative min-h-[373px]">
       <div className="flex-1 flex flex-col gap-8">
@@ -152,7 +157,7 @@ export function SubjectCard({
         <div className="flex flex-col items-center lg:items-end gap-6">
           <div className="flex flex-col gap-4 items-center lg:items-end">
             <p className="text-[10px] font-content text-content text-center lg:text-right max-w-[216px]">
-              {subject.trialInfo}
+              {trialInfo}
             </p>
             <CustomButton
               onClick={() => onViewFeedback(subject.id)}

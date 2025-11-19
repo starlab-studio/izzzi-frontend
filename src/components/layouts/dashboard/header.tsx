@@ -6,10 +6,24 @@ import { Bell, User } from "lucide-react";
 import images from "@/constants/images";
 import { Button } from "@/components/ui/button";
 import Switch from "@/components/ui/switch";
-import { mockUserData, formatPlanName } from "@/data/userData";
+import { OrganizationSwitcher } from "@/components/organization";
+import { useOrganization } from "@/contexts/OrganizationContext";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
 const Header = () => {
-  const { name, plan } = mockUserData;
+  const { currentOrganization, activeSubscription } = useOrganization();
+  const { data: currentUser } = useCurrentUser();
+  
+  // Nom de l'utilisateur
+  const userName = currentUser 
+    ? `${currentUser.firstname} ${currentUser.lastname}`
+    : "Utilisateur";
+  
+  // Nom de l'organisation actuelle
+  const organizationName = currentOrganization?.organization.name || "";
+  
+  // Nom du plan
+  const planName = activeSubscription?.plan?.name || "Aucun plan";
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 py-[25px] px-4 sm:px-[50px]">
@@ -46,50 +60,48 @@ const Header = () => {
               <Bell className="size-[26px]" />
             </Button>
 
-            <Link 
-              href="/dashboard/profile" 
-              className="hidden md:flex items-center gap-[10px] cursor-pointer"
-            >
-              <div className="relative size-[51px] rounded-full bg-content text-background flex items-center justify-center overflow-hidden shrink-0">
-                {mockUserData.avatar ? (
-                  <Image
-                    src={mockUserData.avatar}
-                    alt={name}
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
+            <div className="hidden md:flex items-center gap-3">
+              {/* Switch d'organisation - icône dans la section profil */}
+              <OrganizationSwitcher />
+              
+              <Link 
+                href="/dashboard/profile" 
+                className="flex items-center gap-[10px] cursor-pointer"
+              >
+                <div className="relative size-[51px] rounded-full bg-content text-background flex items-center justify-center overflow-hidden shrink-0">
                   <User className="size-6" />
-                )}
-              </div>
-              <div className="flex flex-col gap-[10px] items-start justify-center">
-                <p className="text-base font-normal text-content leading-normal whitespace-nowrap">
-                  {name}
-                </p>
-                <p className="text-xs font-bold text-content leading-normal">
-                  {formatPlanName(plan)}
-                </p>
-              </div>
-            </Link>
+                </div>
+                <div className="flex flex-col gap-0.5 items-start justify-center">
+                  <p className="text-base font-normal text-content leading-normal whitespace-nowrap">
+                    {userName}
+                  </p>
+                  <div className="flex flex-col gap-0.5">
+                    {organizationName && (
+                      <p className="text-xs font-normal text-content/80 leading-normal">
+                        {organizationName}
+                      </p>
+                    )}
+                    <p className="text-xs font-bold text-content leading-normal">
+                      {planName}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            </div>
 
-            <Link 
-              href="/dashboard/profile" 
-              className="md:hidden inline-flex items-center"
-            >
-              <div className="size-8 rounded-full bg-content text-background flex items-center justify-center shrink-0">
-                {mockUserData.avatar ? (
-                  <Image
-                    src={mockUserData.avatar}
-                    alt={name}
-                    width={32}
-                    height={32}
-                    className="rounded-full object-cover"
-                  />
-                ) : (
+            <div className="md:hidden flex items-center gap-2">
+              {/* Switch d'organisation - icône pour mobile */}
+              <OrganizationSwitcher />
+              
+              <Link 
+                href="/dashboard/profile" 
+                className="inline-flex items-center"
+              >
+                <div className="size-8 rounded-full bg-content text-background flex items-center justify-center shrink-0">
                   <User className="size-4" />
-                )}
-              </div>
-            </Link>
+                </div>
+              </Link>
+            </div>
           </div>
         </div>
     </nav>

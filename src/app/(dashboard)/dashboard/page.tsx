@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertBanner, Spinner } from "@/components/ui";
+import { Spinner } from "@/components/ui";
 import { SubjectCard, EmptyFeedbackState } from "@/components/dashboard";
 import { SearchBar } from "@/components/ui/searchbar";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
@@ -12,9 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { SubscriptionAlertBanner } from "@/components/subscription";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   feedbackSubjects,
-  feedbackTrial,
 } from "@/data/feedbackData";
 import { FeedbackSubject, SortOption, FilterOption } from "@/types/feedback";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,6 @@ export default function DashboardPage() {
   const [filterBy, setFilterBy] = React.useState<FilterOption>("tous");
   const [showAlertsOnly, setShowAlertsOnly] = React.useState(false);
   const [subjects] = React.useState<FeedbackSubject[]>(feedbackSubjects);
-  const { trialEndDate, isTrialActive } = feedbackTrial;
 
   // Filter subjects
   const filteredSubjects = React.useMemo(() => {
@@ -88,18 +88,12 @@ export default function DashboardPage() {
   };
 
   return (
-    <div>
+    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
       <div>
-        {/* Trial Banner */}
+        <div>
+          {/* Subscription Alert Banner */}
         <div className="pt-0 pb-6">
-          <AlertBanner
-            variant={isTrialActive ? "trial-active" : "trial-ended"}
-            message={
-              isTrialActive
-                ? `Période d'essai en cours :<br />tout est illimité jusqu'au ${trialEndDate}.`
-                : "Période d'essai terminée :<br />changez de plan pour débloquer les retours illimités"
-            }
-          />
+            <SubscriptionAlertBanner />
         </div>
 
         {/* Tabs */}
@@ -186,5 +180,6 @@ export default function DashboardPage() {
         )}
       </div>
     </div>
+    </RoleGuard>
   );
 }

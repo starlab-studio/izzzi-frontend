@@ -7,6 +7,7 @@ import { fetchClassDetails } from "@/data/classData";
 import { ArchivedSubjectRow } from "@/components/classes";
 import { MoveUpLeft, Download } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
+import { RoleGuard } from "@/components/auth/RoleGuard";
 
 export default function ArchivedClassDetailPage() {
   const params = useParams();
@@ -96,6 +97,7 @@ export default function ArchivedClassDetailPage() {
   }
 
   return (
+    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
     <div>
       <div>
         {/* Back Button */}
@@ -179,7 +181,7 @@ export default function ArchivedClassDetailPage() {
           </div>
         </div>
       </div>
-    </div>
+    </RoleGuard>
   );
 }
 
