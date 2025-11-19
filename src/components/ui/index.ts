@@ -39,4 +39,5 @@ export {
 } from "./table";
 export { Field } from "./field";
 export { SearchBar } from "./searchbar";
+export { Spinner } from "./spinner";
 

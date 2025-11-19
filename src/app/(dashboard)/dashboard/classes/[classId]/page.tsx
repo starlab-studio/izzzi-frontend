@@ -5,8 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ClassDetails, Subject } from "@/types/class";
 import { fetchClassDetails } from "@/data/classData";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
-import { AlertBanner } from "@/components/ui/alert-banner";
-import { Loader2 } from "lucide-react";
+import { AlertBanner, Spinner } from "@/components/ui";
 
 export default function ClassDetailPage() {
   const params = useParams();
@@ -140,12 +139,7 @@ export default function ClassDetailPage() {
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
           <div className="flex items-center justify-center min-h-[400px]">
-            <div className="flex flex-col items-center gap-4">
-              <Loader2 className="w-8 h-8 animate-spin text-primary-dark" />
-              <p className="text-sm text-muted-foreground font-content text-center">
-                Chargement des détails de la classe...
-              </p>
-            </div>
+            <Spinner message="Chargement des détails de la classe..." />
           </div>
         </div>
       </div>
@@ -174,8 +168,8 @@ export default function ClassDetailPage() {
   const trialAlert = getTrialAlert();
 
   return (
-    <div className="bg-background min-h-screen pb-12">
-      <div className="px-4 sm:px-[50px]">
+    <div>
+      <div>
         {/* Trial Alert */}
         {trialAlert && <div className="pt-0 pb-6">{trialAlert}</div>}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertBanner } from "@/components/ui/alert-banner";
+import { AlertBanner, Spinner } from "@/components/ui";
 import { SubjectCard, EmptyFeedbackState } from "@/components/dashboard";
 import { SearchBar } from "@/components/ui/searchbar";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
@@ -88,8 +88,8 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="bg-background min-h-screen pb-12">
-      <div className="px-4 sm:px-[50px]">
+    <div>
+      <div>
         {/* Trial Banner */}
         <div className="pt-0 pb-6">
           <AlertBanner

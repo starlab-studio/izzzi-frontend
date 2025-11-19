@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { mockClassDetails } from "@/data/classData";
 import { ClassDetails } from "@/types/class";
-import { AlertBanner } from "@/components/ui/alert-banner";
+import { AlertBanner, Spinner } from "@/components/ui";
 import {
   ClassesPageTabs,
   ClassesPageHeader,
@@ -143,9 +143,7 @@ export default function ClassesPage() {
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
           <div className="flex items-center justify-center min-h-[400px]">
-            <p className="text-sm text-muted-foreground font-content">
-              Chargement des classes...
-            </p>
+            <Spinner message="Chargement des classes..." />
           </div>
         </div>
       </div>
@@ -157,8 +155,8 @@ export default function ClassesPage() {
   const maxClasses = 5; // Based on plan
 
   return (
-    <div className="bg-background min-h-screen pb-12">
-      <div className="px-4 sm:px-[50px]">
+    <div>
+      <div>
         {activeTab === "active" && trialInfo && (
           <div className="pt-0 pb-6">
             <AlertBanner

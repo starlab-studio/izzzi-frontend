@@ -5,8 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { ClassDetails, Subject } from "@/types/class";
 import { fetchClassDetails } from "@/data/classData";
 import { ArchivedSubjectRow } from "@/components/classes";
-import { Loader2, MoveUpLeft, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { MoveUpLeft, Download } from "lucide-react";
+import { Button, Spinner } from "@/components/ui";
 
 export default function ArchivedClassDetailPage() {
   const params = useParams();
@@ -69,12 +69,7 @@ export default function ArchivedClassDetailPage() {
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
           <div className="flex items-center justify-center min-h-[400px]">
-            <div className="flex flex-col items-center gap-4">
-              <Loader2 className="w-8 h-8 animate-spin text-primary-dark" />
-              <p className="text-sm text-muted-foreground font-content text-center">
-                Chargement des détails de la classe archivée...
-              </p>
-            </div>
+            <Spinner message="Chargement des détails de la classe archivée..." />
           </div>
         </div>
       </div>
@@ -101,8 +96,8 @@ export default function ArchivedClassDetailPage() {
   }
 
   return (
-    <div className="bg-background min-h-screen pb-12">
-      <div className="px-4 sm:px-[50px]">
+    <div>
+      <div>
         {/* Back Button */}
         <div className="pt-6 pb-10 sm:pb-14">
           <button
