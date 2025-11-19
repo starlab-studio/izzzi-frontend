@@ -68,6 +68,8 @@ export interface CreateClassRequest {
   description?: string;
 }
 
+export type UpdateClassRequest = Partial<CreateClassRequest>;
+
 export interface CreateClassResponse {
   success: boolean;
   classId?: string;

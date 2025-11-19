@@ -1,29 +1,122 @@
 import { httpClientPrivate } from "@/lib/axios/clients";
-import { CreateClassRequest, CreateClassResponse, ClassListResponse } from "@/types/class";
+import ApiRoutes from "@/constants/routes";
+import {
+  CreateClassRequest,
+  CreateClassResponse,
+  ClassListResponse,
+  ClassDetails,
+  UpdateClassRequest,
+} from "@/types/class";
 
-export class ClassService {
-  static async createClass(data: CreateClassRequest): Promise<CreateClassResponse> {
-    const response = await httpClientPrivate.post("/classes", data);
-    return response.data;
-  }
+export type ArchiveClassResponse = {
+  success: boolean;
+  message?: string;
+};
 
-  static async getClasses(): Promise<ClassListResponse> {
-    const response = await httpClientPrivate.get("/classes");
-    return response.data;
-  }
+export type ExportClassResponse = {
+  success: boolean;
+  pdfUrl?: string;
+  message?: string;
+};
 
-  static async getClassById(id: string) {
-    const response = await httpClientPrivate.get(`/classes/${id}`);
-    return response.data;
-  }
+export const ClassService = {
+  // Get all classes (active)
+  getClasses: async (): Promise<ClassListResponse> => {
+    try {
+      // const response = await httpClientPrivate.get(ApiRoutes.CLASSES);
+      // return response.data;
+      
+      // TODO: Implement in backend - GET /classes
+      throw new Error("Backend not implemented yet");
+    } catch (error) {
+      console.error(`Error fetching classes: ${error}`);
+      throw error;
+    }
+  },
 
-  static async updateClass(id: string, data: Partial<CreateClassRequest>) {
-    const response = await httpClientPrivate.put(`/classes/${id}`, data);
-    return response.data;
-  }
+  // Get archived classes
+  getArchivedClasses: async (): Promise<ClassListResponse> => {
+    try {
+      // const response = await httpClientPrivate.get(`${ApiRoutes.CLASSES}?archived=true`);
+      // return response.data;
+      
+      // TODO: Implement in backend - GET /classes?archived=true
+      throw new Error("Backend not implemented yet");
+    } catch (error) {
+      console.error(`Error fetching archived classes: ${error}`);
+      throw error;
+    }
+  },
 
-  static async deleteClass(id: string) {
-    const response = await httpClientPrivate.delete(`/classes/${id}`);
-    return response.data;
-  }
-}
+  // Get class by ID
+  getClassById: async (id: string): Promise<ClassDetails> => {
+    try {
+      // const response = await httpClientPrivate.get(ApiRoutes.CLASS_BY_ID(id));
+      // return response.data;
+      
+      // TODO: Implement in backend - GET /classes/:id
+      throw new Error("Backend not implemented yet");
+    } catch (error) {
+      console.error(`Error fetching class ${id}: ${error}`);
+      throw error;
+    }
+  },
+
+  // Create class
+  createClass: async (data: CreateClassRequest): Promise<CreateClassResponse> => {
+    try {
+      // const response = await httpClientPrivate.post(ApiRoutes.CLASSES, data);
+      // return response.data;
+      
+      // TODO: Implement in backend - POST /classes
+      throw new Error("Backend not implemented yet");
+    } catch (error) {
+      console.error(`Error creating class: ${error}`);
+      throw error;
+    }
+  },
+
+  // Update class
+  updateClass: async (id: string, data: UpdateClassRequest): Promise<CreateClassResponse> => {
+    try {
+      // const response = await httpClientPrivate.put(ApiRoutes.CLASS_BY_ID(id), data);
+      // return response.data;
+      
+      // TODO: Implement in backend - PUT /classes/:id
+      throw new Error("Backend not implemented yet");
+    } catch (error) {
+      console.error(`Error updating class ${id}: ${error}`);
+      throw error;
+    }
+  },
+
+  // Archive class
+  archiveClass: async (id: string): Promise<ArchiveClassResponse> => {
+    try {
+      // const response = await httpClientPrivate.post(ApiRoutes.CLASS_ARCHIVE(id));
+      // return response.data;
+      
+      // TODO: Implement in backend - POST /classes/:id/archive
+      throw new Error("Backend not implemented yet");
+    } catch (error) {
+      console.error(`Error archiving class ${id}: ${error}`);
+      throw error;
+    }
+  },
+
+  // Export class as PDF
+  exportClass: async (id: string): Promise<ExportClassResponse> => {
+    try {
+      // const response = await httpClientPrivate.get(ApiRoutes.CLASS_EXPORT(id), {
+      //   responseType: 'blob',
+      // });
+      // return response.data;
+      
+      // TODO: Implement in backend - GET /classes/:id/export
+      throw new Error("Backend not implemented yet");
+    } catch (error) {
+      console.error(`Error exporting class ${id}: ${error}`);
+      throw error;
+    }
+  },
+};
