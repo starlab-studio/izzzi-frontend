@@ -5,11 +5,9 @@ export async function fetchContactFormConfig(): Promise<ContactFormConfig> {
     try {
         const { data } = await httpClientPublic.get<ContactFormConfig>("/contact/config");
         return data;
-    } catch {
-        return {
-        organizationPlaceholder: "Votre établissement",
-        messagePlaceholder: "Décrivez brièvement vos besoins",
-        };
+    } catch (error) {
+        console.error(`Error fetching contact form config : ${error}`);
+        throw error;
     }
 }
 
