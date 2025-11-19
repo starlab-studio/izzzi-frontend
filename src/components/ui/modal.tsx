@@ -14,7 +14,9 @@ export interface ModalProps {
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
   className?: string;
-  contentProps?: Omit<DialogContentProps, "children" | "className">;
+  contentProps?: Omit<DialogContentProps, "children"> & {
+    className?: string;
+  };
 }
 
 export function Modal({
@@ -24,11 +26,13 @@ export function Modal({
   className,
   contentProps,
 }: ModalProps) {
+  const { className: contentClassName, ...restContentProps } = contentProps || {};
+  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn("max-w-[calc(100%-2rem)]", className)}
-        {...contentProps}
+        className={cn("max-w-[calc(100%-2rem)]", className, contentClassName)}
+        {...restContentProps}
       >
         {children}
       </DialogContent>
