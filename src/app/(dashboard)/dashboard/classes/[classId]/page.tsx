@@ -2,10 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { MoveUpLeft } from "lucide-react";
 import { ClassDetails, Subject } from "@/types/class";
 import { fetchClassDetails } from "@/data/classData";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
 import { AlertBanner, Spinner } from "@/components/ui";
+import {
+  AddSubjectModal,
+  EditSubjectModal,
+  DeleteSubjectModal,
+  FormTypeModal,
+} from "@/components/modals";
+import { useModal } from "@/hooks/useModal";
+import { SubjectModalFormData } from "@/components/forms/schemas/subjectModalSchema";
+import { mapSubjectModalToCreateRequest, mapSubjectModalToUpdateRequest } from "@/utils/subjectMapper.utils";
+import {
+  useCreateSubject,
+  useUpdateSubject,
+  useDeleteSubject,
+  useChooseForm,
+  useModifyForm,
+  useFormTypes,
+} from "@/hooks/subjects";
 
 export default function ClassDetailPage() {
   const params = useParams();
@@ -16,29 +34,72 @@ export default function ClassDetailPage() {
   const [filteredSubjects, setFilteredSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+
+  const addSubjectModal = useModal();
+  const editSubjectModal = useModal();
+  const deleteSubjectModal = useModal();
+  const formTypeModal = useModal();
+
+  const formTypesQuery = useFormTypes();
+  const createSubjectMutation = useCreateSubject({
+    onSuccess: () => {
+      loadClassDetails();
+      addSubjectModal.onClose();
+    },
+  });
+  const updateSubjectMutation = useUpdateSubject({
+    onSuccess: () => {
+      loadClassDetails();
+      editSubjectModal.onClose();
+      setSelectedSubject(null);
+    },
+  });
+  const deleteSubjectMutation = useDeleteSubject({
+    onSuccess: () => {
+      loadClassDetails();
+      deleteSubjectModal.onClose();
+      setSelectedSubject(null);
+    },
+  });
+  const chooseFormMutation = useChooseForm({
+    onSuccess: () => {
+      loadClassDetails();
+      formTypeModal.onClose();
+      setSelectedSubject(null);
+    },
+  });
+  const modifyFormMutation = useModifyForm({
+    onSuccess: () => {
+      loadClassDetails();
+      formTypeModal.onClose();
+      setSelectedSubject(null);
+    },
+  });
+
+  const loadClassDetails = async () => {
+    try {
+      setLoading(true);
+      const data = await fetchClassDetails(classId);
+      
+      if (!data) {
+        setError("Classe non trouvée");
+        return;
+      }
+      
+      setClassDetails(data);
+      setFilteredSubjects(data.subjects);
+    } catch (err) {
+      setError("Erreur lors du chargement des détails de la classe");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadClassDetails = async () => {
-      try {
-        setLoading(true);
-        const data = await fetchClassDetails(classId);
-        
-        if (!data) {
-          setError("Classe non trouvée");
-          return;
-        }
-        
-        setClassDetails(data);
-        setFilteredSubjects(data.subjects);
-      } catch (err) {
-        setError("Erreur lors du chargement des détails de la classe");
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     loadClassDetails();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [classId]);
 
   const handleSearch = (query: string) => {
@@ -59,18 +120,49 @@ export default function ClassDetailPage() {
   };
 
   const handleAddSubject = () => {
-    // TODO: Open modal to add new subject
-    console.log("Add subject for class:", classId);
+    addSubjectModal.onOpen();
+  };
+
+  const handleAddSubjectSubmit = async (data: SubjectModalFormData) => {
+    try {
+      // TODO: Create or get teacher first, for now using a temporary ID
+      // In a real app, you'd create the teacher or fetch existing one by email
+      const teacherId = `teacher-${Date.now()}`; // Temporary ID
+      
+      const requestData = mapSubjectModalToCreateRequest(data, classId, teacherId);
+      await createSubjectMutation.mutateAsync(requestData);
+    } catch (error) {
+      console.error("Error creating subject:", error);
+    }
   };
 
   const handleChooseForm = (subjectId: string) => {
-    // TODO: Open modal to choose form type
-    console.log("Choose form for subject:", subjectId);
+    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    if (subject) {
+      setSelectedSubject(subject);
+      formTypeModal.onOpen();
+    }
   };
 
   const handleModifyForm = (subjectId: string) => {
-    // TODO: Open modal to modify form type
-    console.log("Modify form for subject:", subjectId);
+    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    if (subject) {
+      setSelectedSubject(subject);
+      formTypeModal.onOpen();
+    }
+  };
+
+  const handleFormTypeSubmit = (formTypeId: string) => {
+    if (!selectedSubject) return;
+
+    const isNewForm = !selectedSubject.formType;
+    const requestData = { formTypeId };
+
+    if (isNewForm) {
+      chooseFormMutation.mutate({ subjectId: selectedSubject.id, data: requestData });
+    } else {
+      modifyFormMutation.mutate({ subjectId: selectedSubject.id, data: requestData });
+    }
   };
 
   const handleCopyLink = (link: string) => {
@@ -95,13 +187,56 @@ export default function ClassDetailPage() {
   };
 
   const handleEditSubject = (subjectId: string) => {
-    // TODO: Open modal to edit subject
-    console.log("Edit subject:", subjectId);
+    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    if (subject) {
+      setSelectedSubject(subject);
+      editSubjectModal.onOpen();
+    }
+  };
+
+  const handleEditSubjectSubmit = async (data: SubjectModalFormData) => {
+    if (!selectedSubject) return;
+
+    try {
+      // TODO: Create or get teacher first, for now using existing teacher ID or generate one
+      const teacherId = selectedSubject.teacher.id || `teacher-${Date.now()}`;
+      
+      const requestData = mapSubjectModalToUpdateRequest(data, teacherId);
+      await updateSubjectMutation.mutateAsync({
+        id: selectedSubject.id,
+        data: requestData,
+      });
+    } catch (error) {
+      console.error("Error updating subject:", error);
+    }
   };
 
   const handleDeleteSubject = (subjectId: string) => {
-    // TODO: Confirm and delete subject
-    console.log("Delete subject:", subjectId);
+    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    if (subject) {
+      setSelectedSubject(subject);
+      deleteSubjectModal.onOpen();
+    }
+  };
+
+  const handleDeleteSubjectConfirm = async () => {
+    if (!selectedSubject) return;
+
+    try {
+      await deleteSubjectMutation.mutateAsync(selectedSubject.id);
+    } catch (error) {
+      console.error("Error deleting subject:", error);
+    }
+  };
+
+  const handleImportCSV = () => {
+    // TODO: Implement CSV import
+    console.log("Import CSV");
+  };
+
+  const handleDownloadTemplate = () => {
+    // TODO: Implement CSV template download
+    console.log("Download CSV template");
   };
 
   const getTrialAlert = () => {
@@ -170,21 +305,31 @@ export default function ClassDetailPage() {
   return (
     <div>
       <div>
-        {/* Trial Alert */}
-        {trialAlert && <div className="pt-0 pb-6">{trialAlert}</div>}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 pb-6">
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-3 group w-fit"
+          >
+            <div className="w-[43px] h-[43px] bg-white rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
+              <MoveUpLeft className="w-4 h-4 text-content" />
+            </div>
+            <span className="font-content text-sm text-content underline decoration-1 underline-offset-2">
+              Retour à mes classes
+            </span>
+          </button>
 
-        {/* Class Header */}
+          {trialAlert && <div className="w-full sm:w-auto">{trialAlert}</div>}
+        </div>
+
         <div className="pb-6">
           <ClassPageHeader
             className={classDetails.name}
             studentsCount={classDetails.studentsCount}
-            onBack={handleBack}
             onAddSubject={handleAddSubject}
             onSearch={handleSearch}
           />
         </div>
 
-        {/* Subjects Table */}
         <div className="bg-white rounded-lg shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse min-w-[720px]">
@@ -203,7 +348,6 @@ export default function ClassDetailPage() {
                     Accès aux résultats
                   </th>
                   <th className="px-4 sm:px-6 py-5 sm:py-6 text-center font-title text-xs sm:text-sm text-content leading-tight w-[80px]">
-                    {/* Actions */}
                   </th>
                 </tr>
               </thead>
@@ -237,6 +381,51 @@ export default function ClassDetailPage() {
             </table>
           </div>
         </div>
+
+        <AddSubjectModal
+          open={addSubjectModal.open}
+          onOpenChange={addSubjectModal.onOpenChange}
+          onSubmit={handleAddSubjectSubmit}
+          onCancel={() => {
+            addSubjectModal.onClose();
+          }}
+          onImportCSV={handleImportCSV}
+          onDownloadTemplate={handleDownloadTemplate}
+          classId={classId}
+        />
+
+        <EditSubjectModal
+          open={editSubjectModal.open}
+          onOpenChange={editSubjectModal.onOpenChange}
+          subjectData={selectedSubject}
+          onSubmit={handleEditSubjectSubmit}
+          onCancel={() => {
+            editSubjectModal.onClose();
+            setSelectedSubject(null);
+          }}
+        />
+
+        <DeleteSubjectModal
+          open={deleteSubjectModal.open}
+          onOpenChange={deleteSubjectModal.onOpenChange}
+          onDelete={handleDeleteSubjectConfirm}
+          onCancel={() => {
+            deleteSubjectModal.onClose();
+            setSelectedSubject(null);
+          }}
+        />
+
+        <FormTypeModal
+          open={formTypeModal.open}
+          onOpenChange={formTypeModal.onOpenChange}
+          formTypes={formTypesQuery.data || []}
+          selectedFormTypeId={selectedSubject?.formType?.id || null}
+          onSubmit={handleFormTypeSubmit}
+          onCancel={() => {
+            formTypeModal.onClose();
+            setSelectedSubject(null);
+          }}
+        />
       </div>
     </div>
   );

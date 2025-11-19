@@ -5,7 +5,10 @@ export { CgvModal } from "./CgvModal";
 export { FeedbackSummaryModal } from "./FeedbackSummaryModal";
 export { DeleteAccountModal } from "./DeleteAccountModal";
 export { LoaderModal } from "./LoaderModal";
-export { AddClassModal } from "./AddClassModal";
-export { EditClassModal } from "./EditClassModal";
-export { ArchiveClassModal } from "./ArchiveClassModal";
+
+// Classes modals
+export { AddClassModal, EditClassModal, ArchiveClassModal } from "./classes";
+
+// Subjects modals
+export { AddSubjectModal, EditSubjectModal, DeleteSubjectModal, FormTypeModal } from "./subjects";
 

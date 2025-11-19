@@ -184,7 +184,6 @@ export default function ClassesPage() {
           onCreateClass={activeTab === "active" ? handleCreateClass : undefined}
         />
 
-        {/* Classes Grid */}
         {filteredClasses.length === 0 ? (
           <ClassesEmptyState
             activeTab={activeTab}
@@ -205,7 +204,6 @@ export default function ClassesPage() {
               ))}
             </div>
 
-            {/* Link to other view */}
             <ClassesViewSwitch
               activeTab={activeTab}
               onViewActive={handleViewActive}
@@ -214,7 +212,6 @@ export default function ClassesPage() {
           </>
         )}
 
-        {/* Modals */}
         <AddClassModal
           open={addClassModal.open}
           onOpenChange={addClassModal.onOpenChange}

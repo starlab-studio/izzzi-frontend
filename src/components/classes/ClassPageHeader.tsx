@@ -1,13 +1,12 @@
 "use client";
 
-import { ChevronLeft, MoveUpLeft, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/ui/searchbar";
 
 interface ClassPageHeaderProps {
   className: string;
   studentsCount: number;
-  onBack: () => void;
   onAddSubject: () => void;
   onSearch?: (query: string) => void;
 }
@@ -15,24 +14,11 @@ interface ClassPageHeaderProps {
 export function ClassPageHeader({
   className,
   studentsCount,
-  onBack,
   onAddSubject,
   onSearch,
 }: ClassPageHeaderProps) {
   return (
     <div className="space-y-6">
-      <button
-        onClick={onBack}
-        className="flex items-center gap-3 group mb-10 sm:mb-14"
-      >
-        <div className="w-[43px] h-[43px] bg-white rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
-          <MoveUpLeft className="w-4 h-4 text-content" />
-        </div>
-        <span className="font-content text-sm text-content underline decoration-1 underline-offset-2">
-          Retour à mes classes
-        </span>
-      </button>
-
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-14">
           <div className="flex flex-col gap-4">
