@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowUpRight } from "lucide-react";
+import CustomButton from "@/components/CustomButton";
 
 export default function UnauthorizedPage() {
   const router = useRouter();
@@ -26,18 +26,27 @@ export default function UnauthorizedPage() {
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button
+          <CustomButton
             onClick={() => router.push("/dashboard")}
-            className="bg-secondary-dark hover:bg-secondary-dark/90"
+            className="h-14 py-5 px-[26px] rounded-lg text-base bg-secondary-dark text-black hover:brightness-90"
           >
             Retour au dashboard
-          </Button>
-          <Button
+            <ArrowUpRight
+              direction="right"
+              className="w-4 h-4"
+            />
+          </CustomButton>
+          <CustomButton
             onClick={() => router.push("/dashboard/profile")}
             variant="outline"
+            className="h-14 py-5 px-[26px] rounded-lg text-base bg-white border-input-default hover:bg-background text-content hover:text-black"
           >
             Mon profil
-          </Button>
+            <ArrowUpRight
+              direction="right"
+              className="w-4 h-4"
+            />
+          </CustomButton>
         </div>
       </div>
     </div>

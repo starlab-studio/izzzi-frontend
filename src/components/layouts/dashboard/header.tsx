@@ -14,15 +14,12 @@ const Header = () => {
   const { currentOrganization, activeSubscription } = useOrganization();
   const { data: currentUser } = useCurrentUser();
   
-  // Nom de l'utilisateur
   const userName = currentUser 
     ? `${currentUser.firstname} ${currentUser.lastname}`
     : "Utilisateur";
   
-  // Nom de l'organisation actuelle
   const organizationName = currentOrganization?.organization.name || "";
   
-  // Nom du plan
   const planName = activeSubscription?.plan?.name || "Aucun plan";
 
   return (
