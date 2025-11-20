@@ -30,6 +30,17 @@ const ApiRoutes = {
     `/feedback/subjects/${subjectId}/moments/${momentId}/form-link`,
   FEEDBACK_SUMMARY: (subjectId: string) => `/feedback/subjects/${subjectId}/summary`,
   FEEDBACK_ALERTS: (subjectId: string) => `/feedback/subjects/${subjectId}/alerts`,
+  FEEDBACK_ALERT_COMMENT: (subjectId: string, alertId: string) => 
+    `/feedback/subjects/${subjectId}/alerts/${alertId}/comment`,
+  FEEDBACK_ALERT_SEND_MESSAGE: (subjectId: string, alertId: string) => 
+    `/feedback/subjects/${subjectId}/alerts/${alertId}/send-message`,
+  FEEDBACK_ALERT_MARK_PROCESSED: (subjectId: string, alertId: string) => 
+    `/feedback/subjects/${subjectId}/alerts/${alertId}/mark-processed`,
+  
+  // Notifications
+  NOTIFICATIONS: "/notifications",
+  NOTIFICATION_MARK_READ: (notificationId: string) => `/notifications/${notificationId}/mark-read`,
+  NOTIFICATIONS_MARK_ALL_READ: "/notifications/mark-all-read",
   
   // Dashboard
   DASHBOARD_FEEDBACK: "/dashboard/feedback",
