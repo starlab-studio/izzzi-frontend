@@ -7,3 +7,4 @@ export { useSubjectAlerts } from "./useSubjectAlerts";
 export { useSendReminderBySubject } from "./useSendReminderBySubject";
 export { useQRCode } from "./useQRCode";
 export { useFormLink } from "./useFormLink";
+export * from './useFeedbackAlerts';
