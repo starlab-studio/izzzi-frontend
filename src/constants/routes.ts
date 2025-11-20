@@ -45,6 +45,12 @@ const ApiRoutes = {
   // Dashboard
   DASHBOARD_FEEDBACK: "/dashboard/feedback",
   DASHBOARD_TRIAL_INFO: "/dashboard/trial-info",
+  
+  // User Profile
+  USER_PROFILE: "/users/me",
+  USER_UPDATE_PROFILE: "/users/me",
+  USER_UPDATE_PASSWORD: "/users/me/password",
+  USER_DELETE_ACCOUNT: "/users/me",
 };
 
 export default ApiRoutes;
