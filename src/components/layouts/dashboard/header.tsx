@@ -59,7 +59,7 @@ const Header = () => {
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden md:block z-10">
             <Switch
               items={[
-                { label: "Mes classes", href: "/dashboard/classes", value: "classes" },
+                { label: "Mes classes", href: "/classes", value: "classes" },
                 { label: "Dashboard", href: "/dashboard", value: "dashboard" },
               ]}
             />

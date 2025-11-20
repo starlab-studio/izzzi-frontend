@@ -181,6 +181,7 @@ export default function ArchivedClassDetailPage() {
           </div>
         </div>
       </div>
+    </div>
     </RoleGuard>
   );
 }
