@@ -37,7 +37,7 @@ export default function UnauthorizedPage() {
             />
           </CustomButton>
           <CustomButton
-            onClick={() => router.push("/dashboard/profile")}
+            onClick={() => router.push("/profile")}
             variant="outline"
             className="h-14 py-5 px-[26px] rounded-lg text-base bg-white border-input-default hover:bg-background text-content hover:text-black"
           >

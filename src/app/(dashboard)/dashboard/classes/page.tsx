@@ -151,12 +151,11 @@ export default function ClassesPage() {
     <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
       <div>
         <div>
-          {/* Subscription Alert Banner */}
-          {activeTab === "active" && (
-          <div className="pt-0 pb-6">
-              <SubscriptionAlertBanner />
+          <div className="pt-0 pb-6" >
+            <div className="h-full">
+              {activeTab === "active" && <SubscriptionAlertBanner />}
+            </div>
           </div>
-        )}
 
         <ClassesPageTabs
           activeTab={activeTab}
