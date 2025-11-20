@@ -9,10 +9,17 @@ import Switch from "@/components/ui/switch";
 import { OrganizationSwitcher } from "@/components/organization";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
+import { NotificationsModal } from "@/components/modals";
+import { useModal } from "@/hooks/useModal";
+import { useNotifications, useMarkNotificationAsRead, useMarkAllNotificationsAsRead } from "@/hooks/notifications";
 
 const Header = () => {
   const { currentOrganization, activeSubscription } = useOrganization();
   const { data: currentUser } = useCurrentUser();
+  const notificationsModal = useModal();
+  const { data: notificationsData } = useNotifications();
+  const markAsReadMutation = useMarkNotificationAsRead();
+  const markAllAsReadMutation = useMarkAllNotificationsAsRead();
   
   const userName = currentUser 
     ? `${currentUser.firstname} ${currentUser.lastname}`
@@ -21,6 +28,16 @@ const Header = () => {
   const organizationName = currentOrganization?.organization.name || "";
   
   const planName = activeSubscription?.plan?.name || "Aucun plan";
+  
+  const unreadCount = notificationsData?.unreadCount || 0;
+  
+  const handleMarkAsRead = (notificationId: string, read: boolean) => {
+    markAsReadMutation.mutate({ notificationId, read });
+  };
+  
+  const handleMarkAllAsRead = () => {
+    markAllAsReadMutation.mutate();
+  };
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 py-[25px] px-4 sm:px-[50px]">
@@ -52,17 +69,22 @@ const Header = () => {
             <Button
               variant="outline"
               size="icon"
-              className="hidden md:inline-flex bg-background border border-[#E0E0E0] hover:!bg-[#EAEAE9] hover:!text-black rounded-[8px] p-[10px] h-auto w-auto"
+              onClick={notificationsModal.onOpen}
+              className="hidden md:inline-flex bg-background border border-[#E0E0E0] hover:!bg-[#EAEAE9] hover:!text-black rounded-[8px] p-[10px] h-auto w-auto relative"
             >
               <Bell className="size-[26px]" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-primary-dark text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </Button>
 
             <div className="hidden md:flex items-center gap-3">
-              {/* Switch d'organisation - icône dans la section profil */}
               <OrganizationSwitcher />
               
               <Link 
-                href="/dashboard/profile" 
+                href="/profile" 
                 className="flex items-center gap-[10px] cursor-pointer"
               >
                 <div className="relative size-[51px] rounded-full bg-content text-background flex items-center justify-center overflow-hidden shrink-0">
@@ -87,11 +109,25 @@ const Header = () => {
             </div>
 
             <div className="md:hidden flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={notificationsModal.onOpen}
+                className="bg-background border border-[#E0E0E0] hover:!bg-[#EAEAE9] hover:!text-black rounded-[8px] p-[10px] h-auto w-auto relative"
+              >
+                <Bell className="size-[20px]" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-primary-dark text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </Button>
+              
               {/* Switch d'organisation - icône pour mobile */}
               <OrganizationSwitcher />
               
               <Link 
-                href="/dashboard/profile" 
+                href="/profile" 
                 className="inline-flex items-center"
               >
                 <div className="size-8 rounded-full bg-content text-background flex items-center justify-center shrink-0">
@@ -101,6 +137,14 @@ const Header = () => {
             </div>
           </div>
         </div>
+        
+        <NotificationsModal
+          open={notificationsModal.open}
+          onOpenChange={notificationsModal.onOpenChange}
+          notifications={notificationsData?.notifications || []}
+          onMarkAsRead={handleMarkAsRead}
+          onMarkAllAsRead={handleMarkAllAsRead}
+        />
     </nav>
   );
 };
