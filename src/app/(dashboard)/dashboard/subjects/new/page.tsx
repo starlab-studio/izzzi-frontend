@@ -2,34 +2,26 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import { getApiErrorMessage } from "@/utils/handleApiError.utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import SubjectForm from "@/components/subjects/SubjectForm";
-import { createSubject, bulkCreateSubjects } from "@/lib/api/subjects";
 import { Subject } from "@/types/subject";
 import { MoveUpLeft } from "lucide-react";
 import SubjectCsvImport from "@/components/subjects/SubjectCsvImport";
 import HelpCsvModal from "@/components/subjects/HelpCsvModal";
+import { useCreateSubject } from "@/hooks/subjects/useCreateSubject";
+import { useBulkCreateSubjects } from "@/hooks/subjects/useBulkCreateSubjects";
 
 export default function NewSubjectsPage() {
     const [classId] = useState("mock-class-1");
     const [notice, setNotice] = useState<string | null>(null);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
 
-    const t = useTranslations();
-
-    const { mutate: createOne, isPending: isCreating } = useMutation({
-        mutationFn: (s: Subject) => createSubject(classId, s),
+    const { mutate: createOne, isPending: isCreating } = useCreateSubject(classId, {
         onSuccess: (res) => setNotice(res.success ? "Matière créée (mock)" : res.message || "Erreur"),
-        onError: (error) => setNotice(getApiErrorMessage(error, t)),
     });
 
-    const { mutateAsync: bulkCreateAll } = useMutation({
-        mutationFn: (rows: Subject[]) => bulkCreateSubjects(classId, rows),
+    const { mutateAsync: bulkCreateAll } = useBulkCreateSubjects(classId, {
         onSuccess: (_res, rows) => setNotice(`${rows.length} matière(s) créées (mock)`),
-        onError: (error) => setNotice(getApiErrorMessage(error, t)),
     });
 
     const handleBulkCreate = async (rows: Subject[]) => {

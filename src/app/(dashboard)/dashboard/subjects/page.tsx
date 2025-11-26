@@ -6,41 +6,26 @@ import { Table, type Column } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import { Subject } from "@/types/subject";
-import { MoveUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, MoveUpRight, Plus } from "lucide-react";
 import { formatDate } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
+import SubjectForm, { FormData as SubjectFormData } from "@/components/subjects/SubjectForm";
+import { useListSubjects } from "@/hooks/subjects/useListSubjects";
 
 export default function ClassesPage() {
     const [subjects, setSubjects] = useState<Subject[]>([]);
     const [pendingDelete, setPendingDelete] = useState<{ row: Subject; index: number } | null>(null);
     const [editModal, setEditModal] = useState<{ row: Subject; index: number } | null>(null);
-    const [editForm, setEditForm] = useState<Subject | null>(null);
 
     const handleValidate = () => {
         console.log("Valider", subjects);
     };
 
+    const classId = "mock-class-id";
+    const { data: fetchedSubjects = [], isLoading, isError } = useListSubjects(classId);
+
     useEffect(() => {
-        const mockRows: Subject[] = [
-        {
-            id: "mock-1",
-            name: "UI design",
-            instructorName: "Kathleen Alcini",
-            instructorEmail: "kathleen.alcini@jedy.fr",
-            firstCourseDate: "2022-08-31",
-            lastCourseDate: "2022-12-31",
-        },
-        {
-            id: "mock-2",
-            name: "UI design",
-            instructorName: "Kathleen Alcini",
-            instructorEmail: "kathleen.alcini@jedy.fr",
-            firstCourseDate: "2022-08-31",
-            lastCourseDate: "2022-12-31",
-        },
-        ];
-        setSubjects(mockRows);
-    }, []);
+        setSubjects(fetchedSubjects);
+    }, [fetchedSubjects]);
 
     const columns: Column<Subject>[] = [
         { key: "name", label: "Matière" },
@@ -72,18 +57,16 @@ export default function ClassesPage() {
 
     const openEdit = (row: Subject, index: number) => {
         setEditModal({ row, index });
-        setEditForm({ ...row });
     };
 
     const closeEdit = () => {
         setEditModal(null);
-        setEditForm(null);
     };
 
-    const handleEditSubmit = () => {
-        if (editModal && editForm) {
+    const handleEditSubmit = (data: SubjectFormData) => {
+        if (editModal) {
             setSubjects((prev) =>
-                prev.map((r, i) => (i === editModal.index ? { ...r, ...editForm } : r))
+                prev.map((r, i) => (i === editModal.index ? { ...r, ...data } : r))
             );
         }
         closeEdit();
@@ -91,7 +74,7 @@ export default function ClassesPage() {
 
     return (
         <div className="bg-background min-h-screen">
-        <main className="container py-6">
+        <main className="pt-24 px-4 md:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
                 <h1 className="text-2xl font-semibold text-subtitle flex items-baseline gap-2">
                     Mes matières
@@ -138,81 +121,15 @@ export default function ClassesPage() {
                 onClose={closeEdit}
                 title="Modifier la matière"
             >
-                <div className="space-y-4">
-                    <div>
-                        <label className="block font-content text-sm text-quaternary-light mb-1">
-                            Nom de la matière
-                        </label>
-                        <Input
-                            type="text"
-                            value={editForm?.name ?? ""}
-                            onChange={(e) => setEditForm((p) => (p ? { ...p, name: e.target.value } : p))}
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block font-content text-sm text-quaternary-light mb-1">
-                            Nom de l’intervenant
-                        </label>
-                        <Input
-                            type="text"
-                            value={editForm?.instructorName ?? ""}
-                            onChange={(e) =>
-                                setEditForm((p) => (p ? { ...p, instructorName: e.target.value } : p))
-                            }
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block font-content text-sm text-quaternary-light mb-1">
-                            Email de l’intervenant
-                        </label>
-                        <Input
-                            type="email"
-                            value={editForm?.instructorEmail ?? ""}
-                            onChange={(e) =>
-                                setEditForm((p) => (p ? { ...p, instructorEmail: e.target.value } : p))
-                            }
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block font-content text-sm text-quaternary-light mb-1">
-                            Date du premier cours
-                        </label>
-                        <Input
-                            type="date"
-                            value={editForm?.firstCourseDate ?? ""}
-                            onChange={(e) =>
-                                setEditForm((p) => (p ? { ...p, firstCourseDate: e.target.value } : p))
-                            }
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block font-content text-sm text-quaternary-light mb-1">
-                            Date du dernier cours
-                        </label>
-                        <Input
-                            type="date"
-                            value={editForm?.lastCourseDate ?? ""}
-                            onChange={(e) =>
-                                setEditForm((p) => (p ? { ...p, lastCourseDate: e.target.value } : p))
-                            }
-                        />
-                    </div>
-
-                    <div className="mt-6 flex gap-6 items-center">
-                        <button
-                            className="inline-flex items-center justify-center gap-3 w-[280px] h-[56px] rounded-[8px] bg-yellow-300 hover:bg-yellow-400 text-content px-6"
-                            onClick={handleEditSubmit}
-                            title="Modifier la matière"
-                        >
-                            Modifier la matière
-                            <MoveUpRight className="w-4 h-4"/>
-                        </button>
-                    </div>
-                </div>
+                {editModal && (
+                    <SubjectForm
+                        onSubmit={handleEditSubmit}
+                        defaultValues={editModal.row}
+                        submitLabel="Modifier la matière"
+                        showRedirectOnSubmit={false}
+                        loading={false}
+                    />
+                )}
             </Modal>
 
             <Modal
@@ -236,7 +153,7 @@ export default function ClassesPage() {
                         title="Supprimer la matière"
                     >
                     Supprimer la matière
-                    <MoveUpRight/>
+                    <ArrowUpRight/>
                     </button>
                     <button
                         className="inline-flex items-center justify-center gap-3 h-[56px] px-6 rounded-[8px] bg-transparent text-content hover:bg-gris-10"

@@ -41,9 +41,11 @@ interface SubjectFormProps {
     defaultValues?: Partial<FormData>;
     loading?: boolean;
     resetForm?: boolean;
+    submitLabel?: string;
+    showRedirectOnSubmit?: boolean;
 }
 
-export default function SubjectForm({ onSubmit, defaultValues, loading = false, resetForm = false }: SubjectFormProps) {
+export default function SubjectForm({ onSubmit, defaultValues, loading = false, resetForm = false, submitLabel = "Créer la matière", showRedirectOnSubmit = true }: SubjectFormProps) {
     const formMethods = useForm<FormData>({
         resolver: zodResolver(formSchema),
         defaultValues: {
@@ -58,7 +60,9 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
     const [showRedirectModal, setShowRedirectModal] = useState(false);
 
     const onValidSubmit = (data: FormData) => {
-        setShowRedirectModal(true);
+        if (showRedirectOnSubmit) {
+            setShowRedirectModal(true);
+        }
         onSubmit(data);
     };
 
@@ -170,11 +174,11 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
                 </div>
                 
                 <Button type="submit" className="bg-secondary-dark text-content hover:bg-secondary-light hover:border hover:border-solid hover:border-secondary-dark w-fit h-[45px] px-[26px]">
-                    {loading ? "Création..." : "Créer la matière"}
+                    {loading ? `${submitLabel}...` : submitLabel}
                     <MoveUpRight className="w-4 h-4" />
                 </Button>
             </form>
-            <RedirectLoaderModal open={showRedirectModal} />
+            {showRedirectOnSubmit && <RedirectLoaderModal open={showRedirectModal} />}
         </Form>
     );
 }
