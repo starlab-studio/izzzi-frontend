@@ -3,22 +3,17 @@
 import React, { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { contactSchema } from "./schemas/contactSchema";
 import { Input } from "../ui/input";
 import { Field, FieldError, FieldLabel, FieldGroup } from "../ui/field";
 import CustomButton from "../CustomButton";
 import { ArrowUpRight } from "lucide-react";
 import { ContactFormData } from "@/types";
-import { fetchContactFormConfig, submitContactRequest } from "@/services/contactService";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { handleApiError } from "@/utils/handleApiError.utils";
+import { fetchContactFormConfig } from "@/services/contactService";
+import { useContact } from "@/hooks/contact/useContact";
 
 function ContactForm() {
-    const router = useRouter();
-    const t = useTranslations();
-
     const form = useForm<ContactFormData>({
         resolver: zodResolver(contactSchema),
         defaultValues: {
@@ -46,17 +41,10 @@ function ContactForm() {
         }
     }, [config, form]);
 
-    const { mutate: submitContact, isPending, error } = useMutation({
-        mutationFn: submitContactRequest,
-        onSuccess: () => {
-            router.push("/contact/success");
-            form.reset();
-        },
-        onError: (err) => handleApiError(err, t),
-    });
+    const { mutate: submitContact, isPending, error } = useContact();
 
     const onSubmit = (values: ContactFormData) => {
-        submitContact(values);
+        submitContact(values, { onSuccess: () => form.reset() });
     };
 
     return (
