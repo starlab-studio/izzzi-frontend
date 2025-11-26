@@ -76,6 +76,7 @@ module.exports = {
       fontSize: {
         title: "58px",
         subtitle: "32px",
+        headline: "22px",
       },
       lineHeight: {
         title: "125%",

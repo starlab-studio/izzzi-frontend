@@ -517,7 +517,7 @@ export default function Page() {
           <div className="mx-auto max-w-[1200px] px-4">
             <div className="rounded-3xl bg-primary-dark text-white px-6 py-12 flex flex-col items-center gap-6">
               <h3
-                className="font-title text-[22px] text-center text-white"
+                className="font-title text-headline text-center text-white"
                 style={{ color: "white" }}
               >
                 Créez une classe test <br />en quelques minutes.

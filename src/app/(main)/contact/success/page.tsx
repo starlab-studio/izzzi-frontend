@@ -7,10 +7,10 @@ import HashtagSection from "@/components/layouts/hashtag";
 
 export default function ContactSuccessPage() {
     return (
-        <div className="min-h-screen max-w-custom-xl bg-background">
+        <div className="min-h-screen bg-background">
             <div className="container mx-auto flex flex-col items-center gap-10 pt-24 pb-10 px-4">
                 <div className="text-center space-y-3 mb-4">
-                    <h1 className="font-title text-[22px] md:text-subtitle leading-tight text-content">
+                    <h1 className="font-title text-headline md:text-subtitle leading-tight text-content">
                         Merci pour votre <br></br>message
                     </h1>
                     <p className="font-content text-sm md:text-base text-muted-foreground max-w-2xl">

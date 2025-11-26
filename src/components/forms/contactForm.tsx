@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { contactFormConfig } from "@/data/contactFormConfig";
 import { contactSchema } from "./schemas/contactSchema";
 import { Input } from "../ui/input";
 import { Field, FieldError, FieldLabel, FieldGroup } from "../ui/field";
 import CustomButton from "../CustomButton";
 import { ArrowUpRight } from "lucide-react";
 import { ContactFormData } from "@/types";
-import { fetchContactFormConfig } from "@/services/contactService";
+
 import { useContact } from "@/hooks/contact/useContact";
 
 function ContactForm() {
@@ -22,24 +22,14 @@ function ContactForm() {
             firstName: "",
             email: "",
             phone: "",
-            approxClasses: 0,
+            approxClasses: contactFormConfig.defaultApproxClasses,
             message: "",
             wantsCallback: false,
         },
         mode: "onSubmit",
     });
 
-    const { data: config, isLoading: loadingConfig } = useQuery({
-        queryKey: ["contact-config"],
-        queryFn: fetchContactFormConfig,
-        staleTime: 5 * 60 * 1000,
-    });
-
-    useEffect(() => {
-        if (typeof config?.defaultApproxClasses === "number") {
-            form.setValue("approxClasses", config.defaultApproxClasses);
-        }
-    }, [config, form]);
+    const config = contactFormConfig;
 
     const { mutate: submitContact, isPending, error } = useContact();
 
@@ -53,7 +43,7 @@ function ContactForm() {
             id="contact"
             className="w-full flex flex-col justify-center items-center font-content"
             onSubmit={form.handleSubmit(onSubmit)}
-            aria-busy={isPending || loadingConfig}
+            aria-busy={isPending}
         >
             <FieldGroup>
             <Controller
