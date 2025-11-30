@@ -23,10 +23,6 @@ export default function ClassesPage() {
     const classId = "mock-class-id";
     const { data: fetchedSubjects = [], isLoading, isError } = useListSubjects(classId);
 
-    useEffect(() => {
-        setSubjects(fetchedSubjects);
-    }, [fetchedSubjects]);
-
     const columns: Column<Subject>[] = [
         { key: "name", label: "Matière" },
         { key: "instructorName", label: "Nom de l’intervenant" },
@@ -53,6 +49,13 @@ export default function ClassesPage() {
 
     const handleDelete = (_row: Subject, index: number) => {
         setSubjects((prev) => prev.filter((_, i) => i !== index));
+    };
+
+    const handleConfirmDelete = () => {
+        if (pendingDelete) {
+            setSubjects((prev) => prev.filter((_, i) => i !== pendingDelete.index));
+        }
+        setPendingDelete(null);
     };
 
     const openEdit = (row: Subject, index: number) => {
@@ -85,9 +88,9 @@ export default function ClassesPage() {
                     <Button
                         variant="outline"
                         asChild
-                        className="w-full sm:w-[256px] h-[56px] gap-[1.99px] rounded-lg border border-gris-10"
+                        className="w-full sm:w-[256px] h-[56px] gap-0.5 rounded-lg border border-gris-10"
                     >
-                        <Link href="/dashboard/subjects/new" className="flex items-center justify-center sm:justify-between gap-[1.99px] px-4">
+                        <Link href="/dashboard/subjects/new" className="flex items-center justify-center sm:justify-between gap-0.5 px-4">
                             <span>Ajouter une matière</span>
                             <Plus className="w-4 h-4" />
                         </Link>
@@ -143,20 +146,15 @@ export default function ClassesPage() {
 
                 <div className="mt-8 flex gap-6 items-center">
                     <button
-                        className="inline-flex items-center justify-center gap-3 w-[280px] h-[56px] rounded-[8px] bg-secondary-dark hover:bg-secondary-light border border-solid border-secondary-dark text-content px-6"
-                        onClick={() => {
-                            if (pendingDelete) {
-                                setSubjects((prev) => prev.filter((_, i) => i !== pendingDelete.index));
-                            }
-                            setPendingDelete(null);
-                        }}
+                        className="inline-flex items-center justify-center gap-3 px-6 py-5 rounded-8px bg-secondary-dark hover:bg-secondary-light border border-solid border-secondary-dark text-content"
+                        onClick={handleConfirmDelete}
                         title="Supprimer la matière"
                     >
                     Supprimer la matière
                     <ArrowUpRight/>
                     </button>
                     <button
-                        className="inline-flex items-center justify-center gap-3 h-[56px] px-6 rounded-[8px] bg-transparent text-content hover:bg-gris-10"
+                        className="inline-flex items-center justify-center gap-3 px-6 py-5 rounded-8px bg-transparent text-content hover:bg-gris-10"
                         onClick={() => setPendingDelete(null)}
                         title="Annuler"
                         >

@@ -6,11 +6,11 @@ import { Subject } from "@/types/subject";
 import { parseSubjectsCSV, validateSubjects, downloadCsvTemplate } from "@/lib/csv/subjects";
 
 const subjectColumns: Column<Subject>[] = [
-    { key: "name", label: "Nom de la matière", editable: true },
-    { key: "instructorName", label: "Intervenant", editable: true },
-    { key: "instructorEmail", label: "Email", editable: true },
-    { key: "firstCourseDate", label: "Premier cours", editable: true },
-    { key: "lastCourseDate", label: "Dernier cours", editable: true },
+    { key: "name", label: "Subject name", editable: true },
+    { key: "instructorName", label: "Instructor", editable: true },
+    { key: "instructorEmail", label: "Instructor email", editable: true },
+    { key: "firstCourseDate", label: "First course date", editable: true },
+    { key: "lastCourseDate", label: "Last course date", editable: true },
 ];
 
 export default function SubjectCsvImport({

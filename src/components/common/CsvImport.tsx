@@ -68,10 +68,10 @@ export default function CsvImport<T>({
         <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-3">
             <Button
-            variant="outline"
-            className="h-[56px] rounded-lg border flex items-center justify-between gap-2 w-full min-w-0 px-3 py-0 overflow-hidden sm:px-[26px] sm:py-[20px] sm:w-[290px] md:w-[300px] lg:w-[320px] xl:w-[330px] 2xl:w-[336px] 3xl:w-[342px]"
-            onClick={() => downloadTemplate?.()}
-            title={labels.templateButton ?? "Télécharger notre modèle CSV"}
+                variant="outline"
+                className="flex items-center justify-between gap-2 w-full min-w-0 overflow-hidden rounded-lg px-4 py-5 sm:px-6 sm:py-6 sm:w-72 md:w-80"
+                onClick={() => downloadTemplate?.()}
+                title={labels.templateButton ?? "Télécharger notre modèle CSV"}
             >
             <span className="flex items-center gap-2 max-[320px]:gap-1 min-w-0">
                 <span className="font-content text-sm sm:text-base max-[320px]:text-xs truncate">
@@ -82,9 +82,9 @@ export default function CsvImport<T>({
             </Button>
 
             <Button
-            className="bg-secondary-dark text-content h-[56px] rounded-lg w-full min-w-0 px-3 py-0 flex items-center justify-between gap-2 overflow-hidden sm:px-[26px] sm:py-5 sm:w-[281px]"
-            onClick={pickFile}
-            title={labels.importButton ?? "Importer un fichier CSV"}
+                className="bg-secondary-dark text-content flex items-center justify-between gap-2 w-full min-w-0 overflow-hidden rounded-lg px-4 py-5 sm:px-6 sm:py-6 sm:w-72"
+                onClick={pickFile}
+                title={labels.importButton ?? "Importer un fichier CSV"}
             >
             <span className="flex items-center gap-2 max-[320px]:gap-1 min-w-0">
                 <span className="font-content text-sm sm:text-base max-[320px]:text-xs truncate">

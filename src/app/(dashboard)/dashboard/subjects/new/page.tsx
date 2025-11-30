@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import SubjectForm from "@/components/subjects/SubjectForm";
 import { Subject } from "@/types/subject";
-import { MoveUpLeft } from "lucide-react";
+import { ArrowUpLeft } from "lucide-react";
 import SubjectCsvImport from "@/components/subjects/SubjectCsvImport";
 import HelpCsvModal from "@/components/subjects/HelpCsvModal";
 import { useCreateSubject } from "@/hooks/subjects/useCreateSubject";
@@ -29,12 +29,12 @@ export default function NewSubjectsPage() {
     };
 
     return (
-        <main className="bg-background min-h-screen">
+        <main className="bg-background min-h-screen pt-28 md:pt-32">
         <div className="py-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <span aria-hidden="true" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-content shadow text-lg">
-                        <MoveUpLeft size={12} />
+                        <ArrowUpLeft size={12} />
                     </span>
                     <Link href="/dashboard/classes" className="font-content text-sm text-content hover:text-primary-dark underline underline-offset-4">
                         Retour aux informations de la classe

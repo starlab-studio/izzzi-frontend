@@ -3,20 +3,15 @@ import { Subject } from "@/types/subject";
 
 const columnMap: Record<string, keyof Subject> = {
     name: "name",
-    "nom de la matière": "name",
-    nom_matiere: "name",
+    subject_name: "name",
     instructorName: "instructorName",
-    "nom de l'intervenant": "instructorName",
-    nom_intervenant: "instructorName",
+    instructor_name: "instructorName",
     instructorEmail: "instructorEmail",
-    "email de l'intervenant": "instructorEmail",
-    email_intervenant: "instructorEmail",
+    instructor_email: "instructorEmail",
     firstCourseDate: "firstCourseDate",
-    "date du premier cours": "firstCourseDate",
-    premier_cours: "firstCourseDate",
+    first_course_date: "firstCourseDate",
     lastCourseDate: "lastCourseDate",
-    "date du dernier cours": "lastCourseDate",
-    dernier_cours: "lastCourseDate",
+    last_course_date: "lastCourseDate",
 };
 
 export async function parseSubjectsCSV(file: File): Promise<Subject[]> {
@@ -69,7 +64,7 @@ export function validateSubjects(rows: Subject[]): { valid: boolean; errors: str
 
 export function makeSubjectsCsvTemplate(): string {
     return [
-        ["name", "instructorName", "instructorEmail", "firstCourseDate", "lastCourseDate"].join(","),
+        ["subject_name", "instructor_name", "instructor_email", "first_course_date", "last_course_date"].join(","),
         ["Mathématiques", "Dr Euler", "euler@example.com", "2025-01-10", "2025-06-30"].join(","),
         ["Physique", "Marie Curie", "curie@example.com", "2025-02-01", ""].join(","),
     ].join("\n");

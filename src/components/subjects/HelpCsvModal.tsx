@@ -38,7 +38,7 @@ export default function HelpCsvModal({ open, onClose }: Props) {
                 </ul>
                 <div className="mt-8 flex justify-end">
                     <button
-                        className="inline-flex items-center justify-center gap-3 w-[194px] h-[56px] rounded-[8px] bg-yellow-300 hover:bg-yellow-400 text-content px-6"
+                        className="inline-flex items-center justify-center gap-3 w-48 px-6 py-5 rounded-8px bg-yellow-300 hover:bg-yellow-400 text-content"
                         onClick={onClose}
                     >
                         J’ai compris
