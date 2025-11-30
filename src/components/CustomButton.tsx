@@ -1,5 +1,6 @@
 import { Button, buttonVariants } from "./ui/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -15,16 +16,19 @@ function CustomButton({
   state,
   asChild = false,
   isLoading,
+  onClick,
   ...props
 }: ButtonProps) {
   return (
     <Button
-      className={`flex items-center justify-center ${className}`}
+      className={cn("flex items-center justify-center", className)}
       variant={variant}
       size={size}
       state={state}
       asChild={asChild}
       isLoading={isLoading}
+      onClick={onClick}
+      {...props}
     >
       {isLoading && (
         <svg
