@@ -7,14 +7,18 @@ import { ContactService } from "@/services/contactService";
 import { ContactFormData } from "@/types";
 import ApiRoutes from "@/constants/routes";
 
-export const useContact = () => {
+export const useContact = (options?: { onSuccess?: () => void }) => {
     const router = useRouter();
     const t = useTranslations();
 
     return useMutation({
         mutationFn: (data: ContactFormData) => ContactService.submitContactRequest(data),
         onSuccess: () => {
-            router.push(ApiRoutes.CONTACT_SUCCESS);
+            if (options?.onSuccess) {
+                options.onSuccess();
+            } else {
+                router.push(ApiRoutes.CONTACT_SUCCESS);
+            }
         },
         onError: (error) => handleApiError(error, t),
     });
