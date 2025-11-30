@@ -28,7 +28,6 @@ export type MarkAsReadResponse = {
 };
 
 export const NotificationsService = {
-  // Get all notifications
   getNotifications: async (): Promise<GetNotificationsResponse> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.NOTIFICATIONS);
@@ -48,7 +47,6 @@ export const NotificationsService = {
     }
   },
 
-  // Mark notification as read/unread
   markAsRead: async (data: MarkAsReadRequest): Promise<MarkAsReadResponse> => {
     try {
       // const response = await httpClientPrivate.patch(
@@ -66,7 +64,6 @@ export const NotificationsService = {
     }
   },
 
-  // Mark all notifications as read
   markAllAsRead: async (): Promise<MarkAsReadResponse> => {
     try {
       // const response = await httpClientPrivate.post(ApiRoutes.NOTIFICATIONS_MARK_ALL_READ);

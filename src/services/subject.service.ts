@@ -28,7 +28,6 @@ export type ChooseFormResponse = {
 };
 
 export const SubjectService = {
-  // Get subjects by class ID
   getSubjectsByClass: async (classId: string): Promise<Subject[]> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.SUBJECT_BY_CLASS(classId));
@@ -43,7 +42,6 @@ export const SubjectService = {
     }
   },
 
-  // Create subject
   createSubject: async (data: CreateSubjectRequest): Promise<CreateSubjectResponse> => {
     try {
       // const response = await httpClientPrivate.post(ApiRoutes.SUBJECTS, data);
@@ -58,7 +56,6 @@ export const SubjectService = {
     }
   },
 
-  // Update subject
   updateSubject: async (id: string, data: UpdateSubjectRequest): Promise<CreateSubjectResponse> => {
     try {
       // const response = await httpClientPrivate.put(ApiRoutes.SUBJECT_BY_ID(id), data);
@@ -73,7 +70,6 @@ export const SubjectService = {
     }
   },
 
-  // Delete subject
   deleteSubject: async (id: string): Promise<{ success: boolean; message?: string }> => {
     try {
       // const response = await httpClientPrivate.delete(ApiRoutes.SUBJECT_BY_ID(id));
@@ -88,7 +84,6 @@ export const SubjectService = {
     }
   },
 
-  // Choose form type for subject
   chooseForm: async (subjectId: string, data: ChooseFormRequest): Promise<ChooseFormResponse> => {
     try {
       // const response = await httpClientPrivate.post(
@@ -106,7 +101,6 @@ export const SubjectService = {
     }
   },
 
-  // Modify form type for subject
   modifyForm: async (subjectId: string, data: ChooseFormRequest): Promise<ChooseFormResponse> => {
     try {
       // const response = await httpClientPrivate.put(
@@ -124,7 +118,6 @@ export const SubjectService = {
     }
   },
 
-  // Get available form types
   getFormTypes: async (): Promise<FormType[]> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.SUBJECT_FORM_TYPES);

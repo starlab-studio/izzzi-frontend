@@ -8,7 +8,6 @@ export type TrialInfo = {
 };
 
 export const DashboardService = {
-  // Get trial info
   getTrialInfo: async (): Promise<TrialInfo> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.DASHBOARD_TRIAL_INFO);

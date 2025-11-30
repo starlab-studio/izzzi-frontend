@@ -6,10 +6,7 @@ import { fetchActiveSubscription, fetchSubscriptionPlans } from '@/data/organiza
 const USE_MOCK_DATA = true; // TODO: Passer à false quand le backend sera prêt
 
 export const SubscriptionService = {
-  /**
-   * Récupère l'abonnement actif d'une organisation
-   * Retourne null si aucun abonnement n'est actif
-   */
+
   async getActiveSubscription(organizationId: number): Promise<UserSubscription | null> {
     if (USE_MOCK_DATA) {
       return fetchActiveSubscription(organizationId);
@@ -28,9 +25,6 @@ export const SubscriptionService = {
     }
   },
 
-  /**
-   * Récupère tous les plans d'abonnement disponibles
-   */
   async getSubscriptionPlans(): Promise<SubscriptionPlan[]> {
     if (USE_MOCK_DATA) {
       return fetchSubscriptionPlans();
@@ -39,9 +33,6 @@ export const SubscriptionService = {
     return response.data;
   },
 
-  /**
-   * Récupère un plan d'abonnement par son ID
-   */
   async getSubscriptionPlan(planId: string): Promise<SubscriptionPlan> {
     if (USE_MOCK_DATA) {
       const plans = await fetchSubscriptionPlans();

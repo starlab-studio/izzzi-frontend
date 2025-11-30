@@ -1,6 +1,5 @@
 import { httpClientPrivate } from '@/lib/axios/clients';
 
-// Flag pour basculer entre mock et API réelle
 const USE_MOCK_DATA = true; // TODO: Passer à false quand le backend sera prêt
 
 export interface User {
@@ -16,15 +15,10 @@ export interface User {
 }
 
 export const UserService = {
-  /**
-   * Récupère les informations de l'utilisateur connecté
-   */
   async getCurrentUser(): Promise<User> {
     if (USE_MOCK_DATA) {
-      // Simuler un délai réseau
       await new Promise((resolve) => setTimeout(resolve, 200));
       
-      // Retourner des données mock
       return {
         id: 1,
         firstname: 'Yoann',

@@ -20,7 +20,6 @@ export type ExportClassResponse = {
 };
 
 export const ClassService = {
-  // Get all classes (active)
   getClasses: async (): Promise<ClassListResponse> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.CLASSES);

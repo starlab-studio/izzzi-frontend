@@ -23,7 +23,6 @@ export type FeedbackResponse = {
 };
 
 export const FeedbackService = {
-  // Get feedback subjects (dashboard)
   getFeedbackSubjects: async (params?: {
     tab?: "ongoing" | "finished";
     search?: string;
@@ -53,7 +52,6 @@ export const FeedbackService = {
     }
   },
 
-  // Get feedback by subject and moment
   getFeedbackBySubject: async (
     subjectId: string,
     momentId: string
@@ -72,7 +70,6 @@ export const FeedbackService = {
     }
   },
 
-  // Send reminder to students
   sendReminder: async (data: SendReminderRequest): Promise<SendReminderResponse> => {
     try {
       // const response = await httpClientPrivate.post(
@@ -88,7 +85,6 @@ export const FeedbackService = {
     }
   },
 
-  // Get feedback subject by ID (for dashboard)
   getFeedbackSubjectById: async (subjectId: string): Promise<FeedbackSubject> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.FEEDBACK_SUBJECT_BY_ID(subjectId));
@@ -102,7 +98,6 @@ export const FeedbackService = {
     }
   },
 
-  // Get QR code URL
   getQRCode: async (subjectId: string, momentId: string): Promise<{ qrCodeUrl: string }> => {
     try {
       // const response = await httpClientPrivate.get(
@@ -118,7 +113,6 @@ export const FeedbackService = {
     }
   },
 
-  // Get form link
   getFormLink: async (subjectId: string, momentId: string): Promise<{ link: string }> => {
     try {
       // const response = await httpClientPrivate.get(
@@ -134,7 +128,6 @@ export const FeedbackService = {
     }
   },
 
-  // Send reminder from dashboard (without momentId - sends to all moments)
   sendReminderBySubject: async (subjectId: string): Promise<SendReminderResponse> => {
     try {
       // const response = await httpClientPrivate.post(
@@ -150,7 +143,6 @@ export const FeedbackService = {
     }
   },
 
-  // Get full feedback summary
   getFeedbackSummary: async (subjectId: string): Promise<{ summary: string; fullSummary?: string }> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.FEEDBACK_SUMMARY(subjectId));
@@ -164,7 +156,6 @@ export const FeedbackService = {
     }
   },
 
-  // Get all alerts for a subject
   getSubjectAlerts: async (subjectId: string): Promise<{ alerts: any[] }> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.FEEDBACK_ALERTS(subjectId));
@@ -179,7 +170,6 @@ export const FeedbackService = {
     }
   },
 
-  // Comment on an alert
   commentOnAlert: async (subjectId: string, alertId: string, comment: string): Promise<{ success: boolean }> => {
     try {
       // const response = await httpClientPrivate.post(
@@ -197,7 +187,6 @@ export const FeedbackService = {
     }
   },
 
-  // Send message to students for an alert
   sendMessageForAlert: async (subjectId: string, alertId: string): Promise<{ success: boolean; message?: string }> => {
     try {
       // const response = await httpClientPrivate.post(
@@ -214,7 +203,6 @@ export const FeedbackService = {
     }
   },
 
-  // Mark alert as processed
   markAlertAsProcessed: async (subjectId: string, alertId: string, processed: boolean): Promise<{ success: boolean }> => {
     try {
       // const response = await httpClientPrivate.patch(

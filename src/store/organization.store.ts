@@ -3,21 +3,14 @@ import { OrganizationMembership, UserRole } from "@/types/organization";
 import { UserSubscription } from "@/types/subscription";
 
 export type OrganizationState = {
-  // Organisations de l'utilisateur
   organizations: OrganizationMembership[];
-  
-  // Organisation actuellement sélectionnée
   currentOrganizationId: number | null;
-  
-  // Abonnement actif de l'organisation courante
   activeSubscription: UserSubscription | null;
   
-  // Actions
   setOrganizations: (orgs: OrganizationMembership[]) => void;
   setCurrentOrganization: (orgId: number) => void;
   setActiveSubscription: (subscription: UserSubscription | null) => void;
   
-  // Helpers
   getCurrentOrganization: () => OrganizationMembership | null;
   getCurrentRole: () => UserRole | null;
   hasMultipleOrganizations: () => boolean;

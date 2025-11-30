@@ -23,16 +23,13 @@ export function RoleGuard({
   const router = useRouter();
   
   useEffect(() => {
-    // Attendre que le chargement soit terminé
     if (isLoading) return;
     
-    // Si pas d'organisation ou rôle non autorisé, rediriger
     if (!currentOrganization || !allowedRoles.includes(currentOrganization.role)) {
-      router.push(redirectTo);
+      router.replace(redirectTo);
     }
   }, [currentOrganization, allowedRoles, redirectTo, router, isLoading]);
   
-  // Afficher un loader pendant le chargement
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -41,7 +38,6 @@ export function RoleGuard({
     );
   }
   
-  // Si pas d'organisation ou rôle non autorisé, afficher le fallback ou rien
   if (!currentOrganization || !allowedRoles.includes(currentOrganization.role)) {
     return fallback || null;
   }
