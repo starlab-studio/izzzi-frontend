@@ -1,16 +1,30 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import CreateClassForm from "@/components/forms/createClassForm";
 import { CreateClassFormDataType } from "@/components/forms/schemas/createClassSchema";
 import { RoleGuard } from "@/components/auth/RoleGuard";
+import { useCreateClass } from "@/hooks/classes/useCreateClass";
+import { CreateClassRequest } from "@/types/class";
 
 export default function CreateClassPage() {
-  const handleSubmit = (data: CreateClassFormDataType) => {
-    console.log("Données du formulaire:", data);
-    // TODO: Appeler le service pour créer la classe
-    // ClassService.createClass(data);
-    console.log("Classe créée avec succès !");
-  };
+  const router = useRouter();
+
+  const { mutate: createClass, isPending } = useCreateClass({
+    onSuccess: () => {
+      router.push("/dashboard/classes");
+    },
+  });
+
+  function onSubmit(data: CreateClassFormDataType) {
+    const requestData: CreateClassRequest = {
+      className: data.className,
+      studentCount: data.studentCount,
+      studentEmails: data.studentEmails,
+      description: data.description,
+    };
+    createClass(requestData);
+  }
 
   return (
     <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
@@ -37,7 +51,7 @@ export default function CreateClassPage() {
           <section className="py-0 w-full">
             <div className="w-full max-w-[400px] mx-auto px-4">
               <div className="bg-white rounded-lg p-12 shadow-sm">
-                <CreateClassForm onSubmit={handleSubmit} isLoading={false} />
+                <CreateClassForm onSubmit={onSubmit} isLoading={isPending} />
               </div>
             </div>
           </section>

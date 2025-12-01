@@ -64,11 +64,18 @@ export const ClassService = {
   // Create class
   createClass: async (data: CreateClassRequest): Promise<CreateClassResponse> => {
     try {
-      // const response = await httpClientPrivate.post(ApiRoutes.CLASSES, data);
-      // return response.data;
+      const backendData = {
+        name: data.className,
+        numberOfStudents: data.studentCount,
+        studentEmails: data.studentEmails,
+        description: data.description,
+      };
       
-      // TODO: Implement in backend - POST /classes
-      throw new Error("Backend not implemented yet");
+      const response = await httpClientPrivate.post(
+        ApiRoutes.CLASSES,
+        backendData
+      );
+      return response.data;
     } catch (error) {
       console.error(`Error creating class: ${error}`);
       throw error;
