@@ -36,7 +36,7 @@ function SignUp() {
 
   const { mutate: signup, isPending } = useSignUp({
     setFromSuccessRegister,
-    onSuccess: () => router.replace("/verify-email"),
+    onSuccess: () => router.replace("/auth/email-verification-sent"),
   });
 
   function onSubmit(data: z.infer<SignUpFormDataType>) {

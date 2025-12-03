@@ -19,15 +19,14 @@ export type AdminSignUpResponseType = {
 
 export const AuthService = {
   signup: async (data: IAdminSignUpData): Promise<AdminSignUpResponseType> => {
-    try {
-      const response = await httpClientPublic.post(
-        ApiRoutes.ADMIN_SIGNUP,
-        data
-      );
-      return response.data;
-    } catch (error) {
-      console.error(`Error on user signup : ${error}`);
-      throw error;
-    }
+    const response = await httpClientPublic.post(ApiRoutes.ADMIN_SIGNUP, data);
+    return response.data;
+  },
+
+  verifyEmail: async (token: string): Promise<boolean> => {
+    const response = await httpClientPublic.post(ApiRoutes.EMAIL_VERIFICATION, {
+      token,
+    });
+    return response.data;
   },
 };

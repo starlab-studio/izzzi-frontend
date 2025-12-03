@@ -17,7 +17,6 @@ export const useSignUp = (options?: {
       options?.onSuccess?.();
     },
     onError: (error) => {
-      console.log("ERRRORR ", error);
       return handleApiError(error, t);
     },
   });
