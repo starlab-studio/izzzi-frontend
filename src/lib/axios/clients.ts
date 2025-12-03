@@ -33,6 +33,12 @@ httpClientPrivate.interceptors.request.use(
     //   if (token) {
     //     config.headers.Authorization = `Bearer ${token}`;
     //   }
+    
+    // Ajouter l'organizationId dans les headers si disponible
+    // Note: On ne peut pas utiliser le hook useOrganizationStore ici car c'est en dehors d'un composant React
+    // L'organizationId sera géré côté backend via les cookies/session ou via les paramètres de requête
+    // Pour l'instant, on peut l'ajouter manuellement dans chaque service si nécessaire
+    
     return config;
   },
   (error) => {
