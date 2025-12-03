@@ -1,4 +1,6 @@
-import { httpClientPublic } from "@/lib/axios/clients";
+import axios from "axios";
+
+import { httpClientPrivate, httpClientPublic } from "@/lib/axios/clients";
 import ApiRoutes from "@/constants/routes";
 
 export type IAdminSignUpData = {
@@ -17,9 +19,26 @@ export type AdminSignUpResponseType = {
   organization: string;
 };
 
+export type ISignInCreadentials = {
+  email: string;
+  password: string;
+};
+
+export type SignInResponseType = {
+  access_token: string;
+  refresh_token: string;
+};
+
 export const AuthService = {
   signup: async (data: IAdminSignUpData): Promise<AdminSignUpResponseType> => {
     const response = await httpClientPublic.post(ApiRoutes.ADMIN_SIGNUP, data);
+    return response.data;
+  },
+
+  signin: async (
+    credentials: ISignInCreadentials
+  ): Promise<SignInResponseType> => {
+    const response = await axios.post("/api/signin", credentials);
     return response.data;
   },
 
