@@ -1,26 +1,22 @@
 import { useTranslations } from "next-intl";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { handleApiError } from "@/utils/handleApiError.utils";
 import { listSubjects } from "@/lib/api/subjects";
 import { Subject } from "@/types/subject";
 
 export const useListSubjects = (
     classId: string,
-    options?: { onSuccess?: (data: Subject[]) => void }
+    options?: { onSuccess?: (data: Subject[], variables: void, context: unknown) => void }
 ) => {
     const t = useTranslations();
 
-    return useQuery({
-        queryKey: ["subjects", classId],
-        queryFn: async () => {
-            try {
-                const data = await listSubjects(classId);
-                options?.onSuccess?.(data);
-                return data;
-            } catch (error) {
-                handleApiError(error as unknown, t);
-                throw error;
-            }
+    return useMutation({
+        mutationFn: () => listSubjects(classId),
+        onSuccess: (data, variables, context) => {
+            options?.onSuccess?.(data, variables, context);
+        },
+        onError: (error) => {
+            handleApiError(error, t);
         },
     });
 };
