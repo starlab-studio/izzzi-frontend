@@ -10,6 +10,8 @@ import { Field, FieldError, FieldLabel, FieldGroup } from "../ui/field";
 import CustomButton from "../CustomButton";
 import { ArrowUpRight } from "lucide-react";
 import { ContactFormData } from "@/types";
+import { useRouter } from "next/navigation";
+import ApiRoutes from "@/constants/routes";
 
 import { useContact } from "@/hooks/contact/useContact";
 
@@ -29,12 +31,19 @@ function ContactForm() {
         mode: "onSubmit",
     });
 
+    const router = useRouter();
+
     const config = contactFormConfig;
 
     const { mutate: submitContact, isPending, error } = useContact();
 
     const onSubmit = (values: ContactFormData) => {
-        submitContact(values, { onSuccess: () => form.reset() });
+        submitContact(values, {
+            onSuccess: () => {
+                form.reset();
+                router.push(ApiRoutes.CONTACT_SUCCESS);
+            },
+        });
     };
 
     return (
