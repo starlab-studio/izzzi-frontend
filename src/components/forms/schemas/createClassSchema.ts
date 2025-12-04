@@ -19,7 +19,7 @@ export const createClassSchema = z.object({
     .min(1, "Au moins une adresse email est requise")
     .refine(
       (emails) => {
-        const emailList = emails.split(";").map((email) => email.trim());
+        const emailList = emails.split(";").map((email) => email.trim()).filter(Boolean);
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailList.every((email) => email.length > 0 && emailRegex.test(email));
       },
@@ -32,7 +32,16 @@ export const createClassSchema = z.object({
     .max(500, "La description ne peut pas dépasser 500 caractères")
     .optional()
     .or(z.literal("")),
-});
+}).refine(
+  (data) => {
+    const emailList = data.studentEmails.split(";").map((email) => email.trim()).filter(Boolean);
+    return emailList.length === data.studentCount;
+  },
+  {
+    message: "Le nombre d'emails doit correspondre au nombre d'étudiants",
+    path: ["studentEmails"], 
+  }
+);
 
 export type CreateClassFormInputType = z.input<typeof createClassSchema>;
 export type CreateClassFormDataType = z.output<typeof createClassSchema>;
