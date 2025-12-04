@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MoveUpRight, X } from "lucide-react";
@@ -19,6 +20,7 @@ interface AddClassModalProps {
   onSubmit?: (data: ClassModalFormData) => void;
   onCancel?: () => void;
   className?: string;
+  isLoading?: boolean;
 }
 
 export function AddClassModal({
@@ -27,6 +29,7 @@ export function AddClassModal({
   onSubmit,
   onCancel,
   className,
+  isLoading = false,
 }: AddClassModalProps) {
   const form = useForm<ClassModalFormData>({
     resolver: zodResolver(classModalSchema),
@@ -38,24 +41,16 @@ export function AddClassModal({
     },
   });
 
+  useEffect(() => {
+    if (!open) {
+      form.reset();
+    }
+  }, [open, form]);
+
   const handleSubmit = (data: ClassModalFormData) => {
     if (onSubmit) {
       onSubmit(data);
     }
-    if (onOpenChange) {
-      onOpenChange(false);
-    }
-    form.reset();
-  };
-
-  const handleCancel = () => {
-    if (onCancel) {
-      onCancel();
-    }
-    if (onOpenChange) {
-      onOpenChange(false);
-    }
-    form.reset();
   };
 
   return (
@@ -171,6 +166,8 @@ export function AddClassModal({
             <CustomButton
               type="submit"
               form="add-class-form"
+              isLoading={isLoading}
+              disabled={isLoading}
               className="flex items-center justify-center gap-[29px] px-[26px] py-4 bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-base text-content"
             >
               Créer la classe

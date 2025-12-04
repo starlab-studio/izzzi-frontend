@@ -1,6 +1,6 @@
 import { httpClientPrivate } from "@/lib/axios/clients";
 import ApiRoutes from "@/constants/routes";
-import { Subject, FormType } from "@/types/class";
+import { ClassSubjectDetails, FormType } from "@/types/class";
 
 export type CreateSubjectRequest = {
   name: string;
@@ -14,7 +14,7 @@ export type UpdateSubjectRequest = Partial<CreateSubjectRequest>;
 
 export type CreateSubjectResponse = {
   success: boolean;
-  subject?: Subject;
+  subject?: ClassSubjectDetails;
   message?: string;
 };
 
@@ -28,7 +28,7 @@ export type ChooseFormResponse = {
 };
 
 export const SubjectService = {
-  getSubjectsByClass: async (classId: string): Promise<Subject[]> => {
+  getSubjectsByClass: async (classId: string): Promise<ClassSubjectDetails[]> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.SUBJECT_BY_CLASS(classId));
       // return response.data;

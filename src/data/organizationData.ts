@@ -198,7 +198,7 @@ export const mockOrganizations: OrganizationMembership[] = [
   {
     organizationId: 3,
     userId: 1,
-    role: 'pedagogical_responsible',
+    role: 'learning_manager',
     permissions: null,
     invitedByUserId: 2,
     joinedAt: '2024-03-01T00:00:00Z',

@@ -1,4 +1,4 @@
-import { ClassDetails, Subject, Teacher, FormType } from "@/types/class";
+import { ClassDetails, ClassSubjectDetails, Teacher, FormType } from "@/types/class";
 
 // Mock teachers
 const mockTeachers: Teacher[] = [
@@ -42,7 +42,7 @@ export const mockFormTypes: FormType[] = [
 ];
 
 // Mock subjects
-const mockSubjects: Subject[] = [
+const mockSubjects: ClassSubjectDetails[] = [
   // Subject 1 - Pas encore de formulaire choisi (Figma variant 1 - ligne 1)
   {
     id: "subject-1",
@@ -142,7 +142,7 @@ const mockSubjects: Subject[] = [
 ];
 
 // Mock archived subjects
-const mockArchivedSubjects: Subject[] = [
+const mockArchivedSubjects: ClassSubjectDetails[] = [
   {
     id: "archived-subject-1",
     name: "UI design",
@@ -229,69 +229,8 @@ const mockArchivedSubjects: Subject[] = [
   },
 ];
 
-// Mock class details
-export const mockClassDetails: Record<string, ClassDetails> = {
-  // Classe avec période d'essai active (Figma variant 2)
-  "b3ui": {
-    id: "b3ui",
-    name: "B3UI",
-    code: "B3UI",
-    studentsCount: 24,
-    subjects: mockSubjects,
-    plan: "izzzi",
-    trialEndsAt: "2025-09-18T23:59:59Z", // Trial active
-    createdAt: "2025-06-15T10:00:00Z",
-    updatedAt: "2025-10-20T15:30:00Z",
-  },
-  // Classe avec période d'essai terminée (Figma variant 3)
-  "b2dev": {
-    id: "b2dev",
-    name: "B2 Développement",
-    code: "B2DEV",
-    studentsCount: 18,
-    subjects: [mockSubjects[0], mockSubjects[2]], // Subjects with limited visibility
-    plan: "izzzi",
-    trialEndsAt: "2025-09-01T23:59:59Z", // Trial ended
-    createdAt: "2025-07-01T10:00:00Z",
-    updatedAt: "2025-10-20T14:00:00Z",
-  },
-  // Classe avec plan Super Izzzi
-  "b1design": {
-    id: "b1design",
-    name: "B1 Design",
-    code: "B1DESIGN",
-    studentsCount: 20,
-    subjects: [mockSubjects[0], mockSubjects[1]],
-    plan: "super-izzzi",
-    trialEndsAt: null,
-    createdAt: "2025-08-01T10:00:00Z",
-    updatedAt: "2025-10-20T16:00:00Z",
-  },
-  // Classe archivée 1
-  "archived-b3ui-2023": {
-    id: "archived-b3ui-2023",
-    name: "B3UI",
-    code: "B3UI",
-    studentsCount: 24,
-    subjects: mockArchivedSubjects,
-    plan: "izzzi",
-    trialEndsAt: null,
-    createdAt: "2023-09-01T10:00:00Z",
-    updatedAt: "2024-06-30T16:00:00Z",
-  },
-  // Classe archivée 2
-  "archived-b2marketing-2023": {
-    id: "archived-b2marketing-2023",
-    name: "B2 Marketing",
-    code: "B2MARKETING",
-    studentsCount: 22,
-    subjects: [mockArchivedSubjects[1]],
-    plan: "super-izzzi",
-    trialEndsAt: null,
-    createdAt: "2023-09-15T10:00:00Z",
-    updatedAt: "2024-05-31T16:00:00Z",
-  },
-};
+// Mock désactivé pour tester la création de classe
+export const mockClassDetails: Record<string, ClassDetails> = {};
 
 // API-like functions
 
@@ -303,7 +242,7 @@ export const fetchClassDetails = async (classId: string): Promise<ClassDetails |
   });
 };
 
-export const fetchSubjects = async (classId: string): Promise<Subject[]> => {
+export const fetchSubjects = async (classId: string): Promise<ClassSubjectDetails[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       const classDetails = mockClassDetails[classId];
@@ -316,7 +255,7 @@ export const chooseFormType = async (
   classId: string,
   subjectId: string,
   formTypeId: string
-): Promise<Subject> => {
+): Promise<ClassSubjectDetails> => {
   // TODO: Replace with actual API call
   return new Promise((resolve) => {
     setTimeout(() => {

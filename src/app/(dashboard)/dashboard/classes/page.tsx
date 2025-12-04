@@ -22,12 +22,20 @@ import {
 } from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
 import { ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
+import { useCreateClass } from "@/hooks/classes/useCreateClass";
+import { CreateClassRequest } from "@/types/class";
 
 export default function ClassesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeTab = searchParams.get("tab") === "archived" ? "archived" : "active";
   const subscriptionFeatures = useSubscriptionFeatures();
+
+  const { mutate: createClass, isPending: isCreatingClass } = useCreateClass({
+    onSuccess: () => {
+      addClassModal.onClose();
+    },
+  });
 
   const [classes, setClasses] = useState<ClassDetails[]>([]);
   const [archivedClasses, setArchivedClasses] = useState<ClassDetails[]>([]);
@@ -92,9 +100,13 @@ export default function ClassesPage() {
   };
 
   const handleAddClass = (data: ClassModalFormData) => {
-    console.log("Add class:", data);
-    // TODO: Implement API call to add class
-    // After success, refresh classes list
+    const requestData: CreateClassRequest = {
+      className: data.name,
+      studentCount: parseInt(data.studentsCount, 10),
+      studentEmails: data.studentEmails,
+      description: data.description || undefined,
+    };
+    createClass(requestData);
   };
 
   const handleEditClassSubmit = (data: ClassModalFormData) => {
@@ -148,7 +160,7 @@ export default function ClassesPage() {
   const maxClasses: number | null = subscriptionFeatures.maxClasses; // null = illimité
 
   return (
-    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
+    <RoleGuard allowedRoles={['admin', 'learning_manager']}>
       <div>
         <div>
           <div className="pt-0 pb-6" >
@@ -204,6 +216,7 @@ export default function ClassesPage() {
           onOpenChange={addClassModal.onOpenChange}
           onSubmit={handleAddClass}
           onCancel={addClassModal.onClose}
+          isLoading={isCreatingClass}
         />
 
         <EditClassModal

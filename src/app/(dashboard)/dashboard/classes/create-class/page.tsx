@@ -27,7 +27,7 @@ export default function CreateClassPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
+    <RoleGuard allowedRoles={['admin', 'learning_manager']}>
     <main className="bg-background pt-28 md:pt-32 pb-8 md:pb-12">
       <div className="container mx-auto flex justify-center items-center py-10">
         <div className="w-full flex flex-col justify-center items-center gap-10">

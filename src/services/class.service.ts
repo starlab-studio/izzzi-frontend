@@ -61,7 +61,6 @@ export const ClassService = {
     }
   },
 
-  // Create class
   createClass: async (data: CreateClassRequest): Promise<CreateClassResponse> => {
     try {
       const backendData = {
@@ -71,7 +70,7 @@ export const ClassService = {
         description: data.description,
       };
       
-      const response = await httpClientPrivate.post(
+      const response = await httpClientPrivate.post<CreateClassResponse>(
         ApiRoutes.CLASSES,
         backendData
       );

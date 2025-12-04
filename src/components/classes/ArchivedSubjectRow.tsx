@@ -1,12 +1,12 @@
 "use client";
 
-import { Subject } from "@/types/class";
+import { ClassSubjectDetails } from "@/types/class";
 import { Button } from "@/components/ui/button";
 import { Clock, Check, Download, MoveUpRight } from "lucide-react";
 import { useState } from "react";
 
 interface ArchivedSubjectRowProps {
-  subject: Subject;
+  subject: ClassSubjectDetails;
   onCopyLink: (link: string) => void;
   onDownloadQR: (qrUrl: string) => void;
   onViewFeedback: (subjectId: string, momentId: string) => void;

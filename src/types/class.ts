@@ -28,7 +28,7 @@ export interface FeedbackMoment {
   lastReminderSent?: string | null;
 }
 
-export interface Subject {
+export interface ClassSubjectDetails {
   id: string;
   name: string;
   teacher: Teacher;
@@ -43,7 +43,7 @@ export interface ClassDetails {
   name: string;
   code: string;
   studentsCount: number;
-  subjects: Subject[];
+  subjects: ClassSubjectDetails[];
   plan: "izzzi" | "super-izzzi";
   trialEndsAt?: string | null;
   createdAt: string;
@@ -72,8 +72,21 @@ export type UpdateClassRequest = Partial<CreateClassRequest>;
 
 export interface CreateClassResponse {
   success: boolean;
-  classId?: string;
-  message?: string;
+  data?: {
+    id: string;
+    name: string;
+    code: string;
+    description?: string;
+    numberOfStudents: number;
+    studentEmails: string[];
+    accessToken: string;
+    isActive: boolean;
+    organizationId: string;
+    userId: string;
+    createdAt?: string;
+    updatedAt?: string;
+  };
+  errors?: { message: string; context?: Record<string, any> }[];
 }
 
 export interface Class {

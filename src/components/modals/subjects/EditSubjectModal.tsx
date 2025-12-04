@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import CustomButton from "@/components/CustomButton";
 import { subjectModalSchema, SubjectModalFormData } from "@/components/forms/schemas/subjectModalSchema";
-import { Subject } from "@/types/class";
+import { ClassSubjectDetails } from "@/types/class";
 import { cn } from "@/lib/utils";
 
 const formatDateFromISO = (dateStr: string | null | undefined): string => {
@@ -22,7 +22,7 @@ const formatDateFromISO = (dateStr: string | null | undefined): string => {
 interface EditSubjectModalProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  subjectData?: Subject | null;
+  subjectData?: ClassSubjectDetails | null;
   onSubmit?: (data: SubjectModalFormData) => void;
   onCancel?: () => void;
   className?: string;

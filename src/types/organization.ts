@@ -13,7 +13,7 @@ export interface Organization {
   updatedAt: string;
 }
 
-export type UserRole = 'admin' | 'pedagogical_responsible';
+export type UserRole = 'admin' | 'super_admin' | 'learning_manager';
 
 export interface OrganizationMembership {
   organizationId: number;

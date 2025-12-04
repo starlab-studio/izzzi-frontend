@@ -138,7 +138,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
+    <RoleGuard allowedRoles={['admin', 'learning_manager']}>
       <div>
         <div>
           {/* Subscription Alert Banner */}

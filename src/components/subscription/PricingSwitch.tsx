@@ -18,7 +18,7 @@ const PricingSwitch: React.FC<PricingSwitchProps> = ({ selected, onChange }) => 
         } px-4 md:px-10 py-4 md:py-[18px] rounded-lg transition-colors flex-1 md:flex-none text-center`}
       >
         <p className="font-content text-base whitespace-nowrap">
-          Annuel <span className="font-fantasy text-[22px]">-30%</span>
+          Annuel <span className="font-fantasy text-headline">-30%</span>
         </p>
       </button>
       

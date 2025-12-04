@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import React from "react";
 
 const HashTag = ({ 
@@ -18,9 +19,9 @@ const HashTag = ({
   </div>
 );
 
-const HashtagSection = () => {
+const HashtagSection = ({ backgroundClassName = "bg-white" }: { backgroundClassName?: string }) => {
   return (
-    <div className="w-full bg-white  py-4">
+    <div className={cn("w-full py-4", backgroundClassName)}>
       <div className="w-full flex flex-wrap justify-center items-center gap-4 px-4">
         <HashTag 
           text="#Love" 
