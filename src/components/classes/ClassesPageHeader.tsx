@@ -1,0 +1,64 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { SearchBar } from "@/components/ui/searchbar";
+import { Plus } from "lucide-react";
+
+interface ClassesPageHeaderProps {
+  activeTab: "active" | "archived";
+  displayCount: number;
+  maxClasses: number | null; // null = illimité
+  onSearchChange: (query: string) => void;
+  onCreateClass?: () => void;
+}
+
+export function ClassesPageHeader({
+  activeTab,
+  displayCount,
+  maxClasses,
+  onSearchChange,
+  onCreateClass,
+}: ClassesPageHeaderProps) {
+  return (
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14 mb-10">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-14">
+        <div className="flex flex-col gap-4">
+          <h1 className="font-title text-[18px] text-content leading-normal">
+            {activeTab === "archived"
+              ? `${displayCount} classe${displayCount > 1 ? "s" : ""} archivée${displayCount > 1 ? "s" : ""}`
+              : `${displayCount} classe${displayCount > 1 ? "s" : ""} disponible${displayCount > 1 ? "s" : ""}`
+            }
+          </h1>
+          <p className="font-content text-[14px] text-content text-right lg:text-left max-w-[412px]">
+            {activeTab === "archived"
+              ? "Les classes archivées ne sont plus modifiables mais restent consultables."
+              : maxClasses === null
+              ? "Vous pouvez ajouter un nombre illimité de classes."
+              : `Vous pouvez ajouter jusqu'à ${maxClasses} classe${maxClasses > 1 ? "s" : ""}.`
+            }
+          </p>
+        </div>
+
+        <div className="w-full lg:w-auto">
+          <SearchBar
+            placeholder="Rechercher une classe"
+            onChange={onSearchChange}
+            containerClassName="w-full lg:w-[362px]"
+            height={45}
+          />
+        </div>
+      </div>
+
+      {activeTab === "active" && onCreateClass && (
+        <Button
+          onClick={onCreateClass}
+          className="flex items-center gap-[29px] px-[26px] py-4 bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-base text-content w-full lg:w-auto"
+        >
+          Ajouter une classe
+          <Plus className="w-4 h-4" />
+        </Button>
+      )}
+    </div>
+  );
+}
+

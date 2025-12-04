@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import * as z from "zod";
+import { useRouter } from "next/navigation";
 
+import * as z from "zod";
 import icons from "@/constants/icons";
 import images from "@/constants/images";
 import { AuthLink } from "@/components/switchPage";
@@ -13,8 +14,11 @@ import { SignUpFormDataType } from "@/components/forms/signUpForm";
 
 import { useSignUp } from "@/hooks/auth/useSignUp";
 import { IAdminSignUpData } from "@/services/auth.service";
+import { useAuthStore } from "@/store/auth.store";
 
 function SignUp() {
+  const router = useRouter();
+
   const authSwitchLinks: AuthLink[] = [
     {
       label: "Se connecter",
@@ -28,7 +32,12 @@ function SignUp() {
     },
   ];
 
-  const { mutate: signup, isPending, error } = useSignUp();
+  const { setFromSuccessRegister } = useAuthStore();
+
+  const { mutate: signup, isPending } = useSignUp({
+    setFromSuccessRegister,
+    onSuccess: () => router.replace("/verify-email"),
+  });
 
   function onSubmit(data: z.infer<SignUpFormDataType>) {
     signup(data as IAdminSignUpData);

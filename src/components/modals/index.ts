@@ -1,0 +1,14 @@
+export { MessageModal } from "./MessageModal";
+export { AlertsModal } from "./AlertsModal";
+export { NotificationsModal } from "./NotificationsModal";
+export { CgvModal } from "./CgvModal";
+export { FeedbackSummaryModal } from "./FeedbackSummaryModal";
+export { DeleteAccountModal } from "./DeleteAccountModal";
+export { LoaderModal } from "./LoaderModal";
+
+// Classes modals
+export { AddClassModal, EditClassModal, ArchiveClassModal } from "./classes";
+
+// Subjects modals
+export { AddSubjectModal, EditSubjectModal, DeleteSubjectModal, FormTypeModal } from "./subjects";
+
