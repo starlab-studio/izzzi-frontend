@@ -1,6 +1,7 @@
 const ApiRoutes = {
   // Auth
   ADMIN_SIGNUP: "/auth/signup",
+  CONTACT_SUCCESS: "/contact/success",
 
   // Classes
   CLASSES: "/classes",
