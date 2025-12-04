@@ -42,7 +42,10 @@ const Header = () => {
                 className="py-5 bg-secondary-dark text-black hover:bg-secondary-light border border-solid border-secondary-dark"
                 asChild
               >
-                <Link href="/signup" className="flex items-center gap-5">
+                <Link
+                  href={`/auth/authenticate`}
+                  className="flex items-center gap-5"
+                >
                   S&rsquo;inscrire
                   <ArrowUpRight />
                 </Link>
@@ -53,7 +56,10 @@ const Header = () => {
                 className="py-5 bg-background border-border text-black hover:!bg-gris-10 hover:!text-black"
                 asChild
               >
-                <Link href="/login" className="flex items-center gap-5">
+                <Link
+                  href={`/auth/authenticate`}
+                  className="flex items-center gap-5"
+                >
                   Se connecter
                   <ArrowUpRight />
                 </Link>

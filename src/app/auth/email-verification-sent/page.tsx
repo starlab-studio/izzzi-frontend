@@ -27,7 +27,7 @@ function VerifyEmail() {
   };
 
   useEffect(() => {
-    if (!fromSuccessRegister) router.replace("/signup");
+    if (!fromSuccessRegister) router.replace("/auth/authenticate");
   }, [fromSuccessRegister, router, setFromSuccessRegister]);
 
   if (!fromSuccessRegister) return null;

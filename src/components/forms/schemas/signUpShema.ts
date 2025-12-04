@@ -3,7 +3,7 @@ import * as z from "zod";
 export const signUpBaseSchema = z.object({
   firstName: z
     .string()
-    .min(2, "Le prénom doit contenir au moins 2 caractères")
+    .min(1, "Le prénom doit contenir au moins 1 caractère")
     .max(50, "Le prénom doit contenir au plus 50 caractères")
     .regex(
       /^[A-Za-zÀ-ÖØ-öø-ÿ'-\s]+$/,
@@ -11,7 +11,7 @@ export const signUpBaseSchema = z.object({
     ),
   lastName: z
     .string()
-    .min(2, "Le nom doit contenir au moins 2 caractères")
+    .min(1, "Le nom doit contenir au moins 1 caractère")
     .max(50, "Le nom doit contenir au plus 50 caractères")
     .regex(
       /^[A-Za-zÀ-ÖØ-öø-ÿ'-\s]+$/,
@@ -20,7 +20,7 @@ export const signUpBaseSchema = z.object({
   email: z.email("L'adresse mail n'est pas valide"),
   password: z
     .string()
-    .min(12, "Le mot de passe doit contenir au moins 12 caractères")
+    .min(8, "Le mot de passe doit contenir au moins 8 caractères")
     .max(64, "Le mot de passe ne peut pas dépasser 64 caractères")
     .regex(
       /(?=.*[A-Z])/,
@@ -40,7 +40,7 @@ export const signUpBaseSchema = z.object({
 export const signUpAdminSchema = signUpBaseSchema.extend({
   organization: z
     .string()
-    .min(2, "Le nom de l'établissement doit contenir au moins 2 caractères")
+    .min(1, "Le nom de l'établissement doit contenir au moins 1 caractères")
     .max(50, "Le nom de l'établissement doit contenir au plus 50 caractères")
     .regex(
       /^[A-Za-z0-9À-ÖØ-öø-ÿ&'\-\s]+$/,
