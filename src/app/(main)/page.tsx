@@ -168,7 +168,7 @@ export default function Page() {
         )}
 
         <CardTitle
-          className="text-[32px] leading-[46px] mb-1"
+          className="text-subtitle leading-[46px] mb-1"
           style={{
             fontFamily: '"Mochiy Pop One", sans-serif',
             fontWeight: 400,
@@ -233,7 +233,7 @@ export default function Page() {
                   étudiants en live
                 </h1>
 
-                <ul className="mt-6 space-y-2 text-content font-content text-[16px]">
+                <ul className="mt-6 space-y-2 text-content font-content text-base">
                   <li className="flex items-center gap-2">
                     <span aria-hidden="true" className="text-content text-xl leading-none">+</span>
                     de retours d’étudiants

@@ -164,7 +164,7 @@ export default function FAQ() {
     <main>
       <header className="py-6 sm:py-8 lg:py-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
-          <h1 className="font-title text-[32px] leading-tight text-content mb-4 sm:mb-6">
+          <h1 className="font-title text-subtitle leading-tight text-content mb-4 sm:mb-6">
             Comment peut-on vous aider ?
           </h1>
           <div className="flex justify-center">

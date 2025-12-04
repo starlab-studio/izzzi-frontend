@@ -1,4 +1,4 @@
-import { ClassDetails, Subject, Teacher, FormType } from "@/types/class";
+import { ClassDetails, ClassSubjectDetails, Teacher, FormType } from "@/types/class";
 
 // Mock teachers
 const mockTeachers: Teacher[] = [
@@ -42,7 +42,7 @@ export const mockFormTypes: FormType[] = [
 ];
 
 // Mock subjects
-const mockSubjects: Subject[] = [
+const mockSubjects: ClassSubjectDetails[] = [
   // Subject 1 - Pas encore de formulaire choisi (Figma variant 1 - ligne 1)
   {
     id: "subject-1",
@@ -142,7 +142,7 @@ const mockSubjects: Subject[] = [
 ];
 
 // Mock archived subjects
-const mockArchivedSubjects: Subject[] = [
+const mockArchivedSubjects: ClassSubjectDetails[] = [
   {
     id: "archived-subject-1",
     name: "UI design",
@@ -303,7 +303,7 @@ export const fetchClassDetails = async (classId: string): Promise<ClassDetails |
   });
 };
 
-export const fetchSubjects = async (classId: string): Promise<Subject[]> => {
+export const fetchSubjects = async (classId: string): Promise<ClassSubjectDetails[]> => {
   return new Promise((resolve) => {
     setTimeout(() => {
       const classDetails = mockClassDetails[classId];
@@ -316,7 +316,7 @@ export const chooseFormType = async (
   classId: string,
   subjectId: string,
   formTypeId: string
-): Promise<Subject> => {
+): Promise<ClassSubjectDetails> => {
   // TODO: Replace with actual API call
   return new Promise((resolve) => {
     setTimeout(() => {

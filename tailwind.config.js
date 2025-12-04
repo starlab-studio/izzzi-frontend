@@ -11,6 +11,7 @@ module.exports = {
       spacing: {
         128: "32rem",
         144: "36rem",
+        card: "2.5rem", // 40px
       },
       borderRadius: {
         "8px": "8px",
@@ -39,6 +40,8 @@ module.exports = {
           DEFAULT: "#EF4444",
           foreground: "#FAFAFA",
         },
+        border: "#E5E5E5",
+        "gris-10": "#EAEAE9",
         input: {
           default: "#EAEAE9",
           normal: "#E0E0E0",

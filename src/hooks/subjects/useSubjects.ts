@@ -4,12 +4,12 @@ import { useTranslations } from "next-intl";
 
 import { handleApiError } from "@/utils/handleApiError.utils";
 import { SubjectService } from "@/services/subject.service";
-import { Subject } from "@/types/class";
+import { ClassSubjectDetails } from "@/types/class";
 
 export const useSubjects = (classId: string, enabled = true) => {
   const t = useTranslations();
 
-  const query = useQuery<Subject[]>({
+  const query = useQuery<ClassSubjectDetails[]>({
     queryKey: ["subjects", classId],
     queryFn: () => SubjectService.getSubjectsByClass(classId),
     enabled: enabled && !!classId,
