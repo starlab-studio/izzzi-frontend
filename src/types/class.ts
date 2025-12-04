@@ -28,7 +28,7 @@ export interface FeedbackMoment {
   lastReminderSent?: string | null;
 }
 
-export interface Subject {
+export interface ClassSubjectDetails {
   id: string;
   name: string;
   teacher: Teacher;
@@ -43,7 +43,7 @@ export interface ClassDetails {
   name: string;
   code: string;
   studentsCount: number;
-  subjects: Subject[];
+  subjects: ClassSubjectDetails[];
   plan: "izzzi" | "super-izzzi";
   trialEndsAt?: string | null;
   createdAt: string;

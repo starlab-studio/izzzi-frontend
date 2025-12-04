@@ -7,17 +7,17 @@ export default function LegalNotice() {
     <main>
       <header className="py-2">
         <div className="max-w-[714px] mx-auto px-4 text-center">
-          <h1 className="font-title text-[32px] leading-[100%] text-content mb-6">
+          <h1 className="font-title text-subtitle leading-[100%] text-content mb-6">
             Mentions légales
           </h1>
-          <p className="font-content text-[16px] leading-[100%] text-left text-content">
+          <p className="font-content text-base leading-[100%] text-left text-content">
             Conformément aux dispositions de la loi n° 2004-575 du 21 juin 2004 pour la confiance en l'économie numérique, il est précisé aux utilisateurs du site izzzi l'identité des différents intervenants dans le cadre de sa réalisation et de son suivi.
           </p>
         </div>
       </header>
 
       <section className="py-2 bg-white">
-        <div className="max-w-[714px] mx-auto px-4 space-y-6 font-content text-[16px] leading-[100%] text-content">
+        <div className="max-w-[714px] mx-auto px-4 space-y-6 font-content text-base leading-[100%] text-content">
           <section>
             <h2 className="font-title text-[18px] leading-[100%] text-content mb-4">
               Edition du site

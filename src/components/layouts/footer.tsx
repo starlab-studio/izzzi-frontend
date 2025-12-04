@@ -23,7 +23,7 @@ const Footer = () => {
               <h3 className="font-title text-[18px] text-white mb-6 lg:mb-10">
                 Plan du site
               </h3>
-              <div className="flex flex-col gap-4 font-content text-[16px] text-white">
+              <div className="flex flex-col gap-4 font-content text-base text-white">
                 <p>Nos tarifs</p>
                 <p className="text-white">S'inscrire</p>
                 <p className="text-white">Se connecter</p>
@@ -35,7 +35,7 @@ const Footer = () => {
                 Nous contacter
               </h3>
               <div className="inline-flex border border-white rounded-lg px-6 lg:px-10 py-5 items-center justify-center w-auto">
-                <p className="font-content text-[16px] text-white">
+                <p className="font-content text-base text-white">
                   hello@izzzi.io
                 </p>
               </div>

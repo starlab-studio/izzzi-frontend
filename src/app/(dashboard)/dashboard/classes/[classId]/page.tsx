@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { MoveUpLeft } from "lucide-react";
-import { ClassDetails, Subject } from "@/types/class";
+import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { fetchClassDetails } from "@/data/classData";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
 import { Spinner } from "@/components/ui";
@@ -35,10 +35,10 @@ export default function ClassDetailPage() {
   const { activeSubscription } = useOrganization();
 
   const [classDetails, setClassDetails] = useState<ClassDetails | null>(null);
-  const [filteredSubjects, setFilteredSubjects] = useState<Subject[]>([]);
+  const [filteredSubjects, setFilteredSubjects] = useState<ClassSubjectDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<ClassSubjectDetails | null>(null);
 
   // Récupérer le plan depuis l'abonnement actif
   const currentPlan: "izzzi" | "super-izzzi" = activeSubscription?.planId === "super-izzzi" ? "super-izzzi" : "izzzi";

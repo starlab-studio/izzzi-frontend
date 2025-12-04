@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ClassDetails, Subject } from "@/types/class";
+import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { fetchClassDetails } from "@/data/classData";
 import { ArchivedSubjectRow } from "@/components/classes";
 import { MoveUpLeft, Download } from "lucide-react";

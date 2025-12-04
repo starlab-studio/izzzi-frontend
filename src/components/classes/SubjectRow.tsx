@@ -1,12 +1,12 @@
 "use client";
 
-import { Subject } from "@/types/class";
+import { ClassSubjectDetails } from "@/types/class";
 import { Button } from "@/components/ui/button";
 import { Clock, Check, Pencil, Trash2, Download, RotateCcw, Copy, ChevronRight, MoveUpRight } from "lucide-react";
 import { useState } from "react";
 
 interface SubjectRowProps {
-  subject: Subject;
+  subject: ClassSubjectDetails;
   plan: "izzzi" | "super-izzzi";
   onChooseForm: (subjectId: string) => void;
   onModifyForm: (subjectId: string) => void;

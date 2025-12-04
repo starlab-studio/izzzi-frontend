@@ -18,6 +18,7 @@ export interface TableProps<T> {
   columns: Column<T>[];
   onEdit?: (row: T, index: number) => void;
   onDelete?: (row: T, index: number) => void;
+  onEditClick?: (row: T, index: number) => void;
   className?: string;
   showActions?: boolean;
   editableRows?: boolean;
@@ -28,6 +29,7 @@ export function Table<T extends Record<string, any>>({
   columns,
   onEdit,
   onDelete,
+  onEditClick,
   className,
   showActions = true,
   editableRows = true,
@@ -36,6 +38,10 @@ export function Table<T extends Record<string, any>>({
   const [editedData, setEditedData] = React.useState<T | null>(null);
 
   const handleEditClick = (row: T, index: number) => {
+    if (onEditClick) {
+      onEditClick(row, index);
+      return;
+    }
     setEditingIndex(index);
     setEditedData({ ...row });
   };
@@ -155,7 +161,7 @@ export function Table<T extends Record<string, any>>({
                           </>
                         ) : (
                           <>
-                            {editableRows && (
+                            {(onEditClick || editableRows) && (
                               <button
                                 onClick={() => handleEditClick(row, rowIndex)}
                                 className="p-1.5 rounded-md hover:bg-primary-dark/10 transition-colors"
@@ -257,10 +263,11 @@ export function Table<T extends Record<string, any>>({
                     </>
                   ) : (
                     <>
-                      {editableRows && (
+                      {(onEditClick || editableRows) && (
                         <button
                           onClick={() => handleEditClick(row, rowIndex)}
-                          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-background-muted hover:bg-background-10 transition-colors"
+                          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-primary-dark/10 text-content hover:bg-primary-dark/20 transition-colors"
+                          title="Modifier"
                         >
                           <Pencil className="w-4 h-4" />
                           <span className="font-content text-sm">Modifier</span>
