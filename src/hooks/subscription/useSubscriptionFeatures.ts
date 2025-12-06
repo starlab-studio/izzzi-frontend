@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
-import { useOrganization } from '@/contexts/OrganizationContext';
-import { SubscriptionFeatures } from '@/types/subscription';
+import { useMemo } from "react";
+import { useActiveSubscription } from "./useActiveSubscription";
+import { SubscriptionFeatures } from "@/types/subscription";
 
 export function useSubscriptionFeatures(): SubscriptionFeatures {
-  const { activeSubscription } = useOrganization();
+  const { data: activeSubscription } = useActiveSubscription();
 
   return useMemo(() => {
     if (!activeSubscription) {
@@ -24,9 +24,9 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     }
 
     const planId = activeSubscription.planId;
-    const isTrial = activeSubscription.status === 'trial';
+    const isTrial = activeSubscription.status === "trial";
     const trialEndDate = activeSubscription.trialEndDate;
-    
+
     // Calculer les jours restants dans l'essai
     let daysRemainingInTrial: number | null = null;
     if (isTrial && trialEndDate) {
@@ -37,10 +37,11 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
       daysRemainingInTrial = diffDays > 0 ? diffDays : 0;
     }
 
-    const isTrialActive = isTrial && daysRemainingInTrial !== null && daysRemainingInTrial > 0;
+    const isTrialActive =
+      isTrial && daysRemainingInTrial !== null && daysRemainingInTrial > 0;
 
     // Plan Izzzi (gratuit)
-    if (planId === 'izzzi') {
+    if (planId === "izzzi") {
       return {
         maxVisibleResponsesPerSubject: isTrialActive ? null : 5, // Illimité pendant l'essai, 5 après
         maxClasses: null, // Illimité
@@ -57,7 +58,7 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     }
 
     // Plan Super Izzzi (payant)
-    if (planId === 'super-izzzi') {
+    if (planId === "super-izzzi") {
       return {
         maxVisibleResponsesPerSubject: null, // Illimité
         maxClasses: activeSubscription.numberOfClasses, // Selon l'abonnement
@@ -89,4 +90,3 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     };
   }, [activeSubscription]);
 }
-

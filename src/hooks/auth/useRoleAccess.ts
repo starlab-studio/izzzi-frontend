@@ -1,32 +1,27 @@
-import { useOrganization } from '@/contexts/OrganizationContext';
-import { UserRole } from '@/types/organization';
+import { useCurrentOrganization } from "../organization/useCurrentOrganization";
 
 export function useRoleAccess() {
-  const { currentOrganization } = useOrganization();
+  const { currentOrganization } = useCurrentOrganization();
   const role = currentOrganization?.role || null;
 
   return {
     role,
-    isAdmin: role === 'admin',
-    isPedagogicalResponsible: role === 'pedagogical_responsible',
-    
-    // Accès aux pages pédagogiques (admin et responsable pédagogique)
-    canAccessDashboard: role === 'admin' || role === 'pedagogical_responsible',
-    canAccessClasses: role === 'admin' || role === 'pedagogical_responsible',
-    canAccessSubjects: role === 'admin' || role === 'pedagogical_responsible',
-    canAccessProfile: role === 'admin' || role === 'pedagogical_responsible',
-    
-    // Fonctionnalités spécifiques à l'admin
-    canManageOrganization: role === 'admin',
-    canInviteMembers: role === 'admin',
-    canViewBilling: role === 'admin',
-    canManageSubscription: role === 'admin',
-    
-    // Fonctionnalités pédagogiques (admin et responsable pédagogique)
-    canCreateClass: role === 'admin' || role === 'pedagogical_responsible',
-    canCreateSubject: role === 'admin' || role === 'pedagogical_responsible',
-    canViewFeedback: role === 'admin' || role === 'pedagogical_responsible',
-    canManageQuizzes: role === 'admin' || role === 'pedagogical_responsible',
+    isAdmin: role === "admin",
+    isLearningManager: role === "learning_manager",
+
+    canAccessDashboard: role === "admin" || role === "learning_manager",
+    canAccessClasses: role === "admin" || role === "learning_manager",
+    canAccessSubjects: role === "admin" || role === "learning_manager",
+    canAccessProfile: role === "admin" || role === "learning_manager",
+
+    canManageOrganization: role === "admin",
+    canInviteMembers: role === "admin",
+    canViewBilling: role === "admin",
+    canManageSubscription: role === "admin",
+
+    canCreateClass: role === "admin" || role === "learning_manager",
+    canCreateSubject: role === "admin" || role === "learning_manager",
+    canViewFeedback: role === "admin" || role === "learning_manager",
+    canManageQuizzes: role === "admin" || role === "learning_manager",
   };
 }
-
