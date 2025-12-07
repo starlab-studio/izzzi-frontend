@@ -71,7 +71,7 @@ export const ClassService = {
       };
       
       const response = await httpClientPrivate.post<CreateClassResponse>(
-        `/v1/organizations/${organizationId}/classes`,
+        `/organizations/${organizationId}/classes`,
         backendData
       );
       return response.data;
