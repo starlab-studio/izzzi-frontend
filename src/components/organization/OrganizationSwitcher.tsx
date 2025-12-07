@@ -1,19 +1,19 @@
 "use client";
 
-import { useOrganizations } from "@/hooks/organization/useOrganizations";
-import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { useMemberships } from "@/hooks/organization/useMemberships";
 import { useSwitchOrganization } from "@/hooks/organization/useSwitchOrganization";
 
 import { useState, useRef, useEffect } from "react";
 import { Building2, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
 
 interface OrganizationSwitcherProps {
   className?: string;
 }
 
-function getRoleLabel(role: string): string {
+export function getRoleLabel(role: string): string {
   const roleMap: Record<string, string> = {
     super_admin: "Super Administrateur",
     admin: "Administrateur",
@@ -24,9 +24,8 @@ function getRoleLabel(role: string): string {
 }
 
 export function OrganizationSwitcher({ className }: OrganizationSwitcherProps) {
-  const { data: organizations, isLoading } = useOrganizations();
-  const { currentOrganization, currentOrganizationId } =
-    useCurrentOrganization();
+  const { data: memberships, isLoading } = useMemberships();
+  const { currentOrganizationId } = useCurrentMembership();
   const { switchOrganization } = useSwitchOrganization();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -68,7 +67,7 @@ export function OrganizationSwitcher({ className }: OrganizationSwitcherProps) {
     };
   }, [isOpen]);
 
-  const handleSwitch = async (organizationId: number) => {
+  const handleSwitch = async (organizationId: string) => {
     if (organizationId === currentOrganizationId || isSwitching) return;
 
     setIsSwitching(true);
@@ -83,7 +82,7 @@ export function OrganizationSwitcher({ className }: OrganizationSwitcherProps) {
     }
   };
 
-  if (isLoading || !organizations || organizations.length <= 1) {
+  if (isLoading || !memberships || memberships.length <= 1) {
     return null;
   }
 
@@ -163,14 +162,15 @@ export function OrganizationSwitcher({ className }: OrganizationSwitcherProps) {
                 Organisations
               </div>
 
-              {organizations.map((org) => {
-                const isSelected = org.organizationId === currentOrganizationId;
+              {memberships.map((membership) => {
+                const isSelected =
+                  membership.organizationId === currentOrganizationId;
 
                 return (
                   <button
-                    key={org.organizationId}
+                    key={membership.organizationId}
                     type="button"
-                    onClick={() => handleSwitch(org.organizationId)}
+                    onClick={() => handleSwitch(membership.organizationId)}
                     className={cn(
                       "w-full flex items-center justify-between px-3 py-2 rounded-md text-left transition-colors",
                       isSelected
@@ -184,10 +184,10 @@ export function OrganizationSwitcher({ className }: OrganizationSwitcherProps) {
                   >
                     <div className="flex flex-col gap-1 flex-1 min-w-0">
                       <span className="font-medium text-sm truncate">
-                        {org.organization.name}
+                        {membership.organization.name}
                       </span>
                       <span className="text-xs text-content/60">
-                        {getRoleLabel(org.role)}
+                        {getRoleLabel(membership.role)}
                       </span>
                     </div>
                     {isSelected && (

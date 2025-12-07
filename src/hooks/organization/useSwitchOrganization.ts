@@ -1,22 +1,22 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useOrganizationStore } from "@/store/organization.store";
-import { useOrganizations } from "./useOrganizations";
+import { useMemberships } from "./useMemberships";
+import { Membership } from "@/types";
 
 export function useSwitchOrganization() {
   const queryClient = useQueryClient();
   const { setCurrentOrganization } = useOrganizationStore();
-  const { data: organizations } = useOrganizations();
+  const { data: memberships } = useMemberships();
 
-  const switchOrganization = async (organizationId: number) => {
-    const hasAccess = organizations?.some(
-      (org) => org.organizationId === organizationId
+  const switchOrganization = async (organizationId: string) => {
+    const hasAccess = memberships?.some(
+      (org: Membership) => org.organizationId === organizationId
     );
 
     if (!hasAccess) {
       throw new Error("Accès non autorisé à cette organisation");
     }
 
-    // Zustand avec persist sauvegarde automatiquement dans localStorage
     setCurrentOrganization(organizationId);
 
     await queryClient.invalidateQueries({

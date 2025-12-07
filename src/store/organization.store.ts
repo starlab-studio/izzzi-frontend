@@ -2,8 +2,8 @@ import { create } from "zustand";
 import { persist, devtools } from "zustand/middleware";
 
 type OrganizationState = {
-  currentOrganizationId: number | null;
-  setCurrentOrganization: (id: number) => void;
+  currentOrganizationId: string | null;
+  setCurrentOrganization: (id: string) => void;
   clearOrganization: () => void;
 };
 

@@ -4,9 +4,9 @@ import { useEffect, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { Spinner } from "@/components/ui";
-import { UserRole } from "@/types/organization";
-import { useOrganizations } from "@/hooks/organization/useOrganizations";
-import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { UserRole } from "@/types/user";
+import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
+import { useMemberships } from "@/hooks/organization/useMemberships";
 
 interface RoleGuardProps {
   allowedRoles: UserRole[];
@@ -23,32 +23,33 @@ export function RoleGuard({
 }: RoleGuardProps) {
   const router = useRouter();
 
-  const { currentOrganization } = useCurrentOrganization();
-  const { isLoading } = useOrganizations();
+  const { isLoading, data: memberships } = useMemberships();
+  const { currentMembership, currentOrganizationId } = useCurrentMembership();
+
+  const isInitializing =
+    isLoading ||
+    (memberships && memberships.length > 0 && !currentOrganizationId);
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isInitializing) return;
 
-    if (
-      !currentOrganization ||
-      !allowedRoles.includes(currentOrganization.role)
-    ) {
+    if (!currentMembership || !allowedRoles.includes(currentMembership.role)) {
       router.replace(redirectTo);
     }
-  }, [currentOrganization, allowedRoles, redirectTo, router, isLoading]);
+  }, [currentMembership, allowedRoles, redirectTo, router, isInitializing]);
 
-  if (isLoading) {
+  if (isInitializing) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Spinner message="Vérification des permissions..." />
       </div>
     );
   }
+  console.log("currentMembership ", currentMembership);
+  console.log("currentMembership.role", "currentMembership.role");
+  console.log(allowedRoles);
 
-  if (
-    !currentOrganization ||
-    !allowedRoles.includes(currentOrganization.role)
-  ) {
+  if (!currentMembership || !allowedRoles.includes(currentMembership.role)) {
     return fallback || null;
   }
 

@@ -1,16 +1,24 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useOrganizationStore } from "@/store/organization.store";
-import { useOrganizations } from "./useOrganizations";
+import { OrganizationService } from "@/services/organization.service";
 
 export function useCurrentOrganization() {
   const { currentOrganizationId } = useOrganizationStore();
-  const { data: organizations } = useOrganizations();
 
-  const currentOrganization = organizations?.find(
-    (org) => org.organizationId === currentOrganizationId
-  );
+  const query = useQuery({
+    queryKey: ["organization", currentOrganizationId],
+    queryFn: () =>
+      OrganizationService.getCurrentOrganization(
+        currentOrganizationId as string
+      ),
+    enabled: !!currentOrganizationId,
+    staleTime: 5 * 60 * 1000,
+  });
 
   return {
-    currentOrganization,
+    currentOrganization: query.data,
     currentOrganizationId,
+    isLoading: query.isLoading,
   };
 }

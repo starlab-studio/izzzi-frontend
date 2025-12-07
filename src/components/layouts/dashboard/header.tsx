@@ -7,7 +7,6 @@ import images from "@/constants/images";
 import { Button } from "@/components/ui/button";
 import Switch from "@/components/ui/switch";
 import { OrganizationSwitcher } from "@/components/organization";
-import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
 import { useUserFullName } from "@/hooks/user/useCurrentUser";
 import { NotificationsModal } from "@/components/modals";
@@ -17,9 +16,11 @@ import {
   useMarkNotificationAsRead,
   useMarkAllNotificationsAsRead,
 } from "@/hooks/notifications";
+import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
+import { getRoleLabel } from "@/components/organization";
 
 const Header = () => {
-  const { currentOrganization } = useCurrentOrganization();
+  const { currentMembership } = useCurrentMembership();
   const { data: activeSubscription } = useActiveSubscription();
   const notificationsModal = useModal();
   const { data: notificationsData } = useNotifications();
@@ -27,8 +28,8 @@ const Header = () => {
   const markAllAsReadMutation = useMarkAllNotificationsAsRead();
 
   const userName = useUserFullName();
-  const organizationName = currentOrganization?.organization.name || "";
-  const planName = activeSubscription?.plan?.name || "Aucun plan";
+  const organizationName = currentMembership?.organization.name || "";
+  const roleName = getRoleLabel(currentMembership?.role || "");
   const unreadCount = notificationsData?.unreadCount || 0;
 
   const handleMarkAsRead = (notificationId: string, read: boolean) => {
@@ -105,7 +106,7 @@ const Header = () => {
                     </p>
                   )}
                   <p className="text-xs font-bold text-content leading-normal">
-                    {planName}
+                    {roleName}
                   </p>
                 </div>
               </div>

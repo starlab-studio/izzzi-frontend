@@ -1,8 +1,8 @@
-import { useCurrentOrganization } from "../organization/useCurrentOrganization";
+import { useCurrentMembership } from "../organization/useCurrentMembership";
 
 export function useRoleAccess() {
-  const { currentOrganization } = useCurrentOrganization();
-  const role = currentOrganization?.role || null;
+  const { currentMembership } = useCurrentMembership();
+  const role = currentMembership?.role || null;
 
   return {
     role,
