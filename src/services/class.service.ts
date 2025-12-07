@@ -61,17 +61,17 @@ export const ClassService = {
     }
   },
 
-  createClass: async (data: CreateClassRequest): Promise<CreateClassResponse> => {
+  createClass: async (data: CreateClassRequest, organizationId: string): Promise<CreateClassResponse> => {
     try {
       const backendData = {
         name: data.className,
         numberOfStudents: data.studentCount,
         studentEmails: data.studentEmails,
-        description: data.description,
+        description: data.description ?? null,
       };
       
       const response = await httpClientPrivate.post<CreateClassResponse>(
-        ApiRoutes.CLASSES,
+        `/v1/organizations/${organizationId}/classes`,
         backendData
       );
       return response.data;

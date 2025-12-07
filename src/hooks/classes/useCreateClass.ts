@@ -4,15 +4,22 @@ import { useTranslations } from "next-intl";
 import { handleApiError } from "@/utils/handleApiError.utils";
 import { ClassService } from "@/services/class.service";
 import { CreateClassRequest, CreateClassResponse } from "@/types/class";
+import { useOrganization } from "@/contexts/OrganizationContext";
 
 export const useCreateClass = (options?: {
   onSuccess?: () => void;
 }) => {
   const t = useTranslations();
   const queryClient = useQueryClient();
+  const { currentOrganization } = useOrganization();
 
   return useMutation<CreateClassResponse, Error, CreateClassRequest>({
-    mutationFn: (data: CreateClassRequest) => ClassService.createClass(data),
+    mutationFn: (data: CreateClassRequest) => {
+      if (!currentOrganization?.organizationId) {
+        throw new Error("Aucune organisation sélectionnée");
+      }
+      return ClassService.createClass(data, currentOrganization.organizationId.toString());
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["classes"] });
       options?.onSuccess?.();
