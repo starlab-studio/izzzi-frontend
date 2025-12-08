@@ -26,7 +26,8 @@ import { ClassModalFormData } from "@/components/forms/schemas/classModalSchema"
 export default function ClassesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTab = searchParams.get("tab") === "archived" ? "archived" : "active";
+  const activeTab =
+    searchParams.get("tab") === "archived" ? "archived" : "active";
   const subscriptionFeatures = useSubscriptionFeatures();
 
   const [classes, setClasses] = useState<ClassDetails[]>([]);
@@ -45,10 +46,10 @@ export default function ClassesPage() {
         setLoading(true);
         await new Promise((resolve) => setTimeout(resolve, 300));
         const classList = Object.values(mockClassDetails);
-        
+
         const active = classList.filter((c) => !c.id.startsWith("archived-"));
         const archived = classList.filter((c) => c.id.startsWith("archived-"));
-        
+
         setClasses(active);
         setArchivedClasses(archived);
       } catch (error) {
@@ -121,15 +122,18 @@ export default function ClassesPage() {
     router.push("/dashboard/classes");
   };
 
-  const filteredClasses = activeTab === "archived" 
-    ? archivedClasses.filter((c) => 
-        c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        c.code.toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : classes.filter((c) =>
-        c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        c.code.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+  const filteredClasses =
+    activeTab === "archived"
+      ? archivedClasses.filter(
+          (c) =>
+            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            c.code.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      : classes.filter(
+          (c) =>
+            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            c.code.toLowerCase().includes(searchQuery.toLowerCase())
+        );
 
   if (loading) {
     return (
@@ -148,86 +152,94 @@ export default function ClassesPage() {
   const maxClasses: number | null = subscriptionFeatures.maxClasses; // null = illimité
 
   return (
-    <RoleGuard allowedRoles={['admin', 'pedagogical_responsible']}>
+    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
       <div>
         <div>
-          <div className="pt-0 pb-6" >
+          <div className="pt-0 pb-6">
             <div className="h-full">
               {activeTab === "active" && <SubscriptionAlertBanner />}
             </div>
           </div>
 
-        <ClassesPageTabs
-          activeTab={activeTab}
-          onViewActive={handleViewActive}
-          onViewArchived={handleViewArchived}
-        />
-
-        <ClassesPageHeader
-          activeTab={activeTab}
-          displayCount={displayCount}
-          maxClasses={maxClasses}
-          onSearchChange={setSearchQuery}
-          onCreateClass={activeTab === "active" ? handleCreateClass : undefined}
-        />
-
-        {filteredClasses.length === 0 ? (
-          <ClassesEmptyState
+          <ClassesPageTabs
             activeTab={activeTab}
-            onCreateClass={activeTab === "active" ? handleCreateClass : undefined}
+            onViewActive={handleViewActive}
+            onViewArchived={handleViewArchived}
           />
-        ) : (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-[17px] mb-8">
-              {filteredClasses.map((classItem) => (
-                <ClassCard
-                  key={classItem.id}
-                  classItem={classItem}
-                  activeTab={activeTab}
-                  onClassClick={handleClassClick}
-                  onEditClass={activeTab === "active" ? handleEditClass : undefined}
-                  onArchiveClass={activeTab === "active" ? handleArchiveClass : undefined}
-                />
-              ))}
-            </div>
 
-            <ClassesViewSwitch
+          <ClassesPageHeader
+            activeTab={activeTab}
+            displayCount={displayCount}
+            maxClasses={maxClasses}
+            onSearchChange={setSearchQuery}
+            onCreateClass={
+              activeTab === "active" ? handleCreateClass : undefined
+            }
+          />
+
+          {filteredClasses.length === 0 ? (
+            <ClassesEmptyState
               activeTab={activeTab}
-              onViewActive={handleViewActive}
-              onViewArchived={handleViewArchived}
+              onCreateClass={
+                activeTab === "active" ? handleCreateClass : undefined
+              }
             />
-          </>
-        )}
+          ) : (
+            <>
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-[17px] mb-8">
+                {filteredClasses.map((classItem) => (
+                  <ClassCard
+                    key={classItem.id}
+                    classItem={classItem}
+                    activeTab={activeTab}
+                    onClassClick={handleClassClick}
+                    onEditClass={
+                      activeTab === "active" ? handleEditClass : undefined
+                    }
+                    onArchiveClass={
+                      activeTab === "active" ? handleArchiveClass : undefined
+                    }
+                  />
+                ))}
+              </div>
 
-        <AddClassModal
-          open={addClassModal.open}
-          onOpenChange={addClassModal.onOpenChange}
-          onSubmit={handleAddClass}
-          onCancel={addClassModal.onClose}
-        />
+              <ClassesViewSwitch
+                activeTab={activeTab}
+                onViewActive={handleViewActive}
+                onViewArchived={handleViewArchived}
+              />
+            </>
+          )}
 
-        <EditClassModal
-          open={editClassModal.open}
-          onOpenChange={editClassModal.onOpenChange}
-          classData={selectedClass}
-          onSubmit={handleEditClassSubmit}
-          onCancel={() => {
-            editClassModal.onClose();
-            setSelectedClass(null);
-          }}
-        />
+          <AddClassModal
+            open={addClassModal.open}
+            onOpenChange={addClassModal.onOpenChange}
+            onSubmit={handleAddClass}
+            onCancel={addClassModal.onClose}
+          />
 
-        <ArchiveClassModal
-          open={archiveClassModal.open}
-          onOpenChange={archiveClassModal.onOpenChange}
-          onArchive={handleArchiveClassConfirm}
-          onCancel={() => {
-            archiveClassModal.onClose();
-            setSelectedClass(null);
-          }}
-        />
+          <EditClassModal
+            open={editClassModal.open}
+            onOpenChange={editClassModal.onOpenChange}
+            classData={selectedClass}
+            onSubmit={handleEditClassSubmit}
+            onCancel={() => {
+              editClassModal.onClose();
+              setSelectedClass(null);
+            }}
+          />
+
+          <ArchiveClassModal
+            open={archiveClassModal.open}
+            onOpenChange={archiveClassModal.onOpenChange}
+            onArchive={handleArchiveClassConfirm}
+            onCancel={() => {
+              archiveClassModal.onClose();
+              setSelectedClass(null);
+            }}
+          />
+        </div>
       </div>
-    </div>
     </RoleGuard>
   );
 }

@@ -38,7 +38,7 @@ export const AuthService = {
   signin: async (
     credentials: ISignInCreadentials
   ): Promise<SignInResponseType> => {
-    const response = await axios.post("/api/signin", credentials);
+    const response = await httpClientPrivate.post("/auth/signin", credentials);
     return response.data;
   },
 

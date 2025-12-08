@@ -10,7 +10,7 @@ const httpClientPublic = axios.create({
 });
 
 const httpClientPrivate = axios.create({
-  baseURL: AppConfig.backend.api_base_url,
+  baseURL: "/api",
   timeout: Number.parseInt(AppConfig.backend.timeout),
   withCredentials: true,
 });
