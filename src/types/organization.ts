@@ -1,27 +1,33 @@
+import { UserRole } from "./user";
+
 export interface Organization {
-  id: number;
+  id: string;
   name: string;
   slug: string;
-  siren?: string;
-  siret?: string;
-  tvaNumber?: string;
-  address?: string;
-  phone?: string;
-  isActive: boolean;
-  ownerId: number;
+  siren: string | null;
+  siret: string | null;
+  vatNumber: string | null;
+  ownerId: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export type UserRole = 'admin' | 'super_admin' | 'learning_manager';
-
-export interface OrganizationMembership {
-  organizationId: number;
-  userId: number;
+export interface Membership {
+  id: string;
+  organizationId: string;
+  userId: string;
   role: UserRole;
-  invitedByUserId: number | null;
-  joinedAt: string;
-  isActive: boolean;
-  organization: Organization;
+  addedBy: string | null;
+  status: "active" | "suspended" | "deleted";
+  leftAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    siren: string | null;
+    vatNumber: string | null;
+    orwnerId: string;
+  };
 }
-

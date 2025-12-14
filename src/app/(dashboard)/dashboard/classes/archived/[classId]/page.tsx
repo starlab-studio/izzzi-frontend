@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ClassDetails, ClassSubjectDetails } from "@/types/class";
+
+import { ClassDetails } from "@/types/class";
 import { fetchClassDetails } from "@/data/classData";
 import { ArchivedSubjectRow } from "@/components/classes";
 import { MoveUpLeft, Download } from "lucide-react";
@@ -23,12 +24,12 @@ export default function ArchivedClassDetailPage() {
       try {
         setLoading(true);
         const data = await fetchClassDetails(classId);
-        
+
         if (!data) {
           setError("Classe non trouvée");
           return;
         }
-        
+
         setClassDetails(data);
       } catch (err) {
         setError("Erreur lors du chargement des détails de la classe");
@@ -87,7 +88,8 @@ export default function ArchivedClassDetailPage() {
                 {error || "Classe non trouvée"}
               </h1>
               <p className="text-sm text-muted-foreground font-content mb-6">
-                La classe que vous recherchez n&apos;existe pas ou a été supprimée.
+                La classe que vous recherchez n&apos;existe pas ou a été
+                supprimée.
               </p>
             </div>
           </div>
@@ -97,7 +99,7 @@ export default function ArchivedClassDetailPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={['admin', 'learning_manager']}>
+    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
       <div>
         <div>
           {/* Back Button */}
@@ -185,4 +187,3 @@ export default function ArchivedClassDetailPage() {
     </RoleGuard>
   );
 }
-
