@@ -6,6 +6,7 @@ export async function GET(
   { params }: { params: Promise<{ organizationId: string }> }
 ) {
   const id = (await params).organizationId;
+  console.log("ID ", id);
   return proxyToBackend({
     method: "GET",
     endpoint: `/organizations/${id}`,
