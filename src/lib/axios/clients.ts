@@ -2,6 +2,7 @@ import axios from "axios";
 
 import AppConfig from "@/constants/config";
 import { AuthService } from "@/services/auth.service";
+import { useUserStore } from "@/store/user.store";
 
 const httpClientPublic = axios.create({
   baseURL: AppConfig.backend.api_base_url,
@@ -11,18 +12,6 @@ const httpClientPublic = axios.create({
 
 const httpClientPrivate = axios.create({
   baseURL: "/api",
-  timeout: Number.parseInt(AppConfig.backend.timeout),
-  withCredentials: true,
-});
-
-const aiHttpClientPublic = axios.create({
-  baseURL: AppConfig.backend.ai_api_base_url,
-  timeout: Number.parseInt(AppConfig.backend.timeout),
-  withCredentials: false,
-});
-
-const aiHttpClientPrivate = axios.create({
-  baseURL: AppConfig.backend.ai_api_base_url,
   timeout: Number.parseInt(AppConfig.backend.timeout),
   withCredentials: true,
 });
@@ -45,10 +34,76 @@ const processQueue = (error: any, token: string | null = null) => {
 httpClientPrivate.interceptors.response.use(
   (response) => response,
   async (error) => {
+    if (error.response) {
+      console.log("[Axios Interceptor] Error intercepted", {
+        status: error.response.status,
+        url: error.config?.url,
+        code: error.response.data?.code,
+      });
+    }
+
+    if (!error.config) {
+      return Promise.reject(error);
+    }
+
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    const status = error.response?.status;
+    const code = error.response?.data?.code;
+    const url: string = originalRequest?.url || "";
+    const isRefreshCall = url.includes("/refresh-token");
+    const isSignInCall = url.includes("/signin");
+
+    const redirectToLogin = () => {
+      try {
+        useUserStore.getState().clearUser();
+      } catch (_) {}
+      const currentPath = window.location.pathname;
+      if (
+        !currentPath.startsWith("/auth") &&
+        !currentPath.startsWith("/unauthorized") &&
+        currentPath !== "/"
+      ) {
+        window.location.href = "/auth/signin";
+      }
+    };
+
+    if (status === 401 && !originalRequest._retry) {
+      console.log("[Axios Interceptor] 401 error detected", {
+        url,
+        code,
+        isRefreshCall,
+        isSignInCall,
+        responseData: error.response?.data,
+      });
+
+      if (isRefreshCall || isSignInCall) {
+        console.log(
+          "[Axios Interceptor] Refresh/signin call failed, redirecting to login"
+        );
+        redirectToLogin();
+        return Promise.reject(error);
+      }
+
+      const nonRefreshableCodes = ["INVALID_TOKEN"];
+
+      console.log("[Axios Interceptor] Checking error code:", {
+        code,
+        willRefresh: !code || !nonRefreshableCodes.includes(code),
+        willRedirect: code && nonRefreshableCodes.includes(code),
+      });
+
+      if (code && nonRefreshableCodes.includes(code)) {
+        console.log(
+          "[Axios Interceptor] Non-refreshable token error, redirecting:",
+          code
+        );
+        redirectToLogin();
+        return Promise.reject(error);
+      }
+
       if (isRefreshing) {
+        console.log("[Axios Interceptor] Already refreshing, queuing request");
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
@@ -64,16 +119,26 @@ httpClientPrivate.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // await AuthService.refreshToken(); TODO : après implémentation de refreshToken
-        processQueue(null);
-        return httpClientPrivate(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-
-        window.location.href = "/signin";
-        return Promise.reject(refreshError);
-      } finally {
+        await AuthService.refreshToken();
+        console.log(
+          "[Axios Interceptor] Token refresh successful, retrying original request"
+        );
+        processQueue(null, null);
         isRefreshing = false;
+        return httpClientPrivate(originalRequest);
+      } catch (refreshError: any) {
+        console.error("[Axios Interceptor] Token refresh failed:", {
+          error: refreshError,
+          status: refreshError?.response?.status,
+          statusText: refreshError?.response?.statusText,
+          data: refreshError?.response?.data,
+          message: refreshError?.message,
+        });
+        processQueue(refreshError, null);
+        isRefreshing = false;
+
+        redirectToLogin();
+        return Promise.reject(refreshError);
       }
     }
 
@@ -81,23 +146,4 @@ httpClientPrivate.interceptors.response.use(
   }
 );
 
-aiHttpClientPrivate.interceptors.request.use(
-  (config) => {
-    //   const authStore = useAuthStore();
-    //   const token = authStore.token;
-    //   if (token) {
-    //     config.headers.Authorization = `Bearer ${token}`;
-    //   }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
-
-export {
-  httpClientPublic,
-  httpClientPrivate,
-  aiHttpClientPublic,
-  aiHttpClientPrivate,
-};
+export { httpClientPublic, httpClientPrivate };
