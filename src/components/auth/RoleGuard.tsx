@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Spinner } from "@/components/ui";
 import { UserRole } from "@/types/user";
 import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
-import { useMemberships } from "@/hooks/organization/useMemberships";
 
 interface RoleGuardProps {
   allowedRoles: UserRole[];
@@ -23,12 +22,13 @@ export function RoleGuard({
 }: RoleGuardProps) {
   const router = useRouter();
 
-  const { isLoading, data: memberships } = useMemberships();
-  const { currentMembership, currentOrganizationId } = useCurrentMembership();
+  const { currentMembership, currentOrganizationId, isLoading } =
+    useCurrentMembership();
 
   const isInitializing =
     isLoading ||
-    (memberships && memberships.length > 0 && !currentOrganizationId);
+    (!currentOrganizationId && !isLoading) ||
+    (currentOrganizationId && !currentMembership && !isLoading);
 
   useEffect(() => {
     if (isInitializing) return;
@@ -45,9 +45,6 @@ export function RoleGuard({
       </div>
     );
   }
-  console.log("currentMembership ", currentMembership);
-  console.log("currentMembership.role", "currentMembership.role");
-  console.log(allowedRoles);
 
   if (!currentMembership || !allowedRoles.includes(currentMembership.role)) {
     return fallback || null;

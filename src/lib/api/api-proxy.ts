@@ -19,30 +19,129 @@ export async function proxyToBackend({
   try {
     const cookies = request.headers.get("cookie");
 
+    if (endpoint === "/auth/refresh" || endpoint === "/auth/login") {
+      console.log(`[BFF Proxy] ${endpoint} request`, {
+        hasCookies: !!cookies,
+        cookieKeys: cookies
+          ? cookies.split(";").map((c) => c.split("=")[0].trim())
+          : [],
+        hasRefreshToken: cookies?.includes("refreshToken"),
+        hasAccessToken: cookies?.includes("accessToken"),
+      });
+    }
+
+    let requestBody = body;
+    if (
+      !requestBody &&
+      ["POST", "PUT", "PATCH"].includes(method.toUpperCase())
+    ) {
+      try {
+        requestBody = await request.json();
+      } catch (e) {}
+    }
+
     const response = await fetch(`${API_URL}${endpoint}`, {
       method,
       headers: {
         "Content-Type": "application/json",
         ...(cookies && { Cookie: cookies }),
       },
-      ...(body && { body: JSON.stringify(body) }),
+      ...(requestBody && { body: JSON.stringify(requestBody) }),
       credentials: "include",
     });
 
     let data;
-    const contentType = response.headers.get("content-type");
-    if (contentType?.includes("application/json")) {
-      data = await response.json();
-    } else {
-      data = { message: await response.text() };
+    try {
+      const contentType = response.headers.get("content-type");
+      if (contentType?.includes("application/json")) {
+        data = await response.json();
+      } else {
+        data = { message: await response.text() };
+      }
+
+      if (endpoint === "/auth/refresh" || endpoint === "/auth/login") {
+        if (response.status === 200) {
+          console.log(`[BFF Proxy] ${endpoint} successful`, {
+            status: response.status,
+            hasSetCookie: response.headers.has("set-cookie"),
+            setCookieHeader: response.headers
+              .get("set-cookie")
+              ?.substring(0, 100),
+          });
+        } else {
+          console.error(`[BFF Proxy] ${endpoint} failed`, {
+            status: response.status,
+            statusText: response.statusText,
+            data,
+          });
+        }
+      }
+    } catch (parseError) {
+      data = {
+        message: "Failed to parse response",
+        code: "PARSE_ERROR",
+      };
     }
 
     const nextResponse = NextResponse.json(data, { status: response.status });
 
-    const setCookieHeaders = response.headers.getSetCookie?.() || [];
-    setCookieHeaders.forEach((cookie) => {
-      nextResponse.headers.append("Set-Cookie", cookie);
-    });
+    try {
+      let setCookieHeaders: string[] = [];
+
+      if (typeof response.headers.getSetCookie === "function") {
+        setCookieHeaders = response.headers.getSetCookie();
+      } else {
+        const setCookieHeader = response.headers.get("set-cookie");
+        if (setCookieHeader) {
+          setCookieHeaders = setCookieHeader.split(/,\s*(?=\w+\s*=\s*)/);
+        }
+      }
+
+      if (endpoint === "/auth/logout") {
+        const isProduction = process.env.NODE_ENV === "production";
+        const cookieOptions = [
+          `accessToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; ${
+            isProduction ? "Secure; " : ""
+          }SameSite=Strict`,
+          `refreshToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; ${
+            isProduction ? "Secure; " : ""
+          }SameSite=Strict`,
+        ];
+
+        cookieOptions.forEach((cookie) => {
+          nextResponse.headers.append("Set-Cookie", cookie);
+        });
+      } else if (setCookieHeaders && setCookieHeaders.length > 0) {
+        if (endpoint === "/auth/refresh" || endpoint === "/auth/login") {
+          console.log(`[BFF Proxy] Setting new cookies after ${endpoint}`, {
+            cookieCount: setCookieHeaders.length,
+            cookies: setCookieHeaders.map((c) => {
+              const parts = c.split(";")[0].split("=");
+              return {
+                name: parts[0],
+                hasValue: !!parts[1],
+                preview: c.substring(0, 50),
+              };
+            }),
+          });
+        }
+
+        setCookieHeaders.forEach((cookie) => {
+          nextResponse.headers.append("Set-Cookie", cookie.trim());
+        });
+      } else {
+        if (endpoint === "/auth/login" && response.status === 200) {
+          const allHeaders = Array.from(response.headers.entries());
+          console.log(
+            "[BFF Proxy] All response headers:",
+            allHeaders.map(([k, v]) => [k, v.substring(0, 50)])
+          );
+        } else if (endpoint === "/auth/refresh") {
+        }
+      }
+    } catch (cookieError) {
+      console.error("[BFF Proxy] Failed to copy cookies:", cookieError);
+    }
 
     return nextResponse;
   } catch (error) {
