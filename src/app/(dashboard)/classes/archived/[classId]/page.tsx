@@ -1,46 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
-import { ClassDetails } from "@/types/class";
-import { fetchClassDetails } from "@/data/classData";
+import { ClassDetails, Class } from "@/types/class";
 import { ArchivedSubjectRow } from "@/components/classes";
 import { MoveUpLeft, Download } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
 import { RoleGuard } from "@/components/auth/RoleGuard";
+import { useClassById } from "@/hooks/classes/useClassById";
+import { classToClassDetails } from "@/utils/classMapper.utils";
 
 export default function ArchivedClassDetailPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.classId as string;
 
-  const [classDetails, setClassDetails] = useState<ClassDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const loadClassDetails = async () => {
-      try {
-        setLoading(true);
-        const data = await fetchClassDetails(classId);
-
-        if (!data) {
-          setError("Classe non trouvée");
-          return;
-        }
-
-        setClassDetails(data);
-      } catch (err) {
-        setError("Erreur lors du chargement des détails de la classe");
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadClassDetails();
-  }, [classId]);
+  const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
+  
+  const classDetails: ClassDetails | null = classResponse?.data 
+    ? classToClassDetails(classResponse.data as unknown as Class)
+    : null;
 
   const handleBack = () => {
     router.push("/classes?tab=archived");
@@ -78,19 +58,25 @@ export default function ArchivedClassDetailPage() {
     );
   }
 
-  if (error || !classDetails) {
+  if (fetchError || (!loading && !classDetails)) {
     return (
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
           <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
             <div className="text-center">
               <h1 className="text-2xl font-title text-content mb-2">
-                {error || "Classe non trouvée"}
+                Classe non trouvée
               </h1>
               <p className="text-sm text-muted-foreground font-content mb-6">
                 La classe que vous recherchez n&apos;existe pas ou a été
                 supprimée.
               </p>
+              <button
+                onClick={() => router.push("/classes?tab=archived")}
+                className="px-4 py-2 bg-secondary-dark text-content rounded-lg font-content"
+              >
+                Retour aux classes archivées
+              </button>
             </div>
           </div>
         </div>
@@ -102,7 +88,6 @@ export default function ArchivedClassDetailPage() {
     <RoleGuard allowedRoles={["admin", "learning_manager"]}>
       <div>
         <div>
-          {/* Back Button */}
           <div className="pt-6 pb-10 sm:pb-14">
             <button
               onClick={handleBack}
@@ -117,14 +102,13 @@ export default function ArchivedClassDetailPage() {
             </button>
           </div>
 
-          {/* Header */}
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between mb-10">
             <div className="flex flex-col gap-2">
               <h1 className="font-title text-[28px] sm:text-[32px] text-content leading-none">
-                {classDetails.name}
+                {classDetails!.name}
               </h1>
               <p className="font-content text-sm sm:text-base text-content">
-                {classDetails.studentsCount} étudiants
+                {classDetails!.studentsCount} étudiants
               </p>
             </div>
 
@@ -159,7 +143,7 @@ export default function ArchivedClassDetailPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {classDetails.subjects.length === 0 ? (
+                  {classDetails!.subjects.length === 0 ? (
                     <tr>
                       <td colSpan={4} className="px-4 py-8 text-center">
                         <p className="text-sm text-muted-foreground font-content">
@@ -168,7 +152,7 @@ export default function ArchivedClassDetailPage() {
                       </td>
                     </tr>
                   ) : (
-                    classDetails.subjects.map((subject) => (
+                    classDetails!.subjects.map((subject) => (
                       <ArchivedSubjectRow
                         key={subject.id}
                         subject={subject}

@@ -29,23 +29,7 @@ import { useUpdateClass } from "@/hooks/classes/useUpdateClass";
 import { useArchiveClass } from "@/hooks/classes/useArchiveClass";
 import { CreateClassRequest, UpdateClassRequest } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
-
-// Helper function to convert API Class to ClassDetails for UI
-function classToClassDetails(cls: Class): ClassDetails {
-  return {
-    id: cls.id,
-    name: cls.name,
-    code: cls.code,
-    description: cls.description,
-    studentsCount: cls.numberOfStudents,
-    studentEmails: cls.studentEmails,
-    subjects: [],
-    plan: "izzzi",
-    trialEndsAt: null,
-    createdAt: cls.createdAt || new Date().toISOString(),
-    updatedAt: cls.updatedAt || new Date().toISOString(),
-  };
-}
+import { classToClassDetails } from "@/utils/classMapper.utils";
 
 export default function ClassesPage() {
   const router = useRouter();
@@ -55,7 +39,6 @@ export default function ClassesPage() {
   const subscriptionFeatures = useSubscriptionFeatures();
   const { currentOrganizationId } = useCurrentOrganization();
 
-  // Fetch classes from API
   const { data: classesData, isLoading: loading } = useClasses(false); // Active classes
   const { data: archivedClassesData, isLoading: loadingArchived } = useClasses(true); // Archived classes
 
@@ -85,7 +68,6 @@ export default function ClassesPage() {
     },
   });
 
-  // Convert API data to UI format
   const classes = (classesData?.data || []).map(classToClassDetails);
   const archivedClasses = (archivedClassesData?.data || []).map(classToClassDetails);
 

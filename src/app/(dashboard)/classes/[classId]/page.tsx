@@ -30,23 +30,7 @@ import {
   useModifyForm,
   useFormTypes,
 } from "@/hooks/subjects";
-
-// Helper function to convert API Class to ClassDetails for UI
-function classToClassDetails(cls: Class): ClassDetails {
-  return {
-    id: cls.id,
-    name: cls.name,
-    code: cls.code,
-    description: cls.description,
-    studentsCount: cls.numberOfStudents,
-    studentEmails: cls.studentEmails,
-    subjects: [],
-    plan: "izzzi",
-    trialEndsAt: null,
-    createdAt: cls.createdAt || new Date().toISOString(),
-    updatedAt: cls.updatedAt || new Date().toISOString(),
-  };
-}
+import { classToClassDetails } from "@/utils/classMapper.utils";
 
 export default function ClassDetailPage() {
   const params = useParams();
@@ -54,10 +38,8 @@ export default function ClassDetailPage() {
   const classId = params.classId as string;
   const { data: activeSubscription } = useActiveSubscription();
 
-  // Fetch class from API
   const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
   
-  // Convert API data to UI format
   const classDetails: ClassDetails | null = classResponse?.data 
     ? classToClassDetails(classResponse.data as unknown as Class)
     : null;
@@ -68,7 +50,6 @@ export default function ClassDetailPage() {
   const [selectedSubject, setSelectedSubject] =
     useState<ClassSubjectDetails | null>(null);
 
-  // Récupérer le plan depuis l'abonnement actif
   const currentPlan: "izzzi" | "super-izzzi" =
     activeSubscription?.planId === "super-izzzi" ? "super-izzzi" : "izzzi";
 

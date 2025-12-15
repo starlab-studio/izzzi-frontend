@@ -1,26 +1,17 @@
-import { ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
-import { CreateClassRequest, UpdateClassRequest } from "@/types/class";
+import { Class, ClassDetails } from "@/types/class";
 
-
-export const mapClassModalToCreateRequest = (
-  data: ClassModalFormData
-): CreateClassRequest => {
+export function classToClassDetails(cls: Class): ClassDetails {
   return {
-    className: data.name,
-    studentCount: parseInt(data.studentsCount, 10),
-    studentEmails: data.studentEmails,
-    description: data.description || undefined,
+    id: cls.id,
+    name: cls.name,
+    code: cls.code,
+    description: cls.description,
+    studentsCount: cls.numberOfStudents,
+    studentEmails: cls.studentEmails,
+    subjects: [],
+    plan: "izzzi",
+    trialEndsAt: null,
+    createdAt: cls.createdAt || new Date().toISOString(),
+    updatedAt: cls.updatedAt || new Date().toISOString(),
   };
-};
-
-
-export const mapClassModalToUpdateRequest = (
-  data: ClassModalFormData
-): UpdateClassRequest => {
-  return {
-    className: data.name,
-    studentCount: parseInt(data.studentsCount, 10),
-    studentEmails: data.studentEmails,
-    description: data.description || undefined,
-  };
-};
+}

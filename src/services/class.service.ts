@@ -96,7 +96,7 @@ export const ClassService = {
         name: data.className,
         numberOfStudents: data.studentCount,
         studentEmails: data.studentEmails,
-        description: data.description ?? null,
+          description: data.description ?? null,
       };
 
       const response = await httpClientPrivate.put<CreateClassResponse>(
