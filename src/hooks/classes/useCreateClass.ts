@@ -11,8 +11,13 @@ export const useCreateClass = (options?: {
   const t = useTranslations();
   const queryClient = useQueryClient();
 
-  return useMutation<CreateClassResponse, Error, CreateClassRequest>({
-    mutationFn: (data: CreateClassRequest) => ClassService.createClass(data),
+  return useMutation<CreateClassResponse, Error, { data: CreateClassRequest; organizationId: string }>({
+    mutationFn: ({ data, organizationId }: { data: CreateClassRequest; organizationId: string }) => {
+      if (!organizationId) {
+        throw new Error("Aucune organisation sélectionnée");
+      }
+      return ClassService.createClass(data, organizationId.toString());
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["classes"] });
       options?.onSuccess?.();

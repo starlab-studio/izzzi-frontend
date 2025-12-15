@@ -22,6 +22,9 @@ import {
 } from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
 import { ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
+import { useCreateClass } from "@/hooks/classes/useCreateClass";
+import { CreateClassRequest } from "@/types/class";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export default function ClassesPage() {
   const router = useRouter();
@@ -29,6 +32,13 @@ export default function ClassesPage() {
   const activeTab =
     searchParams.get("tab") === "archived" ? "archived" : "active";
   const subscriptionFeatures = useSubscriptionFeatures();
+  const { currentOrganizationId } = useCurrentOrganization();
+
+  const { mutate: createClass, isPending: isCreatingClass } = useCreateClass({
+    onSuccess: () => {
+      addClassModal.onClose();
+    },
+  });
 
   const [classes, setClasses] = useState<ClassDetails[]>([]);
   const [archivedClasses, setArchivedClasses] = useState<ClassDetails[]>([]);
@@ -93,9 +103,18 @@ export default function ClassesPage() {
   };
 
   const handleAddClass = (data: ClassModalFormData) => {
-    console.log("Add class:", data);
-    // TODO: Implement API call to add class
-    // After success, refresh classes list
+    if (!currentOrganizationId) {
+      console.error("Aucune organisation sélectionnée");
+      return;
+    }
+
+    const requestData: CreateClassRequest = {
+      className: data.name,
+      studentCount: parseInt(data.studentsCount, 10),
+      studentEmails: data.studentEmails,
+      description: data.description || undefined,
+    };
+    createClass({ data: requestData, organizationId: currentOrganizationId });
   };
 
   const handleEditClassSubmit = (data: ClassModalFormData) => {

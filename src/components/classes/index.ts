@@ -6,3 +6,4 @@ export { ClassesPageHeader } from "./ClassesPageHeader";
 export { ClassCard } from "./ClassCard";
 export { ClassesEmptyState } from "./ClassesEmptyState";
 export { ClassesViewSwitch } from "./ClassesViewSwitch";
+export {ClassesEmptyPage} from "./ClassesEmptyPage";

@@ -72,24 +72,54 @@ export type UpdateClassRequest = Partial<CreateClassRequest>;
 
 export interface CreateClassResponse {
   success: boolean;
-  classId?: string;
-  message?: string;
+  data?: {
+    id: string;
+    name: string;
+    code: string;
+    description: string | null;
+    numberOfStudents: number;
+    studentEmails: string[];
+    accessToken: string;
+    isActive: boolean;
+    organizationId: string;
+    userId: string;
+    createdAt: string | null;
+    updatedAt: string | null;
+  };
+  errors?: { message: string; context?: Record<string, any> }[];
 }
 
 export interface Class {
   id: string;
-  className: string;
-  studentCount: number;
+  name: string;
+  code: string;
+  description: string | null;
+  numberOfStudents: number;
   studentEmails: string[];
-  description?: string;
-  createdAt: string;
-  updatedAt: string;
-  userSubscriptionsId?: string;
+  accessToken: string;
+  isActive: boolean;
+  organizationId: string;
+  userId: string;
+  createdAt: string | null;
+  updatedAt: string | null;
 }
 export interface ClassListResponse {
-  classes: Class[];
-  total: number;
+  success: boolean;
+  data: Class[];
+  errors?: { message: string; context?: Record<string, any> }[];
 }
+
+export interface ArchiveClassResponse {
+  success: boolean;
+  message?: string;
+}
+
+export interface ExportClassResponse {
+  success: boolean;
+  pdfUrl?: string;
+  message?: string;
+}
+
 export interface ClassSubject {
   id: number;
   name: string;
