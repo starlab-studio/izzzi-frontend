@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import CreateClassForm from "@/components/forms/createClassForm";
 import { CreateClassFormDataType } from "@/components/forms/schemas/createClassSchema";
 import { RoleGuard } from "@/components/auth/RoleGuard";
@@ -13,8 +14,11 @@ export default function CreateClassPage() {
   const { currentOrganizationId } = useCurrentOrganization();
 
   const { mutate: createClass, isPending } = useCreateClass({
-    onSuccess: () => {
-      router.push("/dashboard/classes");
+    onSuccess: (response) => {
+      if (response.success && response.data) {
+        toast.success("Classe créée avec succès !");
+        router.push(`/classes/subjects/new?classId=${response.data.id}`);
+      }
     },
   });
 

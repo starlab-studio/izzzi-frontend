@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Bell, User } from "lucide-react";
+import { usePathname } from "next/navigation";
+
 import images from "@/constants/images";
 import { Button } from "@/components/ui/button";
 import Switch from "@/components/ui/switch";
@@ -17,6 +19,7 @@ import {
   useMarkAllNotificationsAsRead,
 } from "@/hooks/notifications";
 import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
+import { useClasses } from "@/hooks/classes";
 import { getRoleLabel } from "@/components/organization";
 
 const Header = () => {
@@ -27,10 +30,17 @@ const Header = () => {
   const markAsReadMutation = useMarkNotificationAsRead();
   const markAllAsReadMutation = useMarkAllNotificationsAsRead();
 
+  const pathname = usePathname();
+  const { data: classesData } = useClasses();
+
   const userName = useUserFullName();
   const organizationName = currentMembership?.organization.name || "";
   const roleName = getRoleLabel(currentMembership?.role || "");
   const unreadCount = notificationsData?.unreadCount || 0;
+
+  const hasAnyClasses = (classesData?.data?.length ?? 0) > 0;
+  const isOnClassesPage = pathname?.startsWith("/classes");
+  const shouldMuteClassesTab = isOnClassesPage && !hasAnyClasses;
 
   const handleMarkAsRead = (notificationId: string, read: boolean) => {
     markAsReadMutation.mutate({ notificationId, read });
@@ -62,11 +72,12 @@ const Header = () => {
             items={[
               {
                 label: "Mes classes",
-                href: "/dashboard/classes",
+                href: "/classes",
                 value: "classes",
               },
               { label: "Dashboard", href: "/dashboard", value: "dashboard" },
             ]}
+            mutedValue={shouldMuteClassesTab ? "classes" : undefined}
           />
         </div>
 

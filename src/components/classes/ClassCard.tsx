@@ -37,10 +37,7 @@ export function ClassCard({
           {classItem.name}
         </h3>
         <p className="font-content text-[12px] text-content leading-normal">
-          {activeTab === "archived"
-            ? "Description de la classe"
-            : classItem.code || "Description de la classe"
-          }
+          {classItem.description || classItem.code || "Description de la classe"}
         </p>
         <p className="font-content font-semibold text-[10px] text-content leading-normal">
           {classItem.studentsCount} étudiants

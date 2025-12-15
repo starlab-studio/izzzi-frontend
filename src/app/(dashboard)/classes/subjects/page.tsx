@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Table, type Column } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import Modal from "@/components/ui/modal";
+import { Modal } from "@/components/ui/modal";
 import { Subject } from "@/types/subject";
 import { ArrowUpRight, MoveUpRight, Plus } from "lucide-react";
 import { formatDate } from "@/lib/utils";
-import SubjectForm, { FormData as SubjectFormData } from "@/components/subjects/SubjectForm";
+import SubjectForm from "@/components/forms/SubjectForm";
+import { FormData as SubjectFormData } from "@/components/forms/schemas/subjectFormSchema";
 import { useListSubjects } from "@/hooks/subjects/useListSubjects";
 
 export default function ClassesPage() {
@@ -21,7 +22,15 @@ export default function ClassesPage() {
     };
 
     const classId = "mock-class-id";
-    const { data: fetchedSubjects = [], isLoading, isError } = useListSubjects(classId);
+    const { mutate: fetchSubjects, isPending } = useListSubjects(classId, {
+        onSuccess: (data) => {
+            setSubjects(data);
+        },
+    });
+
+    useEffect(() => {
+        fetchSubjects();
+    }, [fetchSubjects]);
 
     const columns: Column<Subject>[] = [
         { key: "name", label: "Matière" },
@@ -90,7 +99,7 @@ export default function ClassesPage() {
                         asChild
                         className="w-full sm:w-[256px] h-[56px] gap-0.5 rounded-lg border border-gris-10"
                     >
-                        <Link href="/dashboard/subjects/new" className="flex items-center justify-center sm:justify-between gap-0.5 px-4">
+                        <Link href="/classes/subjects/new" className="flex items-center justify-center sm:justify-between gap-0.5 px-4">
                             <span>Ajouter une matière</span>
                             <Plus className="w-4 h-4" />
                         </Link>
@@ -108,38 +117,44 @@ export default function ClassesPage() {
             </div>
 
             <div className="mt-4">
-                <Table<Subject>
-                    data={subjects}
-                    columns={columns}
-                    onEdit={handleEdit}
-                    onDelete={handleDeleteRequest}
-                    onEditClick={openEdit}
-                    editableRows={false}
-                    className="bg-white"
-                />
+                {isPending ? (
+                    <div className="bg-white p-8 text-center">Chargement...</div>
+                ) : (
+                    <Table<Subject>
+                        data={subjects}
+                        columns={columns}
+                        onEdit={handleEdit}
+                        onDelete={handleDeleteRequest}
+                        onEditClick={openEdit}
+                        editableRows={false}
+                        className="bg-white"
+                    />
+                )}
             </div>
 
             <Modal
                 open={!!editModal}
-                onClose={closeEdit}
-                title="Modifier la matière"
+                onOpenChange={(open) => !open && closeEdit()}
             >
                 {editModal && (
-                    <SubjectForm
-                        onSubmit={handleEditSubmit}
-                        defaultValues={editModal.row}
-                        submitLabel="Modifier la matière"
-                        showRedirectOnSubmit={false}
-                        loading={false}
-                    />
+                    <>
+                        <h2 className="text-lg font-semibold mb-4">Modifier la matière</h2>
+                        <SubjectForm
+                            onSubmit={handleEditSubmit}
+                            defaultValues={editModal.row}
+                            submitLabel="Modifier la matière"
+                            showRedirectOnSubmit={false}
+                            loading={false}
+                        />
+                    </>
                 )}
             </Modal>
 
             <Modal
                 open={!!pendingDelete}
-                onClose={() => setPendingDelete(null)}
-                title="Supprimer cette matière ?"
+                onOpenChange={(open) => !open && setPendingDelete(null)}
             >
+                <h2 className="text-lg font-semibold mb-4">Supprimer cette matière ?</h2>
                 <p className="font-content text-base text-content/80">
                     Cette action est irréversible. La matière et toutes ses<br></br> informations associées seront définitivement<br></br> supprimées. Voulez-vous vraiment continuer ?
                 </p>

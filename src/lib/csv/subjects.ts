@@ -1,5 +1,5 @@
-import Papa from "papaparse";
 import { Subject } from "@/types/subject";
+import type { ParseResult } from "papaparse";
 
 const columnMap: Record<string, keyof Subject> = {
     name: "name",
@@ -15,16 +15,23 @@ const columnMap: Record<string, keyof Subject> = {
 };
 
 export async function parseSubjectsCSV(file: File): Promise<Subject[]> {
+    if (typeof window === "undefined") {
+        throw new Error("parseSubjectsCSV can only be used in the browser");
+    }
+    
+    // Dynamically import papaparse to avoid SSR issues
+    const Papa = (await import("papaparse")).default;
+    
     return new Promise((resolve, reject) => {
-        Papa.parse(file, {
+        Papa.parse<Record<string, string>>(file, {
         header: true,
         skipEmptyLines: true,
-        transformHeader: (h) => h.trim(),
-        complete: (results) => {
+        transformHeader: (h: string) => h.trim(),
+        complete: (results: ParseResult<Record<string, string>>) => {
             try {
             const subjects: Subject[] = results.data
-                .filter((row: any) => !!row && Object.keys(row).length > 0)
-                .map((row: any) => {
+                .filter((row: Record<string, string>) => !!row && Object.keys(row).length > 0)
+                .map((row: Record<string, string>) => {
                 const subject: Subject = { name: "" };
                 for (const [key, value] of Object.entries(row)) {
                     const normalizedKey = key.trim().toLowerCase();
@@ -38,13 +45,13 @@ export async function parseSubjectsCSV(file: File): Promise<Subject[]> {
                 }
                 return subject;
                 })
-                .filter((s) => s.name);
+                .filter((s: Subject) => s.name);
             resolve(subjects);
             } catch (err) {
             reject(err);
             }
         },
-        error: (error) => reject(error),
+        error: (error: Error) => reject(error),
         });
     });
 }

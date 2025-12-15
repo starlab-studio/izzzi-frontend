@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { MoveUpLeft } from "lucide-react";
-import { ClassDetails, ClassSubjectDetails } from "@/types/class";
-import { fetchClassDetails } from "@/data/classData";
+import { ClassDetails, ClassSubjectDetails, Class } from "@/types/class";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
+import { useClassById } from "@/hooks/classes/useClassById";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
@@ -31,18 +31,40 @@ import {
   useFormTypes,
 } from "@/hooks/subjects";
 
+// Helper function to convert API Class to ClassDetails for UI
+function classToClassDetails(cls: Class): ClassDetails {
+  return {
+    id: cls.id,
+    name: cls.name,
+    code: cls.code,
+    description: cls.description,
+    studentsCount: cls.numberOfStudents,
+    studentEmails: cls.studentEmails,
+    subjects: [],
+    plan: "izzzi",
+    trialEndsAt: null,
+    createdAt: cls.createdAt || new Date().toISOString(),
+    updatedAt: cls.updatedAt || new Date().toISOString(),
+  };
+}
+
 export default function ClassDetailPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.classId as string;
   const { data: activeSubscription } = useActiveSubscription();
 
-  const [classDetails, setClassDetails] = useState<ClassDetails | null>(null);
+  // Fetch class from API
+  const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
+  
+  // Convert API data to UI format
+  const classDetails: ClassDetails | null = classResponse?.data 
+    ? classToClassDetails(classResponse.data as unknown as Class)
+    : null;
+  
   const [filteredSubjects, setFilteredSubjects] = useState<
     ClassSubjectDetails[]
   >([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedSubject, setSelectedSubject] =
     useState<ClassSubjectDetails | null>(null);
 
@@ -58,63 +80,33 @@ export default function ClassDetailPage() {
   const formTypesQuery = useFormTypes();
   const createSubjectMutation = useCreateSubject(classId, {
     onSuccess: () => {
-      loadClassDetails();
       addSubjectModal.onClose();
     },
   });
   const updateSubjectMutation = useUpdateSubject({
     onSuccess: () => {
-      loadClassDetails();
       editSubjectModal.onClose();
       setSelectedSubject(null);
     },
   });
   const deleteSubjectMutation = useDeleteSubject({
     onSuccess: () => {
-      loadClassDetails();
       deleteSubjectModal.onClose();
       setSelectedSubject(null);
     },
   });
   const chooseFormMutation = useChooseForm({
     onSuccess: () => {
-      loadClassDetails();
       formTypeModal.onClose();
       setSelectedSubject(null);
     },
   });
   const modifyFormMutation = useModifyForm({
     onSuccess: () => {
-      loadClassDetails();
       formTypeModal.onClose();
       setSelectedSubject(null);
     },
   });
-
-  const loadClassDetails = async () => {
-    try {
-      setLoading(true);
-      const data = await fetchClassDetails(classId);
-
-      if (!data) {
-        setError("Classe non trouvée");
-        return;
-      }
-
-      setClassDetails(data);
-      setFilteredSubjects(data.subjects);
-    } catch (err) {
-      setError("Erreur lors du chargement des détails de la classe");
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadClassDetails();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classId]);
 
   const handleSearch = (query: string) => {
     if (!classDetails) return;
@@ -133,7 +125,7 @@ export default function ClassDetailPage() {
   };
 
   const handleBack = () => {
-    router.push("/dashboard/classes");
+    router.push("/classes");
   };
 
   const handleAddSubject = () => {
@@ -210,7 +202,7 @@ export default function ClassDetailPage() {
   const handleViewFeedback = (subjectId: string, momentId: string) => {
     // TODO: Navigate to feedback page
     console.log("View feedback:", { subjectId, momentId });
-    router.push(`/dashboard/classes/${classId}/feedback/${momentId}`);
+    router.push(`/classes/${classId}/feedback/${momentId}`);
   };
 
   const handleEditSubject = (subjectId: string) => {
@@ -278,19 +270,25 @@ export default function ClassDetailPage() {
     );
   }
 
-  if (error || !classDetails) {
+  if (fetchError || (!loading && !classDetails)) {
     return (
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
           <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
             <div className="text-center">
               <h1 className="text-2xl font-title text-content mb-2">
-                {error || "Classe non trouvée"}
+                Classe non trouvée
               </h1>
               <p className="text-sm text-muted-foreground font-content mb-6">
                 La classe que vous recherchez n&apos;existe pas ou a été
                 supprimée.
               </p>
+              <button
+                onClick={() => router.push("/classes")}
+                className="px-4 py-2 bg-secondary-dark text-content rounded-lg font-content"
+              >
+                Retour aux classes
+              </button>
             </div>
           </div>
         </div>
@@ -322,8 +320,8 @@ export default function ClassDetailPage() {
 
           <div className="pb-6">
             <ClassPageHeader
-              className={classDetails.name}
-              studentsCount={classDetails.studentsCount}
+              className={classDetails!.name}
+              studentsCount={classDetails!.studentsCount}
               onAddSubject={handleAddSubject}
               onSearch={handleSearch}
             />

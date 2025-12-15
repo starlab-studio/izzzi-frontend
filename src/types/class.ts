@@ -42,7 +42,9 @@ export interface ClassDetails {
   id: string;
   name: string;
   code: string;
+  description?: string | null;
   studentsCount: number;
+  studentEmails?: string[];
   subjects: ClassSubjectDetails[];
   plan: "izzzi" | "super-izzzi";
   trialEndsAt?: string | null;

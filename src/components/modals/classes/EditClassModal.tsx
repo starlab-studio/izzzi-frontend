@@ -36,8 +36,8 @@ export function EditClassModal({
     defaultValues: {
       name: classData?.name || "",
       studentsCount: classData?.studentsCount.toString() || "",
-      studentEmails: "",
-      description: classData?.code || "",
+      studentEmails: classData?.studentEmails?.join("; ") || "",
+      description: classData?.description || "",
     },
   });
 
@@ -46,8 +46,8 @@ export function EditClassModal({
       form.reset({
         name: classData.name || "",
         studentsCount: classData.studentsCount.toString() || "",
-        studentEmails: "",
-        description: classData.code || "",
+        studentEmails: classData.studentEmails?.join("; ") || "",
+        description: classData.description || "",
       });
     }
   }, [classData, open, form]);
@@ -72,8 +72,8 @@ export function EditClassModal({
       form.reset({
         name: classData.name || "",
         studentsCount: classData.studentsCount.toString() || "",
-        studentEmails: "",
-        description: classData.code || "",
+        studentEmails: classData.studentEmails?.join("; ") || "",
+        description: classData.description || "",
       });
     }
   };

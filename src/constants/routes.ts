@@ -5,7 +5,15 @@ const ApiRoutes = {
   ADMIN_SIGNIN: "/auth/signin",
   EMAIL_VERIFICATION: "/auth/confirm-email",
 
-  // Classes
+  // Organizations
+  ORGANIZATION_CLASSES: (organizationId: string) =>
+    `/organizations/${organizationId}/classes`,
+  ORGANIZATION_CLASS_BY_ID: (organizationId: string, classId: string) =>
+    `/organizations/${organizationId}/classes/${classId}`,
+  ORGANIZATION_CLASS_ARCHIVE: (organizationId: string, classId: string) =>
+    `/organizations/${organizationId}/classes/${classId}/archive`,
+
+  // Classes (legacy - à migrer vers ORGANIZATION_*)
   CLASSES: "/classes",
   CLASS_BY_ID: (id: string) => `/classes/${id}`,
   CLASS_ARCHIVE: (id: string) => `/classes/${id}/archive`,

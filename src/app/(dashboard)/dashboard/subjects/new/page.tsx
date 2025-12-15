@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import SubjectForm from "@/components/subjects/SubjectForm";
+import SubjectForm from "@/components/forms/SubjectForm";
 import { Subject } from "@/types/subject";
 import { ArrowUpLeft } from "lucide-react";
 import SubjectCsvImport from "@/components/subjects/SubjectCsvImport";
@@ -12,7 +13,8 @@ import { useCreateSubject } from "@/hooks/subjects/useCreateSubject";
 import { useBulkCreateSubjects } from "@/hooks/subjects/useBulkCreateSubjects";
 
 export default function NewSubjectsPage() {
-    const [classId] = useState("mock-class-1");
+    const searchParams = useSearchParams();
+    const classId = searchParams.get("classId") || "mock-class-1";
     const [notice, setNotice] = useState<string | null>(null);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
 

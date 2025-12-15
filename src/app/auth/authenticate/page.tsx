@@ -50,7 +50,7 @@ function SignUp() {
   });
 
   const { mutate: signin, isPending: isSignInPending } = useSignIn({
-    onSuccess: () => router.replace("/dashboard/classes"),
+    onSuccess: () => router.replace("/classes"),
   });
 
   function signUpHandler(data: z.infer<SignUpFormDataType>) {

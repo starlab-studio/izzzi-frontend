@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { mockClassDetails } from "@/data/classData";
-import { ClassDetails } from "@/types/class";
+import toast from "react-hot-toast";
+import { ClassDetails, Class } from "@/types/class";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
@@ -14,6 +14,7 @@ import {
   ClassCard,
   ClassesEmptyState,
   ClassesViewSwitch,
+  ClassesEmptyPage,
 } from "@/components/classes";
 import {
   AddClassModal,
@@ -23,8 +24,28 @@ import {
 import { useModal } from "@/hooks/useModal";
 import { ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
 import { useCreateClass } from "@/hooks/classes/useCreateClass";
-import { CreateClassRequest } from "@/types/class";
+import { useClasses } from "@/hooks/classes/useClasses";
+import { useUpdateClass } from "@/hooks/classes/useUpdateClass";
+import { useArchiveClass } from "@/hooks/classes/useArchiveClass";
+import { CreateClassRequest, UpdateClassRequest } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+
+// Helper function to convert API Class to ClassDetails for UI
+function classToClassDetails(cls: Class): ClassDetails {
+  return {
+    id: cls.id,
+    name: cls.name,
+    code: cls.code,
+    description: cls.description,
+    studentsCount: cls.numberOfStudents,
+    studentEmails: cls.studentEmails,
+    subjects: [],
+    plan: "izzzi",
+    trialEndsAt: null,
+    createdAt: cls.createdAt || new Date().toISOString(),
+    updatedAt: cls.updatedAt || new Date().toISOString(),
+  };
+}
 
 export default function ClassesPage() {
   const router = useRouter();
@@ -34,43 +55,46 @@ export default function ClassesPage() {
   const subscriptionFeatures = useSubscriptionFeatures();
   const { currentOrganizationId } = useCurrentOrganization();
 
+  // Fetch classes from API
+  const { data: classesData, isLoading: loading } = useClasses(false); // Active classes
+  const { data: archivedClassesData, isLoading: loadingArchived } = useClasses(true); // Archived classes
+
   const { mutate: createClass, isPending: isCreatingClass } = useCreateClass({
-    onSuccess: () => {
-      addClassModal.onClose();
+    onSuccess: (response) => {
+      if (response.success && response.data) {
+        toast.success("Classe créée avec succès !");
+        addClassModal.onClose();
+        router.push(`/classes/subjects/new?classId=${response.data.id}`);
+      }
     },
   });
 
-  const [classes, setClasses] = useState<ClassDetails[]>([]);
-  const [archivedClasses, setArchivedClasses] = useState<ClassDetails[]>([]);
+  const { mutate: updateClass, isPending: isUpdatingClass } = useUpdateClass({
+    onSuccess: () => {
+      toast.success("Classe modifiée avec succès !");
+      editClassModal.onClose();
+      setSelectedClass(null);
+    },
+  });
+
+  const { mutate: archiveClass, isPending: isArchivingClass } = useArchiveClass({
+    onSuccess: () => {
+      toast.success("Classe archivée avec succès !");
+      archiveClassModal.onClose();
+      setSelectedClass(null);
+    },
+  });
+
+  // Convert API data to UI format
+  const classes = (classesData?.data || []).map(classToClassDetails);
+  const archivedClasses = (archivedClassesData?.data || []).map(classToClassDetails);
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
   const [selectedClass, setSelectedClass] = useState<ClassDetails | null>(null);
 
   const addClassModal = useModal();
   const editClassModal = useModal();
   const archiveClassModal = useModal();
-
-  useEffect(() => {
-    const loadClasses = async () => {
-      try {
-        setLoading(true);
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        const classList = Object.values(mockClassDetails);
-
-        const active = classList.filter((c) => !c.id.startsWith("archived-"));
-        const archived = classList.filter((c) => c.id.startsWith("archived-"));
-
-        setClasses(active);
-        setArchivedClasses(archived);
-      } catch (error) {
-        console.error("Error loading classes:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadClasses();
-  }, []);
 
   const handleCreateClass = () => {
     addClassModal.onOpen();
@@ -78,9 +102,9 @@ export default function ClassesPage() {
 
   const handleClassClick = (classId: string) => {
     if (activeTab === "archived") {
-      router.push(`/dashboard/classes/archived/${classId}`);
+      router.push(`/classes/archived/${classId}`);
     } else {
-      router.push(`/dashboard/classes/${classId}`);
+      router.push(`/classes/${classId}`);
     }
   };
 
@@ -118,27 +142,29 @@ export default function ClassesPage() {
   };
 
   const handleEditClassSubmit = (data: ClassModalFormData) => {
-    console.log("Edit class:", selectedClass?.id, data);
-    // TODO: Implement API call to update class
-    // After success, refresh classes list
+    if (!selectedClass) return;
+
+    const requestData: UpdateClassRequest = {
+      className: data.name,
+      studentCount: parseInt(data.studentsCount, 10),
+      studentEmails: data.studentEmails,
+      description: data.description || undefined,
+    };
+    updateClass({ id: selectedClass.id, data: requestData });
   };
 
   const handleArchiveClassConfirm = () => {
     if (selectedClass) {
-      console.log("Archive class:", selectedClass.id);
-      // TODO: Implement API call to archive class
-      // After success, refresh classes list and close modal
-      archiveClassModal.onClose();
-      setSelectedClass(null);
+      archiveClass(selectedClass.id);
     }
   };
 
   const handleViewArchived = () => {
-    router.push("/dashboard/classes?tab=archived");
+    router.push("/classes?tab=archived");
   };
 
   const handleViewActive = () => {
-    router.push("/dashboard/classes");
+    router.push("/classes");
   };
 
   const filteredClasses =
@@ -154,7 +180,7 @@ export default function ClassesPage() {
             c.code.toLowerCase().includes(searchQuery.toLowerCase())
         );
 
-  if (loading) {
+  if (loading || loadingArchived) {
     return (
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
@@ -169,6 +195,17 @@ export default function ClassesPage() {
   const displayClasses = activeTab === "archived" ? archivedClasses : classes;
   const displayCount = displayClasses.length;
   const maxClasses: number | null = subscriptionFeatures.maxClasses; // null = illimité
+
+  const hasAnyClasses = classes.length > 0 || archivedClasses.length > 0;
+
+  // Première connexion / aucune classe créée : on affiche la page vide plein écran
+  if (!loading && !hasAnyClasses && activeTab === "active") {
+    return (
+      <RoleGuard allowedRoles={["admin", "learning_manager"]}>
+        <ClassesEmptyPage />
+      </RoleGuard>
+    );
+  }
 
   return (
     <RoleGuard allowedRoles={["admin", "learning_manager"]}>

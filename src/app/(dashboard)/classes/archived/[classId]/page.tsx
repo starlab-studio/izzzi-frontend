@@ -43,7 +43,7 @@ export default function ArchivedClassDetailPage() {
   }, [classId]);
 
   const handleBack = () => {
-    router.push("/dashboard/classes?tab=archived");
+    router.push("/classes?tab=archived");
   };
 
   const handleCopyLink = (link: string) => {
@@ -57,7 +57,7 @@ export default function ArchivedClassDetailPage() {
 
   const handleViewFeedback = (subjectId: string, momentId: string) => {
     console.log("View feedback:", { subjectId, momentId });
-    router.push(`/dashboard/classes/archived/${classId}/feedback/${momentId}`);
+    router.push(`/classes/archived/${classId}/feedback/${momentId}`);
   };
 
   const handleExportClass = () => {
