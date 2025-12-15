@@ -24,6 +24,7 @@ import { useModal } from "@/hooks/useModal";
 import { ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
 import { useCreateClass } from "@/hooks/classes/useCreateClass";
 import { CreateClassRequest } from "@/types/class";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export default function ClassesPage() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function ClassesPage() {
   const activeTab =
     searchParams.get("tab") === "archived" ? "archived" : "active";
   const subscriptionFeatures = useSubscriptionFeatures();
+  const { currentOrganizationId } = useCurrentOrganization();
 
   const { mutate: createClass, isPending: isCreatingClass } = useCreateClass({
     onSuccess: () => {
@@ -101,13 +103,18 @@ export default function ClassesPage() {
   };
 
   const handleAddClass = (data: ClassModalFormData) => {
+    if (!currentOrganizationId) {
+      console.error("Aucune organisation sélectionnée");
+      return;
+    }
+
     const requestData: CreateClassRequest = {
       className: data.name,
       studentCount: parseInt(data.studentsCount, 10),
       studentEmails: data.studentEmails,
       description: data.description || undefined,
     };
-    createClass(requestData);
+    createClass({ data: requestData, organizationId: currentOrganizationId });
   };
 
   const handleEditClassSubmit = (data: ClassModalFormData) => {

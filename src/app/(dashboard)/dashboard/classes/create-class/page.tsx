@@ -6,9 +6,11 @@ import { CreateClassFormDataType } from "@/components/forms/schemas/createClassS
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCreateClass } from "@/hooks/classes/useCreateClass";
 import { CreateClassRequest } from "@/types/class";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export default function CreateClassPage() {
   const router = useRouter();
+  const { currentOrganizationId } = useCurrentOrganization();
 
   const { mutate: createClass, isPending } = useCreateClass({
     onSuccess: () => {
@@ -17,13 +19,18 @@ export default function CreateClassPage() {
   });
 
   function onSubmit(data: CreateClassFormDataType) {
+    if (!currentOrganizationId) {
+      console.error("Aucune organisation sélectionnée");
+      return;
+    }
+
     const requestData: CreateClassRequest = {
       className: data.className,
       studentCount: data.studentCount,
       studentEmails: data.studentEmails,
       description: data.description,
     };
-    createClass(requestData);
+    createClass({ data: requestData, organizationId: currentOrganizationId });
   }
 
   return (
