@@ -21,27 +21,27 @@ const ResetPasswordContent = () => {
     onSuccess: () => router.replace("/auth/authenticate"),
   });
 
-  //   useEffect(() => {
-  //     if (!token) {
-  //       router.replace("/auth/forgot-password");
-  //     }
-  //   }, [token, router]);
+  useEffect(() => {
+    if (!token) {
+      router.replace("/auth/forgot-password");
+    }
+  }, [token, router]);
 
-  //   if (!token) {
-  //     return (
-  //       <main>
-  //         <div className="container mx-auto px-4 xl:px-0 min-h-screen flex justify-center items-center py-12">
-  //           <div className="w-full max-w-auth-form">
-  //             <div className="p-6 lg:p-10 border border-destructive bg-destructive/10">
-  //               <p className="text-center text-destructive">
-  //                 Lien invalide ou expiré. Vous allez être redirigé...
-  //               </p>
-  //             </div>
-  //           </div>
-  //         </div>
-  //       </main>
-  //     );
-  //   }
+  if (!token) {
+    return (
+      <main>
+        <div className="container mx-auto px-4 xl:px-0 min-h-screen flex justify-center items-center py-12">
+          <div className="w-full max-w-auth-form">
+            <div className="p-6 lg:p-10 border border-destructive bg-destructive/10">
+              <p className="text-center text-destructive">
+                Lien invalide ou expiré. Vous allez être redirigé...
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   const handleSubmit = (data: ResetPasswordFormDataType) => {
     console.log("SOUMIS");

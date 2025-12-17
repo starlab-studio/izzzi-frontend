@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
 import images from "@/constants/images";
 import { useAuthStore } from "@/store/auth.store";
 
