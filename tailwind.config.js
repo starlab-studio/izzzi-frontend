@@ -77,7 +77,7 @@ module.exports = {
         "auth-form": "438px",
       },
       fontSize: {
-        title: "58px",
+        title: "42px",
         subtitle: "32px",
         headline: "22px",
       },

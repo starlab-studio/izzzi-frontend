@@ -15,7 +15,7 @@ const Header = () => {
 
   return (
     <header>
-      <nav className="container fixed right-1/2 translate-x-1/2 mx-auto my-4 flex items-center justify-between bg-white rounded-8px backdrop-blur-md z-50">
+      <nav className="container fixed right-1/2 translate-x-1/2 mx-auto my-4 flex items-center justify-between bg-white rounded-8px backdrop-blur-md z-[100]">
         <div className="w-full flex items-center justify-between px-4 py-3">
           <Link href="/" className="inline-flex items-center gap-2">
             <Image
