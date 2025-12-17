@@ -62,6 +62,16 @@ export const AuthService = {
     return response.data;
   },
 
+  resendEmailVerificationLink: async (email: string): Promise<boolean> => {
+    const response = await httpClientPublic.post(
+      ApiRoutes.RESEND_EMAIL_VERIFICATION,
+      {
+        email,
+      }
+    );
+    return response.data;
+  },
+
   forgotPassword: async (email: string): Promise<boolean> => {
     const response = await httpClientPublic.post(ApiRoutes.FORGOT_PASSWORD, {
       email,

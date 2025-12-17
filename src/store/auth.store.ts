@@ -1,6 +1,8 @@
 import { create, persist, devtools } from "@/store/zustand.client";
 
 export type AuthState = {
+  signUpEmail: string;
+  setSignUpEmail: (value: string | null) => void;
   fromSuccessRegister: boolean;
   setFromSuccessRegister: (value: boolean) => void;
   fromForgotPassword: boolean;
@@ -9,6 +11,10 @@ export type AuthState = {
 
 export const useAuthStore = create<AuthState>()(
   devtools((set) => ({
+    setSignUpEmail: (value: string) =>
+      set((state: AuthState) => ({
+        signUpEmail: value,
+      })),
     fromSuccessRegister: false,
     setFromSuccessRegister: (value: boolean) =>
       set((state: AuthState) => ({
