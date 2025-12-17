@@ -32,6 +32,11 @@ export type RefreshTokenResponse = {
   refresh_token: string;
 };
 
+export type IResetPasswordPayload = {
+  password: string;
+  token: string;
+};
+
 export const AuthService = {
   signup: async (data: IAdminSignUpData): Promise<AdminSignUpResponseType> => {
     const response = await httpClientPublic.post(ApiRoutes.ADMIN_SIGNUP, data);
@@ -54,6 +59,21 @@ export const AuthService = {
     const response = await httpClientPublic.post(ApiRoutes.EMAIL_VERIFICATION, {
       token,
     });
+    return response.data;
+  },
+
+  forgotPassword: async (email: string): Promise<boolean> => {
+    const response = await httpClientPublic.post(ApiRoutes.FORGOT_PASSWORD, {
+      email,
+    });
+    return response.data;
+  },
+
+  resetPassword: async (data: IResetPasswordPayload): Promise<boolean> => {
+    const response = await httpClientPublic.post(
+      ApiRoutes.RESET_PASSWORD,
+      data
+    );
     return response.data;
   },
 };

@@ -36,14 +36,16 @@ function VerifyEmail() {
     <div className="min-h-screen max-w-custom-xl bg-background">
       <div className="container mx-auto flex justify-center items-center py-10">
         <div className="w-full flex flex-col justify-center items-center gap-10">
-          <Image
-            src={images.LogoHeader}
-            alt="Logo de IZZZI"
-            className="text-content"
-            width={112}
-            height={53}
-            priority
-          />
+          <Link href={`/`}>
+            <Image
+              src={images.LogoHeader}
+              alt="Logo de IZZZI"
+              className="text-content"
+              width={112}
+              height={53}
+              priority
+            />
+          </Link>
 
           <Card className="w-full max-w-auth-form">
             <CardHeader className="text-center">

@@ -4,6 +4,9 @@ const ApiRoutes = {
   CONTACT_SUCCESS: "/contact/success",
   ADMIN_SIGNIN: "/auth/signin",
   EMAIL_VERIFICATION: "/auth/confirm-email",
+  RESEND_EMAIL_VERIFICATION: "/auth/resend-verification",
+  FORGOT_PASSWORD: "/auth/forgot-password",
+  RESET_PASSWORD: "/auth/reset-password",
 
   // Classes
   CLASSES: "/classes",
