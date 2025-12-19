@@ -12,13 +12,16 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import CustomButton from "@/components/CustomButton";
 import { subjectModalSchema, SubjectModalFormData } from "@/components/forms/schemas/subjectModalSchema";
 import { cn } from "@/lib/utils";
+import { downloadCsvTemplate, parseSubjectsCSV, validateSubjects } from "@/lib/csv/subjects";
+import { Subject } from "@/types/subject";
+import toast from "react-hot-toast";
 
 interface AddSubjectModalProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onSubmit?: (data: SubjectModalFormData) => void;
   onCancel?: () => void;
-  onImportCSV?: () => void;
+  onImportCSV?: (subjects: Subject[]) => void;
   onDownloadTemplate?: () => void;
   classId?: string;
   className?: string;
@@ -71,6 +74,72 @@ export function AddSubjectModal({
     form.reset();
   };
 
+  const handleDownloadTemplate = () => {
+    downloadCsvTemplate();
+    if (onDownloadTemplate) {
+      onDownloadTemplate();
+    }
+  };
+
+  const handleImportCSV = () => {
+    // Create a file input element
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".csv";
+    input.onchange = async (e: Event) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) {
+        return;
+      }
+
+      try {
+        // Parse the CSV file
+        const subjects = await parseSubjectsCSV(file);
+        
+        if (!subjects || subjects.length === 0) {
+          toast.error("Aucune matière trouvée dans le fichier CSV. Vérifiez le format du fichier.");
+          return;
+        }
+
+        // Validate the parsed subjects
+        const validation = validateSubjects(subjects);
+        
+        if (!validation.valid) {
+          // Show validation errors
+          toast.error(`Erreurs de validation:\n${validation.errors.join('\n')}`, { duration: 5000 });
+          return;
+        }
+
+        // Call the callback directly with the parsed subjects
+        if (onImportCSV) {
+          try {
+            const result = onImportCSV(subjects);
+            // Handle promise if callback is async
+            if (result instanceof Promise) {
+              result.catch((error) => {
+                console.error("Error in onImportCSV callback promise:", error);
+              });
+            }
+          } catch (error) {
+            console.error("Error calling onImportCSV callback:", error);
+            toast.error("Erreur lors de l'import des matières");
+          }
+        } else {
+          // Fallback to event dispatch if callback is not provided
+          const event = new CustomEvent('csv-subjects-imported', { detail: subjects });
+          window.dispatchEvent(event);
+        }
+      } catch (error) {
+        console.error("Error parsing CSV:", error);
+        toast.error(`Erreur lors de la lecture du fichier CSV: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+      } finally {
+        // Clean up the input element
+        input.remove();
+      }
+    };
+    input.click();
+  };
+
   return (
     <Modal
       open={open ?? false}
@@ -104,7 +173,7 @@ export function AddSubjectModal({
           <div className="flex gap-4 sm:gap-[22px] items-center flex-wrap md:flex-nowrap">
             <CustomButton
               type="button"
-              onClick={onImportCSV}
+              onClick={handleImportCSV}
               className="flex items-center justify-center gap-4 sm:gap-[29px] px-4 sm:px-[26px] py-3 sm:py-4 bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-sm sm:text-base text-content"
             >
               Importer un fichier CSV
@@ -112,7 +181,7 @@ export function AddSubjectModal({
             </CustomButton>
             <CustomButton
               type="button"
-              onClick={onDownloadTemplate}
+              onClick={handleDownloadTemplate}
               className="flex items-center justify-center gap-4 sm:gap-[29px] px-4 sm:px-[26px] py-3 sm:py-4 bg-background border border-input-normal hover:bg-background/80 rounded-lg h-auto font-content text-sm sm:text-base text-content"
             >
               Télécharger notre modèle CSV

@@ -66,6 +66,10 @@ const ApiRoutes = {
   QUIZ_TEMPLATE_BY_ID: (organizationId: string, id: string) => `/organizations/${organizationId}/quiz-templates/${id}`,
   QUIZ_TEMPLATE_CREATE: (organizationId: string) => `/organizations/${organizationId}/quiz-templates`,
   
+  // Subscription
+  PRICING_PLANS: "/subscription/pricing-plans",
+  PRICING_TIERS: (planId: string) => `/subscription/pricing-tiers/${planId}`,
+
   // Quiz
   QUIZ_BY_SLUG: (slug: string) => `/quizzes/slug/${slug}`,
   QUIZ_BY_ACCESS_TOKEN: (accessToken: string) => `/public/quizzes/${accessToken}`,

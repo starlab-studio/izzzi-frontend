@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Table, type Column } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,12 @@ import { DeleteSubjectModal } from "@/components/modals/subjects/DeleteSubjectMo
 import { AddSubjectModal } from "@/components/modals/subjects/AddSubjectModal";
 import { SubjectModalFormData } from "@/components/forms/schemas/subjectModalSchema";
 import { useCreateSubject } from "@/hooks/subjects/useCreateSubject";
+import { useBulkCreateSubjects } from "@/hooks/subjects/useBulkCreateSubjects";
 import { useModal } from "@/hooks/useModal";
 import toast from "react-hot-toast";
 import { Spinner } from "@/components/ui";
+import { downloadCsvTemplate } from "@/lib/csv/subjects";
+import { Subject } from "@/types/subject";
 
 export default function SubjectsPage() {
   const params = useParams();
@@ -51,6 +54,13 @@ export default function SubjectsPage() {
   const createSubjectMutation = useCreateSubject(classId || "", {
     onSuccess: () => {
       toast.success("Matière créée avec succès !");
+      addSubjectModal.onClose();
+      refetch();
+    },
+  });
+
+  const bulkCreateSubjectsMutation = useBulkCreateSubjects(classId || "", {
+    onSuccess: () => {
       addSubjectModal.onClose();
       refetch();
     },
@@ -120,6 +130,80 @@ export default function SubjectsPage() {
       router.push("/classes");
     }
   };
+
+  const handleDownloadTemplate = () => {
+    downloadCsvTemplate();
+  };
+
+  const handleImportCSVCallback = useCallback(async (subjects: Subject[]) => {
+    if (!classId) {
+      toast.error("Classe non trouvée");
+      return;
+    }
+
+    if (!subjects || subjects.length === 0) {
+      toast.error("Aucune matière à importer");
+      return;
+    }
+
+    try {
+      await bulkCreateSubjectsMutation.mutateAsync(subjects);
+    } catch (error) {
+      // Error is already handled by the hook
+    }
+  }, [classId, bulkCreateSubjectsMutation]);
+
+  // Use refs to keep stable references
+  const mutationRef = useRef(bulkCreateSubjectsMutation);
+  const classIdRef = useRef(classId);
+  
+  useEffect(() => {
+    mutationRef.current = bulkCreateSubjectsMutation;
+    classIdRef.current = classId;
+  }, [bulkCreateSubjectsMutation, classId]);
+
+  // Listen for CSV import event from modal
+  useEffect(() => {
+    const handleCsvImport = async (event: Event) => {
+      const customEvent = event as CustomEvent<Subject[]>;
+      console.log("Received csv-subjects-imported event with subjects:", customEvent.detail);
+      
+      if (!customEvent.detail || !Array.isArray(customEvent.detail)) {
+        console.error("Invalid event data:", customEvent.detail);
+        toast.error("Erreur: données invalides reçues");
+        return;
+      }
+
+      const subjects = customEvent.detail;
+      const currentClassId = classIdRef.current;
+      
+      if (!currentClassId) {
+        toast.error("Classe non trouvée");
+        return;
+      }
+
+      if (subjects.length === 0) {
+        toast.error("Aucune matière à importer");
+        return;
+      }
+
+      console.log("Calling bulkCreateSubjectsMutation with", subjects.length, "subjects");
+      try {
+        await mutationRef.current.mutateAsync(subjects);
+        console.log("Import completed successfully");
+      } catch (error) {
+        console.error("Error importing subjects:", error);
+        // Error is already handled by the hook
+      }
+    };
+
+    console.log("Setting up csv-subjects-imported event listener for classId:", classId);
+    window.addEventListener('csv-subjects-imported', handleCsvImport);
+    return () => {
+      console.log("Removing csv-subjects-imported event listener");
+      window.removeEventListener('csv-subjects-imported', handleCsvImport);
+    };
+  }, []); // Empty deps - listener is always active, refs are updated separately
 
   type EditableSubject = ClassSubjectDetails;
   const editableSubjects: EditableSubject[] = subjects;
@@ -255,12 +339,8 @@ export default function SubjectsPage() {
           onOpenChange={addSubjectModal.onOpenChange}
           onSubmit={handleAddSubjectSubmit}
           onCancel={() => addSubjectModal.onClose()}
-          onImportCSV={() => {
-            toast("Import CSV à implémenter", { icon: "ℹ️" });
-          }}
-          onDownloadTemplate={() => {
-            toast("Téléchargement du modèle CSV à implémenter", { icon: "ℹ️" });
-          }}
+          onImportCSV={handleImportCSVCallback}
+          onDownloadTemplate={handleDownloadTemplate}
           classId={classId}
         />
 

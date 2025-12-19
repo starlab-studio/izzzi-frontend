@@ -145,4 +145,37 @@ export const SubjectService = {
       throw error;
     }
   },
+
+  bulkCreateSubjects: async (
+    classId: string,
+    organizationId: string,
+    subjects: { 
+      name: string; 
+      instructorName?: string | null;
+      instructorEmail?: string | null;
+      firstCourseDate?: string | null;
+      lastCourseDate?: string | null;
+    }[]
+  ): Promise<{ 
+    success: boolean; 
+    createdCount: number; 
+    errors: Array<{row: number; error: string}>; 
+    subjects: ClassSubjectDetails[] 
+  }> => {
+    try {
+      const response = await httpClientPrivate.post(
+        `/subjects/bulk`,
+        {
+          subjects,
+          classId,
+          organizationId,
+        }
+      );
+      // Backend returns { success: true, data: { success, createdCount, errors, subjects } }
+      return response.data?.data || response.data || response;
+    } catch (error) {
+      console.error(`Error bulk creating subjects: ${error}`);
+      throw error;
+    }
+  },
 };

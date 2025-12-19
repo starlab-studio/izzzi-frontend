@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { MoveUpLeft } from "lucide-react";
 import toast from "react-hot-toast";
@@ -29,6 +29,7 @@ import {
   useModifyForm,
   useFormTypes,
   useSubjectsByClass,
+  useBulkCreateSubjects,
 } from "@/hooks/subjects";
 import {
   useAssignQuizPair,
@@ -39,6 +40,8 @@ import {
 } from "@/hooks/quiz";
 import { QuizService } from "@/services/quiz.service";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { downloadCsvTemplate } from "@/lib/csv/subjects";
+import { Subject } from "@/types/subject";
 
 export default function ClassDetailPage() {
   const params = useParams();
@@ -97,6 +100,14 @@ export default function ClassDetailPage() {
       addSubjectModal.onClose();
     },
   });
+  
+  const bulkCreateSubjectsMutation = useBulkCreateSubjects(classId, {
+    onSuccess: () => {
+      addSubjectModal.onClose();
+      refetchSubjects();
+    },
+  });
+  
   const updateSubjectMutation = useUpdateSubject({
     onSuccess: () => {
       toast.success("Matière modifiée avec succès !");
@@ -362,14 +373,26 @@ export default function ClassDetailPage() {
     }
   };
 
-  const handleImportCSV = () => {
-    // TODO: Implement CSV import
-    console.log("Import CSV");
-  };
+  const handleImportCSV = useCallback(async (subjects: Subject[]) => {
+    if (!classId) {
+      toast.error("Classe non trouvée");
+      return;
+    }
+
+    if (!subjects || subjects.length === 0) {
+      toast.error("Aucune matière à importer");
+      return;
+    }
+
+    try {
+      await bulkCreateSubjectsMutation.mutateAsync(subjects);
+    } catch (error) {
+      // Error is already handled by the hook
+    }
+  }, [classId, bulkCreateSubjectsMutation]);
 
   const handleDownloadTemplate = () => {
-    // TODO: Implement CSV template download
-    console.log("Download CSV template");
+    downloadCsvTemplate();
   };
 
   const isLoadingQuizzes = quizzesQueries.some((query) => query.isLoading);
