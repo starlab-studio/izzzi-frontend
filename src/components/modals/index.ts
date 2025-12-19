@@ -10,5 +10,5 @@ export { LoaderModal } from "./LoaderModal";
 export { AddClassModal, EditClassModal, ArchiveClassModal } from "./classes";
 
 // Subjects modals
-export { AddSubjectModal, EditSubjectModal, DeleteSubjectModal, FormTypeModal } from "./subjects";
+export { AddSubjectModal, EditSubjectModal, DeleteSubjectModal, FormTypeModal, HowItWorksModal } from "./subjects";
 

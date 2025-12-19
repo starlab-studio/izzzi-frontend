@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useQueries } from "@tanstack/react-query";
 
 import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { ArchivedSubjectRow } from "@/components/classes";
@@ -10,14 +11,18 @@ import { Button, Spinner } from "@/components/ui";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useClassById } from "@/hooks/classes/useClassById";
 import { useSubjectsByClass } from "@/hooks/subjects";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { QuizService } from "@/services/quiz.service";
+import toast from "react-hot-toast";
 
 export default function ArchivedClassDetailPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.classId as string;
+  const { currentOrganizationId } = useCurrentOrganization();
 
   const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
-  const { data: subjectsData, isLoading: loadingSubjects } = useSubjectsByClass(classId);
+  const { data: subjectsData, isLoading: loadingSubjects, refetch: refetchSubjects } = useSubjectsByClass(classId);
   
   // Backend returns ClassDetails without subjects (subjects are retrieved separately)
   // This follows clean architecture: separation of concerns between Class and Subject modules
@@ -26,31 +31,61 @@ export default function ArchivedClassDetailPage() {
   // Subjects are retrieved from dedicated endpoint (GetSubjectsByClass)
   const subjects: ClassSubjectDetails[] = subjectsData || [];
 
+  // Fetch quizzes for all subjects in parallel
+  const quizzesQueries = useQueries({
+    queries: subjects.map((subject) => ({
+      queryKey: ["quizzes", "subject", subject.id, currentOrganizationId],
+      queryFn: () => QuizService.getQuizzesBySubject(subject.id, currentOrganizationId!),
+      enabled: !!currentOrganizationId && !!subject.id,
+    })),
+  });
+
+  // Merge quizzes with subjects data
+  const subjectsWithQuizzes: ClassSubjectDetails[] = useMemo(() => {
+    return subjects.map((subject, index) => {
+      const quizzesData = quizzesQueries[index]?.data || [];
+      return {
+        ...subject,
+        quizzes: quizzesData,
+      };
+    });
+  }, [subjects, quizzesQueries]);
+
+
   const handleBack = () => {
     router.push("/classes?tab=archived");
   };
 
   const handleCopyLink = (link: string) => {
-    console.log("Link copied:", link);
+    // Handler for copy link action
   };
 
-  const handleDownloadQR = (qrUrl: string) => {
-    console.log("Download QR code:", qrUrl);
-    window.open(qrUrl, "_blank");
+  const handleDownloadQR = async (quizId: string) => {
+    try {
+      if (!currentOrganizationId) {
+        toast.error("Organization context required");
+        return;
+      }
+      await QuizService.downloadQuizQRCode(quizId, currentOrganizationId);
+      toast.success("QR code téléchargé !");
+    } catch (error) {
+      console.error("Error downloading QR code:", error);
+      toast.error("Erreur lors du téléchargement du QR code");
+    }
   };
 
   const handleViewFeedback = (subjectId: string, momentId: string) => {
-    console.log("View feedback:", { subjectId, momentId });
     router.push(`/classes/archived/${classId}/feedback/${momentId}`);
   };
 
   const handleExportClass = () => {
-    console.log("Export class as PDF:", classId);
     // TODO: Implement PDF export
     alert("Export PDF fonctionnalité à implémenter");
   };
 
-  if (loading) {
+  const isLoadingQuizzes = quizzesQueries.some((query) => query.isLoading);
+
+  if (loading || loadingSubjects || isLoadingQuizzes) {
     return (
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
@@ -147,7 +182,7 @@ export default function ArchivedClassDetailPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {subjects.length === 0 ? (
+                  {subjectsWithQuizzes.length === 0 ? (
                     <tr>
                       <td colSpan={4} className="px-4 py-8 text-center">
                         <p className="text-sm text-muted-foreground font-content">
@@ -156,7 +191,7 @@ export default function ArchivedClassDetailPage() {
                       </td>
                     </tr>
                   ) : (
-                    subjects.map((subject) => (
+                    subjectsWithQuizzes.map((subject) => (
                       <ArchivedSubjectRow
                         key={subject.id}
                         subject={subject}
