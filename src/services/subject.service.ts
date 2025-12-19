@@ -39,7 +39,6 @@ export const SubjectService = {
   getSubjectsByClass: async (classId: string, organizationId: string): Promise<ClassSubjectDetails[]> => {
     try {
       const response = await httpClientPrivate.get(`/subjects/class/${classId}?organizationId=${organizationId}`);
-      // Backend returns { success: true, data: { subjects: [...] } }
       return response.data?.data?.subjects || [];
     } catch (error) {
       console.error(`Error fetching subjects for class ${classId}: ${error}`);
@@ -155,7 +154,7 @@ export const SubjectService = {
       instructorEmail?: string | null;
       firstCourseDate?: string | null;
       lastCourseDate?: string | null;
-      id?: string; // Allow id in input but remove it before sending
+      id?: string;
     }[]
   ): Promise<{ 
     success: boolean; 
@@ -164,7 +163,6 @@ export const SubjectService = {
     subjects: ClassSubjectDetails[] 
   }> => {
     try {
-      // Remove id property from each subject before sending to backend
       const subjectsWithoutId = subjects.map(({ id, ...rest }) => rest);
       
       const response = await httpClientPrivate.post(
@@ -175,7 +173,6 @@ export const SubjectService = {
           organizationId,
         }
       );
-      // Backend returns { success: true, data: { success, createdCount, errors, subjects } }
       return response.data?.data || response.data || response;
     } catch (error) {
       console.error(`Error bulk creating subjects: ${error}`);

@@ -19,7 +19,6 @@ export const useSendQuiz = (options?: {
       return QuizService.sendQuizToStudents(quizId, currentOrganizationId);
     },
     onSuccess: (data, quizId) => {
-      // Invalidate quizzes queries
       queryClient.invalidateQueries({ queryKey: ["quizzes"] });
       queryClient.invalidateQueries({ queryKey: ["quiz", quizId] });
       options?.onSuccess?.(data);

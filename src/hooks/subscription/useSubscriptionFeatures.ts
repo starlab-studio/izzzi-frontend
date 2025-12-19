@@ -7,7 +7,6 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
 
   return useMemo(() => {
     if (!activeSubscription) {
-      // Pas d'abonnement = pas de fonctionnalités
       return {
         maxVisibleResponsesPerSubject: null,
         maxClasses: null,
@@ -27,7 +26,6 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     const isTrial = activeSubscription.status === "trial";
     const trialEndDate = activeSubscription.trialEndDate;
 
-    // Calculer les jours restants dans l'essai
     let daysRemainingInTrial: number | null = null;
     if (isTrial && trialEndDate) {
       const endDate = new Date(trialEndDate);
@@ -40,12 +38,11 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     const isTrialActive =
       isTrial && daysRemainingInTrial !== null && daysRemainingInTrial > 0;
 
-    // Plan Izzzi (gratuit)
     if (planId === "izzzi") {
       return {
-        maxVisibleResponsesPerSubject: isTrialActive ? null : 5, // Illimité pendant l'essai, 5 après
-        maxClasses: null, // Illimité
-        canSeeAllResponses: isTrialActive, // Pendant l'essai uniquement
+        maxVisibleResponsesPerSubject: isTrialActive ? null : 5,
+        maxClasses: null,
+        canSeeAllResponses: isTrialActive,
         canLiftAnonymity: false,
         canAutoSendForms: false,
         canCustomBranding: false,
@@ -57,24 +54,22 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
       };
     }
 
-    // Plan Super Izzzi (payant)
     if (planId === "super-izzzi") {
       return {
-        maxVisibleResponsesPerSubject: null, // Illimité
-        maxClasses: activeSubscription.numberOfClasses, // Selon l'abonnement
+        maxVisibleResponsesPerSubject: null,
+        maxClasses: activeSubscription.numberOfClasses,
         canSeeAllResponses: true,
-        canLiftAnonymity: true, // Bientôt disponible
-        canAutoSendForms: true, // Bientôt disponible
-        canCustomBranding: true, // Bientôt disponible
-        canRemoveLogo: true, // Bientôt disponible
+        canLiftAnonymity: true,
+        canAutoSendForms: true,
+        canCustomBranding: true,
+        canRemoveLogo: true,
         canAutoRespondToAlerts: true,
-        isTrialActive: false, // Pas d'essai pour Super Izzzi
+        isTrialActive: false,
         trialEndDate: null,
         daysRemainingInTrial: null,
       };
     }
 
-    // Par défaut (ne devrait pas arriver)
     return {
       maxVisibleResponsesPerSubject: null,
       maxClasses: null,

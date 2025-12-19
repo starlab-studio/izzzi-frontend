@@ -33,7 +33,6 @@ export const ClassService = {
     }
   },
 
-  // Get archived classes
   getArchivedClasses: async (): Promise<ClassListResponse> => {
     try {
       // const response = await httpClientPrivate.get(`${ApiRoutes.CLASSES}?archived=true`);
@@ -52,7 +51,6 @@ export const ClassService = {
     }
   },
 
-  // Get class by ID - returns ClassDetails format
   getClassById: async (classId: string, organizationId: string): Promise<{ success: boolean; data: ClassDetails }> => {
     try {
       const response = await httpClientPrivate.get<{ success: boolean; data: ClassDetails }>(
@@ -124,7 +122,6 @@ export const ClassService = {
     }
   },
 
-  // Export class as PDF
   exportClass: async (id: string): Promise<ExportClassResponse> => {
     try {
       // const response = await httpClientPrivate.get(ApiRoutes.CLASS_EXPORT(id), {

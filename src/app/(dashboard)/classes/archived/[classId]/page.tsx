@@ -24,14 +24,10 @@ export default function ArchivedClassDetailPage() {
   const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
   const { data: subjectsData, isLoading: loadingSubjects, refetch: refetchSubjects } = useSubjectsByClass(classId);
   
-  // Backend returns ClassDetails without subjects (subjects are retrieved separately)
-  // This follows clean architecture: separation of concerns between Class and Subject modules
   const classDetails: ClassDetails | null = classResponse?.data || null;
   
-  // Subjects are retrieved from dedicated endpoint (GetSubjectsByClass)
   const subjects: ClassSubjectDetails[] = subjectsData || [];
 
-  // Fetch quizzes for all subjects in parallel
   const quizzesQueries = useQueries({
     queries: subjects.map((subject) => ({
       queryKey: ["quizzes", "subject", subject.id, currentOrganizationId],
@@ -40,7 +36,6 @@ export default function ArchivedClassDetailPage() {
     })),
   });
 
-  // Merge quizzes with subjects data
   const subjectsWithQuizzes: ClassSubjectDetails[] = useMemo(() => {
     return subjects.map((subject, index) => {
       const quizzesData = quizzesQueries[index]?.data || [];

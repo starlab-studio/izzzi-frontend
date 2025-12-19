@@ -19,7 +19,6 @@ export const useRemindQuiz = (options?: {
       return QuizService.remindQuizToStudents(quizId, currentOrganizationId);
     },
     onSuccess: (data, quizId) => {
-      // Invalidate quizzes queries
       queryClient.invalidateQueries({ queryKey: ["quizzes"] });
       queryClient.invalidateQueries({ queryKey: ["quiz", quizId] });
       options?.onSuccess?.(data);

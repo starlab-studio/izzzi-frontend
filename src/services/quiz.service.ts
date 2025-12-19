@@ -82,7 +82,6 @@ export const QuizService = {
         throw new Error("Organization context required");
       }
 
-      // Map frontend types to backend types
       const mapQuestionType = (type: QuestionType): "stars" | "radio" | "checkbox" | "textarea" => {
         switch (type) {
           case "rating":
@@ -104,13 +103,11 @@ export const QuizService = {
         description: null,
         previewImageUrl: null,
         questions: data.questions.map((q, idx) => {
-          // Build validation rules
           const validationRules: {
             required?: boolean;
             min_length?: number;
             max_length?: number;
           } | null = (() => {
-            // If no validation needed, return null
             if (!q.isRequired && q.type !== "text") {
               return null;
             }
@@ -149,7 +146,6 @@ export const QuizService = {
         requestData,
       );
       
-      // Transform backend response to frontend Quiz format
       const template = response.data?.data;
       if (!template) {
         throw new Error("No template data returned");

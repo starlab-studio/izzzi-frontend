@@ -40,13 +40,11 @@ export function ArchivedSubjectRow({
     });
   };
 
-  // Use quizzes if available, otherwise fallback to feedbackMoments for backward compatibility
   const hasQuizzes = subject.quizzes && subject.quizzes.length > 0;
   const hasFeedbackMoments = subject.feedbackMoments && subject.feedbackMoments.length > 0;
   const quizzes = subject.quizzes || [];
   const quizzesCount = quizzes.length;
 
-  // If no quizzes or feedback moments, display subject info with "Pas de formulaire"
   if (!hasQuizzes && !hasFeedbackMoments) {
     return (
       <tr className="border-b border-input-normal">
@@ -72,7 +70,6 @@ export function ArchivedSubjectRow({
     );
   }
 
-  // Use quizzes if available
   if (hasQuizzes) {
     return (
       <>
@@ -159,7 +156,7 @@ export function ArchivedSubjectRow({
     );
   }
 
-  // Fallback to feedbackMoments for backward compatibility
+  // Fallback to feedbackMoments for backward compatibilit
   const momentsCount = subject.feedbackMoments!.length;
   return (
     <>

@@ -3,8 +3,7 @@ import { UserSubscription, SubscriptionPlan, PricingPlan, PricingTier, BillingPe
 import { fetchActiveSubscription, fetchSubscriptionPlans } from '@/data/organizationData';
 import ApiRoutes from '@/constants/routes';
 
-// Flag pour basculer entre mock et API réelle
-const USE_MOCK_DATA = false; // TODO: Passer à false quand le backend sera prêt
+const USE_MOCK_DATA = false;
 
 export const SubscriptionService = {
 
@@ -18,7 +17,6 @@ export const SubscriptionService = {
       );
       return response.data;
     } catch (error: any) {
-      // Si 404 ou pas d'abonnement, retourner null
       if (error.response?.status === 404) {
         return null;
       }
@@ -47,11 +45,9 @@ export const SubscriptionService = {
     return response.data;
   },
 
-  // Nouvelles méthodes pour les pricing plans
   async getPricingPlans(): Promise<PricingPlan[]> {
     try {
       const response = await httpClientPublic.get(ApiRoutes.PRICING_PLANS);
-      // Le backend retourne { success: true, data: [...] }
       return response.data?.data || response.data || [];
     } catch (error: any) {
       console.error('Error fetching pricing plans:', error);
@@ -64,7 +60,6 @@ export const SubscriptionService = {
       const response = await httpClientPublic.get(
         `${ApiRoutes.PRICING_TIERS(planId)}?billingPeriod=${billingPeriod}`
       );
-      // Le backend retourne { success: true, data: [...] }
       return response.data?.data || response.data || [];
     } catch (error: any) {
       console.error('Error fetching pricing tiers:', error);

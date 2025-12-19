@@ -19,7 +19,6 @@ export const useAssignQuizPair = (options?: {
       return QuizService.assignQuizPairToSubject(subjectId, data, currentOrganizationId);
     },
     onSuccess: (_, variables) => {
-      // Invalidate quizzes queries
       queryClient.invalidateQueries({ queryKey: ["quizzes", "subject", variables.subjectId] });
       queryClient.invalidateQueries({ queryKey: ["subjects"] });
       options?.onSuccess?.();
