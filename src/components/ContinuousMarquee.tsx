@@ -6,57 +6,18 @@ export type ContinuousMarqueeItem = React.ReactNode;
 
 export interface ContinuousMarqueeProps {
   items: ContinuousMarqueeItem[];
-  /**
-   * Speed in pixels per second (default: 50)
-   */
   speed?: number;
-  /**
-   * left = content moves left (default). right = content moves right.
-   */
   direction?: "left" | "right";
-  /**
-   * Gap between items in pixels
-   */
   gap?: number | string;
-  /**
-   * Whether to play or pause the marquee
-   */
   play?: boolean;
-  /**
-   * Whether to pause the marquee when hovered
-   */
   pauseOnHover?: boolean;
-  /**
-   * Whether to pause the marquee when clicked
-   */
   pauseOnClick?: boolean;
-  /**
-   * Whether to show gradient on edges
-   */
   gradient?: boolean;
-  /**
-   * Gradient color (CSS color)
-   */
   gradientColor?: string;
-  /**
-   * Gradient width on each side
-   */
   gradientWidth?: number | string;
-  /**
-   * Duration to delay the animation after render, in seconds
-   */
   delay?: number;
-  /**
-   * The number of times the marquee should loop (0 = infinite)
-   */
   loop?: number;
-  /**
-   * Callback when marquee finishes all loops
-   */
   onFinish?: () => void;
-  /**
-   * Callback when marquee completes one cycle
-   */
   onCycleComplete?: () => void;
   className?: string;
   trackClassName?: string;
@@ -106,14 +67,12 @@ export default function ContinuousMarquee({
         setMarqueeWidth(marqueeW);
 
         if (marqueeW > 0 && containerW > 0) {
-          // Calculate how many copies needed to fill container width + extra buffer
           const copiesNeeded = Math.ceil(containerW / marqueeW) + 2;
           setMultiplier(Math.max(2, copiesNeeded));
         }
       }
     };
 
-    // Initial calculation with a small delay to ensure DOM is ready
     const timer = setTimeout(calculateMultiplier, 0);
 
     const resizeObserver = new ResizeObserver(() => {
@@ -131,13 +90,11 @@ export default function ContinuousMarquee({
     };
   }, [items]);
 
-  // Calculate duration based on speed and width
   const duration = React.useMemo(() => {
     if (speed <= 0 || marqueeWidth === 0) return 0;
     return marqueeWidth / speed;
   }, [speed, marqueeWidth]);
 
-  // Handle animation end for loop counting
   const handleAnimationIteration = React.useCallback(() => {
     if (loop === 0) {
       onCycleComplete?.();
@@ -215,7 +172,6 @@ export default function ContinuousMarquee({
                   </span>
                 ))}
               </div>
-              {/* Add gap between groups except for the last one */}
               {groupIdx < multiplier - 1 && <div className="cm-group-gap" />}
             </React.Fragment>
           ))}

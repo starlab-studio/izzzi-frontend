@@ -17,7 +17,7 @@ import images from "@/constants/images";
 
 import { featuresData } from "@/data/featureData";
 import FeatureCard from "@/components/FeatureCard";
-import ContinuousMarquee from "@/components/common/ContinuousMarquee";
+import ContinuousMarquee from "@/components/ContinuousMarquee";
 import HashtagSection from "@/components/layouts/hashtag";
 
 export default function Page() {
