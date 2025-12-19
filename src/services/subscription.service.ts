@@ -1,9 +1,10 @@
-import { httpClientPrivate } from '@/lib/axios/clients';
-import { UserSubscription, SubscriptionPlan } from '@/types/subscription';
+import { httpClientPrivate, httpClientPublic } from '@/lib/axios/clients';
+import { UserSubscription, SubscriptionPlan, PricingPlan, PricingTier, BillingPeriod } from '@/types/subscription';
 import { fetchActiveSubscription, fetchSubscriptionPlans } from '@/data/organizationData';
+import ApiRoutes from '@/constants/routes';
 
 // Flag pour basculer entre mock et API réelle
-const USE_MOCK_DATA = true; // TODO: Passer à false quand le backend sera prêt
+const USE_MOCK_DATA = false; // TODO: Passer à false quand le backend sera prêt
 
 export const SubscriptionService = {
 
@@ -44,6 +45,31 @@ export const SubscriptionService = {
     }
     const response = await httpClientPrivate.get(`/subscriptions/plans/${planId}`);
     return response.data;
+  },
+
+  // Nouvelles méthodes pour les pricing plans
+  async getPricingPlans(): Promise<PricingPlan[]> {
+    try {
+      const response = await httpClientPublic.get(ApiRoutes.PRICING_PLANS);
+      // Le backend retourne { success: true, data: [...] }
+      return response.data?.data || response.data || [];
+    } catch (error: any) {
+      console.error('Error fetching pricing plans:', error);
+      throw error;
+    }
+  },
+
+  async getPricingTiers(planId: string, billingPeriod: BillingPeriod): Promise<PricingTier[]> {
+    try {
+      const response = await httpClientPublic.get(
+        `${ApiRoutes.PRICING_TIERS(planId)}?billingPeriod=${billingPeriod}`
+      );
+      // Le backend retourne { success: true, data: [...] }
+      return response.data?.data || response.data || [];
+    } catch (error: any) {
+      console.error('Error fetching pricing tiers:', error);
+      throw error;
+    }
   },
 };
 
