@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { downloadCsvTemplate, parseSubjectsCSV, validateSubjects } from "@/lib/csv/subjects";
 import { Subject } from "@/types/subject";
 import toast from "react-hot-toast";
+import { HowItWorksModal } from "./HowItWorksModal";
+import { useModal } from "@/hooks/useModal";
 
 interface AddSubjectModalProps {
   open?: boolean;
@@ -37,6 +39,8 @@ export function AddSubjectModal({
   classId,
   className,
 }: AddSubjectModalProps) {
+  const howItWorksModal = useModal();
+
   const form = useForm<SubjectModalFormData>({
     resolver: zodResolver(subjectModalSchema),
     defaultValues: {
@@ -113,13 +117,7 @@ export function AddSubjectModal({
         // Call the callback directly with the parsed subjects
         if (onImportCSV) {
           try {
-            const result = onImportCSV(subjects);
-            // Handle promise if callback is async
-            if (result instanceof Promise) {
-              result.catch((error) => {
-                console.error("Error in onImportCSV callback promise:", error);
-              });
-            }
+            await Promise.resolve(onImportCSV(subjects));
           } catch (error) {
             console.error("Error calling onImportCSV callback:", error);
             toast.error("Erreur lors de l'import des matières");
@@ -164,7 +162,7 @@ export function AddSubjectModal({
               className="text-[14px] sm:text-[16px] font-content text-content underline hover:no-underline"
               onClick={(e) => {
                 e.preventDefault();
-                // TODO: Open help modal
+                howItWorksModal.onOpen();
               }}
             >
               Comment ça marche ? (1 minute)
@@ -382,6 +380,11 @@ export function AddSubjectModal({
           </form>
         </div>
       </div>
+
+      <HowItWorksModal
+        open={howItWorksModal.open}
+        onOpenChange={howItWorksModal.onOpenChange}
+      />
     </Modal>
   );
 }

@@ -8,7 +8,7 @@ import SubjectForm from "@/components/forms/SubjectForm";
 import { Subject } from "@/types/subject";
 import { ArrowUpLeft } from "lucide-react";
 import SubjectCsvImport from "@/components/subjects/SubjectCsvImport";
-import HelpCsvModal from "@/components/subjects/HelpCsvModal";
+import { HowItWorksModal } from "@/components/modals/subjects/HowItWorksModal";
 import { useCreateSubject } from "@/hooks/subjects/useCreateSubject";
 import { useBulkCreateSubjects } from "@/hooks/subjects/useBulkCreateSubjects";
 import { FormData } from "@/components/forms/schemas/subjectFormSchema";
@@ -123,7 +123,10 @@ export default function NewSubjectsPage() {
             </CardContent>
             </Card>
         </div>
-        <HelpCsvModal open={isHelpOpen} onClose={() => setIsHelpOpen(false)} />
+        <HowItWorksModal 
+          open={isHelpOpen} 
+          onOpenChange={setIsHelpOpen}
+        />
         </main>
     );
 }
