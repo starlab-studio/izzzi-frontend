@@ -155,6 +155,7 @@ export const SubjectService = {
       instructorEmail?: string | null;
       firstCourseDate?: string | null;
       lastCourseDate?: string | null;
+      id?: string; // Allow id in input but remove it before sending
     }[]
   ): Promise<{ 
     success: boolean; 
@@ -163,10 +164,13 @@ export const SubjectService = {
     subjects: ClassSubjectDetails[] 
   }> => {
     try {
+      // Remove id property from each subject before sending to backend
+      const subjectsWithoutId = subjects.map(({ id, ...rest }) => rest);
+      
       const response = await httpClientPrivate.post(
         `/subjects/bulk`,
         {
-          subjects,
+          subjects: subjectsWithoutId,
           classId,
           organizationId,
         }
