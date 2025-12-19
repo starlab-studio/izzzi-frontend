@@ -6,8 +6,33 @@ module.exports = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  safelist: [
+    "h-[400px]",
+    "h-[406px]",
+    "h-[452px]",
+    "h-[509px]",
+    "h-[583px]",
+    "min-h-[400px]",
+    "min-h-[406px]",
+    "min-h-[452px]",
+    "min-h-[509px]",
+    "min-h-[583px]",
+
+    "mt-[-162px]",
+    "mt-[-83px]",
+    "mt-[0px]",
+    "mt-[20px]",
+    "mt-[74px]",
+    "mt-[177px]",
+    ...Array.from({ length: 21 }, (_, i) => `[grid-row-end:span_${i + 40}]`),
+  ],
   theme: {
     extend: {
+      screens: {
+        xs: "320px",
+        xssm: "375px",
+        xsmd: "425px",
+      },
       spacing: {
         128: "32rem",
         144: "36rem",

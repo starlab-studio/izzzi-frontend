@@ -15,7 +15,7 @@ const Header = () => {
 
   return (
     <header>
-      <nav className="container fixed right-1/2 translate-x-1/2 mx-auto my-4 flex items-center justify-between bg-white rounded-8px backdrop-blur-md z-[100]">
+      <nav className="container fixed left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] my-4 flex items-center justify-between bg-white rounded-8px backdrop-blur-md z-[100]">
         <div className="w-full flex items-center justify-between px-4 py-3">
           <Link href="/" className="inline-flex items-center gap-2">
             <Image
@@ -83,7 +83,7 @@ const Header = () => {
         </div>
 
         <div
-          className={`fixed z-30 inset-0 min-h-screen bottom-0 right-0 top-20 bg-black/20 transition-opacity ${
+          className={`fixed z-30 inset-0 min-h-screen bottom-0 right-0 top-20  transition-opacity ${
             isMenuOpen
               ? "opacity-100 pointer-events-auto"
               : "opacity-0 pointer-events-none"
@@ -97,10 +97,10 @@ const Header = () => {
             role="dialog"
             aria-modal="true"
             className={`fixed left-0 right-0 top-[4.5rem] transition-transform duration-300 z-40 ${
-              isMenuOpen ? "translate-x-0" : "translate-x-full"
+              isMenuOpen ? "translate-x-0" : "translate-x-[200%]"
             }`}
           >
-            <div className="container mx-auto flex flex-col items-center py-10 bg-white rounded-b-8px gap-4">
+            <div className="container mx-auto flex flex-col items-center py-10 px-4 bg-white rounded-b-8px gap-4">
               <Link
                 href="/subscription"
                 className="text-base font-medium w-full text-center underline-offset-4 hover:underline hover:decoration-primary-dark hover:decoration-[1px]"

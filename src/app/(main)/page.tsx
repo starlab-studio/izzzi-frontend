@@ -18,11 +18,10 @@ import images from "@/constants/images";
 import { featuresData } from "@/data/featureData";
 import FeatureCard from "@/components/FeatureCard";
 import ContinuousMarquee from "@/components/common/ContinuousMarquee";
+import HashtagSection from "@/components/layouts/hashtag";
 
 export default function Page() {
   const getFeatureTone = (feature: (typeof featuresData)[number]) => {
-    const textColor = "#2F2E2C";
-
     const toneClasses =
       feature.bgClass ??
       (feature.tone === "yellow"
@@ -31,29 +30,23 @@ export default function Page() {
         ? "bg-primary-light"
         : "bg-white");
 
-    const bgStyle: React.CSSProperties | undefined = undefined;
+    const textClass = feature.textClass;
 
-    return { toneClasses, textColor, bgStyle };
+    return { toneClasses, textClass };
   };
 
   return (
-    <div className="bg-background min-h-screen">
-      <main>
+    <div className="bg-background min-h-screen overflow-x-hidden">
+      <main className="flex flex-col">
         <section className="relative">
-          {/* HERO (clipped) */}
-          <div className="relative pt-28 lg:pt-60 pb-16 overflow-hidden">
-            {/* Angled background that ends exactly at the marquee border */}
+          <div className="relative pt-28 lg:pt-60 pb-80 sm:pb-128 md:pb-0 lg:pb-16 overflow-hidden">
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-secondary-dark/20"
-              style={{
-                clipPath:
-                  "polygon(0% 0%, 100% 0%, 100% calc(100% - 80px), 0% 100%)",
-              }}
+              className="absolute inset-0 bg-secondary-dark/20 [clip-path:polygon(0%_0%,100%_0%,100%_calc(100%_-_80px),0%_100%)]"
             />
             <div className="container mx-auto px-4 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
               <div className="lg:col-span-6 relative">
-                <h1 className="text-title font-title leading-title text-content">
+                <h1 className="text-3xl lg:text-title font-title leading-title text-content">
                   <span className="relative inline-block">
                     Collectez
                     <Image
@@ -61,7 +54,7 @@ export default function Page() {
                       alt="Décor flèche (SVG)"
                       width={64}
                       height={64}
-                      className="absolute -right-12 -top-6 md:-right-16 md:-top-2 w-12 h-12 md:w-16 md:h-16 pointer-events-none select-none"
+                      className="absolute -right-12 -top-6 md:-right-16 w-12 h-12 md:w-16 md:h-16 pointer-events-none select-none"
                     />
                   </span>
                   <br />
@@ -123,24 +116,37 @@ export default function Page() {
                 />
               </div>
             </div>
-            <div className="relative z-10 mx-auto mt-10 flex justify-center lg:absolute lg:right-0 lg:top-36 lg:mt-0 lg:justify-end pointer-events-none">
+            <div className="relative z-10 mx-auto mt-10 flex justify-center md:absolute md:right-0 md:top-36 md:mt-0 md:justify-end pointer-events-none">
               <Image
                 src={images.Banner}
-                alt="Izzzi application screenshot"
-                className="w-[320px] sm:w-[420px] md:w-[520px] lg:w-[1100px] h-auto max-w-[60vw]"
-                sizes="(min-width: 1024px) 620px, (min-width: 768px) 520px, (min-width: 640px) 420px, 320px"
+                alt="Izzzi application screenshot 1"
+                className="
+                  h-auto max-w-[80vw] absolute right-0
+                  -bottom-[300px]
+                  [@media(min-width:375px)]:-bottom-[350px]
+                  [@media(min-width:425px)]:-bottom-[400px]
+                  sm:-bottom-[670px]
+                  md:bottom-0 md:relative md:max-w-[50vw]
+                  lg:max-w-[55vw]
+                  xl:max-w-[60vw]
+                "
                 priority
+              />
+              <Image
+                src={images.BannerUnion}
+                alt="Izzzi application screenshot 2"
+                className="hidden lg:block absolute right-0 bottom-80 max-w-[22vw]"
               />
             </div>
           </div>
-          {/* MARQUEE (not clipped) */}
-          <div className="relative z-[60] -mt-12 pointer-events-none">
-            <div className="rotate-[3deg] bg-primary-dark shadow-lg">
-              <div className="px-4 py-3 md:py-4 overflow-x-hidden">
+
+          <div className="relative z-[60] -mt-12 md:-mt-28 lg:-mt-10 pointer-events-none">
+            <div className="rotate-[3deg] bg-primary-dark shadow-lg -mx-4">
+              <div className="px-4 py-2 overflow-x-hidden">
                 <ContinuousMarquee
                   ariaLabel="Bandeau informations produit"
-                  speed={70}
-                  gap={32}
+                  speed={80}
+                  gap={10}
                   play
                   pauseOnHover={false}
                   pauseOnClick={false}
@@ -181,27 +187,25 @@ export default function Page() {
         </section>
 
         <section className="w-full mt-16">
-          <div className="mx-auto max-w-7xl px-4 py-4">
-            <div className="block sm:hidden">
+          <div className="container mx-auto py-4">
+            <div className="w-full sm:hidden">
               <Carousel className="w-full">
-                <CarouselContent>
+                <CarouselContent className="-ml-2">
                   {featuresData.map((feature) => {
-                    const { toneClasses, textColor, bgStyle } =
-                      getFeatureTone(feature);
+                    const { toneClasses, textClass } = getFeatureTone(feature);
 
                     return (
                       <CarouselItem
                         key={feature.title ?? feature.titleLines?.join(" / ")}
-                        className="flex justify-center"
+                        className="pl-2 basis-full"
                       >
-                        <FeatureCard
-                          feature={feature}
-                          toneClasses={toneClasses}
-                          bgStyle={bgStyle}
-                          textColor={textColor}
-                          height={feature.height ?? 452}
-                          marginTop={feature.offsetY ?? 0}
-                        />
+                        <div className="w-full px-4">
+                          <FeatureCard
+                            feature={feature}
+                            toneClasses={toneClasses}
+                            textClass={textClass}
+                          />
+                        </div>
                       </CarouselItem>
                     );
                   })}
@@ -212,35 +216,225 @@ export default function Page() {
               </Carousel>
             </div>
 
-            <div className="hidden sm:grid justify-center [grid-template-columns:repeat(1,369px)] sm:[grid-template-columns:repeat(2,369px)] lg:[grid-template-columns:repeat(3,369px)] gap-x-[30px]">
-              {featuresData.map((feature) => {
-                const { toneClasses, textColor, bgStyle } =
-                  getFeatureTone(feature);
+            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 px-4 sm:px-6 lg:px-8">
+              <Card className="relative flex flex-col justify-end items-start gap-4 lg:gap-6 isolation-auto rounded-2xl lg:rounded-[18px] p-6 sm:p-8 lg:p-10 xl:p-[60px] w-full shadow-none bg-secondary-dark h-[400px] sm:h-[400px] lg:h-[452px] min-h-[400px] sm:min-h-[400px] lg:min-h-[452px] mt-0 sm:mt-0 lg:mt-[74px] border-0">
+                <span className="absolute top-4 sm:top-5 lg:top-6 right-3 sm:right-4 lg:right-6 block text-center rotate-[15deg] text-sm sm:text-base lg:text-lg xl:text-xl max-w-[120px] sm:max-w-[140px] lg:max-w-[160px] break-words leading-[1.3] font-fantasy text-black">
+                  Ne soyez plus désolé
+                </span>
+                <CardTitle
+                  className="text-2xl leading-tight break-words mb-1 w-full font-title font-normal text-black"
+                  style={{
+                    hyphens: "auto",
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  Amélioration continue
+                </CardTitle>
+                <CardDescription
+                  className="text-xs sm:text-sm lg:text-[13px] leading-relaxed whitespace-pre-line break-words w-full font-content font-normal text-black"
+                  style={{
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  <span className="block">
+                    Améliorez vos cours pendant qu'ils sont
+                  </span>
+                  <span className="block">
+                    en cours. Recueillez les retours à chaud,
+                  </span>
+                  <span className="block">
+                    ajustez immédiatement. Ne laissez pas
+                  </span>
+                  <span className="block">vos étudiants repartir déçus.</span>
+                </CardDescription>
+              </Card>
 
-                const unit = 10;
-                const span = Math.ceil((feature.height ?? 452) / unit);
+              <Card className="relative flex flex-col justify-end items-start gap-4 lg:gap-6 isolation-auto rounded-2xl lg:rounded-[18px] p-6 sm:p-8 lg:p-10 xl:p-[60px] w-full shadow-none bg-white h-[400px] sm:h-[400px] lg:h-[452px] min-h-[400px] sm:min-h-[400px] lg:min-h-[452px] mt-0 sm:mt-0 lg:mt-[177px]">
+                <Image
+                  src="/images/arrow3.svg"
+                  alt="Décor flèche pour la carte Double satisfaction"
+                  width={76}
+                  height={78}
+                  className="absolute -top-6 sm:-top-10 lg:-top-14 right-12 sm:right-14 lg:right-16 xl:right-24 w-12 h-12 sm:w-16 sm:h-16 lg:w-[76px] lg:h-[78px] pointer-events-none select-none"
+                />
+                <span className="absolute top-4 sm:top-5 lg:top-6 right-3 sm:right-4 lg:right-6 block text-center rotate-[15deg] text-sm sm:text-base lg:text-lg xl:text-xl max-w-[120px] sm:max-w-[140px] lg:max-w-[160px] break-words leading-[1.3] font-fantasy text-black">
+                  Mieux que <br /> mieux !
+                </span>
+                <CardTitle
+                  className="text-2xl leading-tight break-words mb-1 w-full font-title font-normal text-black"
+                  style={{
+                    hyphens: "auto",
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  Double <br /> satisfaction
+                </CardTitle>
+                <CardDescription
+                  className="text-xs sm:text-sm lg:text-[13px] leading-relaxed whitespace-pre-line break-words w-full font-content font-normal text-black"
+                  style={{
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  <span className="block">
+                    Vos étudiants sont écoutés. Vous
+                  </span>
+                  <span className="block">
+                    intervenez au bon moment. Résultat : un
+                  </span>
+                  <span className="block">vrai sentiment d'écoute et une</span>
+                  <span className="block">progression immédiate.</span>
+                </CardDescription>
+              </Card>
 
-                return (
-                  <FeatureCard
-                    key={feature.title ?? feature.titleLines?.join(" / ")}
-                    feature={feature}
-                    toneClasses={toneClasses}
-                    bgStyle={bgStyle}
-                    textColor={textColor}
-                    height={feature.height}
-                    marginTop={feature.offsetY ?? 0}
-                    gridRowEnd={`span ${span}`}
-                  />
-                );
-              })}
+              <Card className="relative flex flex-col justify-end items-start gap-4 lg:gap-6 isolation-auto rounded-2xl lg:rounded-[18px] p-6 sm:p-8 lg:p-10 xl:p-[60px] w-full shadow-none border-none bg-primary-dark h-[400px] sm:h-[400px] lg:h-[583px] min-h-[400px] sm:min-h-[400px] lg:min-h-[583px]">
+                <span className="absolute top-4 sm:top-5 lg:top-6 right-3 sm:right-4 lg:right-6 block text-center rotate-[15deg] text-sm sm:text-base lg:text-lg xl:text-xl max-w-[120px] sm:max-w-[140px] lg:max-w-[160px] break-words leading-[1.3] font-fantasy text-white">
+                  Vous n'avez <br /> pas le temps !
+                </span>
+                <CardTitle
+                  className="text-2xl leading-tight break-words mb-1 w-full font-title font-normal text-white"
+                  style={{
+                    hyphens: "auto",
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  L'IA est la pour <br />
+                  vous assister
+                </CardTitle>
+                <CardDescription
+                  className="text-xs sm:text-sm lg:text-[13px] leading-relaxed whitespace-pre-line break-words w-full font-content font-normal text-white"
+                  style={{
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  <span className="block">
+                    Elle repère les retours sensibles, vous
+                  </span>
+                  <span className="block">
+                    notifie et vous aide à formuler une
+                  </span>
+                  <span className="block">réponse efficace.</span>
+                </CardDescription>
+              </Card>
+
+              <Card className="relative flex flex-col justify-end items-start gap-4 lg:gap-6 isolation-auto rounded-2xl lg:rounded-[18px] p-6 sm:p-8 lg:p-10 xl:p-[60px] w-full shadow-none bg-white h-[400px] sm:h-[400px] lg:h-[509px] min-h-[400px] sm:min-h-[400px] lg:min-h-[509px] transform-none sm:transform-none lg:-translate-y-[83px] z-0 sm:z-0 lg:z-[1]">
+                <span className="absolute top-4 sm:top-5 lg:top-6 right-3 sm:right-4 lg:right-6 block text-center rotate-[15deg] text-sm sm:text-base lg:text-lg xl:text-xl max-w-[120px] sm:max-w-[140px] lg:max-w-[160px] break-words leading-[1.3] font-fantasy text-black">
+                  Mieux que <br /> mieux !
+                </span>
+                <CardTitle
+                  className="text-2xl leading-tight break-words mb-1 w-full font-title font-normal text-black"
+                  style={{
+                    hyphens: "auto",
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  Qualiopi Friendly
+                </CardTitle>
+                <CardDescription
+                  className="text-xs sm:text-sm lg:text-[13px] leading-relaxed whitespace-pre-line break-words w-full font-content font-normal text-black"
+                  style={{
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  <span className="block">
+                    Les deux indicateurs principaux de
+                  </span>
+                  <span className="block">
+                    Qualiopi validé avec un seul outil.
+                  </span>
+                  <span className="block">&nbsp;</span>
+                  <span className="block">
+                    Indicateur 30 : Recueil des appréciations
+                  </span>
+                  <span className="block">&nbsp;</span>
+                  <span className="block">
+                    Indicateur 31 : Traitement des réclamations
+                  </span>
+                </CardDescription>
+              </Card>
+
+              <Card className="relative flex flex-col justify-end items-start gap-4 lg:gap-6 isolation-auto rounded-2xl lg:rounded-[18px] p-6 sm:p-8 lg:p-10 xl:p-[60px] w-full shadow-none border-none bg-primary-light h-[400px] sm:h-[400px] lg:h-[406px] min-h-[400px] sm:min-h-[400px] lg:min-h-[406px] mt-0 sm:mt-0 lg:mt-[20px]">
+                <span className="absolute top-4 sm:top-5 lg:top-6 right-3 sm:right-4 lg:right-6 block text-center rotate-[15deg] text-sm sm:text-base lg:text-lg xl:text-xl max-w-[120px] sm:max-w-[140px] lg:max-w-[160px] break-words leading-[1.3] font-fantasy text-black">
+                  Même <br /> pas peur !
+                </span>
+                <CardTitle
+                  className="text-2xl leading-tight break-words mb-1 w-full font-title font-normal text-black"
+                  style={{
+                    hyphens: "auto",
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  Retours garantis <br /> 100% sincères
+                </CardTitle>
+                <CardDescription
+                  className="text-xs sm:text-sm lg:text-[13px] leading-relaxed whitespace-pre-line break-words w-full font-content font-normal text-black"
+                  style={{
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  <span className="block">
+                    Des retours vraiment libres. Vos
+                  </span>
+                  <span className="block">
+                    étudiants répondent sans compte, en
+                  </span>
+                  <span className="block">
+                    toute confidentialité. Les retours sont
+                  </span>
+                  <span className="block">anonymes par défaut.</span>
+                </CardDescription>
+              </Card>
+
+              <Card className="relative flex flex-col justify-end items-start gap-4 lg:gap-6 isolation-auto rounded-2xl lg:rounded-[18px] p-6 sm:p-8 lg:p-10 xl:p-[60px] w-full shadow-none bg-secondary-dark h-[400px] sm:h-[400px] lg:h-[452px] min-h-[400px] sm:min-h-[400px] lg:min-h-[452px] transform-none sm:transform-none lg:-translate-y-[26px] z-0 sm:z-0 lg:z-[1]">
+                <span className="absolute top-4 sm:top-5 lg:top-6 right-3 sm:right-4 lg:right-6 block text-center rotate-[15deg] text-sm sm:text-base lg:text-lg xl:text-xl max-w-[120px] sm:max-w-[140px] lg:max-w-[160px] break-words leading-[1.3] font-fantasy text-black">
+                  C'est trop <br /> zzzz !
+                </span>
+                <CardTitle
+                  className="text-2xl leading-tight break-words mb-1 w-full font-title font-normal text-black"
+                  style={{
+                    hyphens: "auto",
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  Prêt en 10 <br /> minutes chrono
+                </CardTitle>
+                <CardDescription
+                  className="text-xs sm:text-sm lg:text-[13px] leading-relaxed whitespace-pre-line break-words w-full font-content font-normal text-black"
+                  style={{
+                    wordBreak: "break-word",
+                    overflowWrap: "break-word",
+                  }}
+                >
+                  <span className="block">
+                    Import CSV, génération automatique de
+                  </span>
+                  <span className="block">
+                    QR code, lien à partager. Vos étudiants
+                  </span>
+                  <span className="block">
+                    accèdent directement à leur formulaire,
+                  </span>
+                  <span className="block">sans friction.</span>
+                </CardDescription>
+              </Card>
             </div>
           </div>
         </section>
 
         <section className="w-full">
-          <div className="mx-auto max-w-7xl px-4 py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center justify-items-center lg:justify-items-start">
-            <div className="lg:col-span-4 w-[369px] mx-auto lg:ml-[40px]">
-              <Card className="w-[369px] h-[428px] rounded-2xl bg-white shadow px-6 py-6 text-content flex flex-col lg:text-left">
+          <div className="container mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 items-center justify-items-center lg:justify-items-start">
+            <div className="lg:col-span-4 w-full h-full">
+              <Card className="h-full bg-white px-6 py-6 text-content flex flex-col lg:text-left !rounded-8px shadow-none">
                 <CardTitle className="font-title text-[54px] leading-[62px]">
                   <span className="block">+73%</span>
                   <span className="block text-[18px] leading-[24px] font-content font-semibold mt-2">
@@ -267,35 +461,27 @@ export default function Page() {
               </Card>
             </div>
 
-            <div className="lg:col-span-7 w-full max-w-[760px] mx-auto">
-              <div className="relative rounded-2xl overflow-hidden h-[428px] w-[369px] sm:w-[480px] md:w-[640px] lg:w-[760px] mx-auto lg:ml-[20px]">
-                <Image
-                  src="/images/landing-page5.jpg"
-                  alt="Illustration"
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 760px, (min-width: 768px) 640px, (min-width: 640px) 480px, 369px"
-                />
-              </div>
+            <div className="lg:col-span-8 w-full h-full rounded-8px overflow-hidden">
+              <Image
+                src="/images/landing-page5.jpg"
+                alt="Illustration"
+                width={760}
+                height={428}
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
         </section>
 
-        <section className="w-full mb-8 hidden sm:block">
-          <div className="mx-auto max-w-[1200px] px-4">
-            <div className="rounded-3xl bg-primary-dark text-white px-6 py-12 flex flex-col items-center gap-6">
-              <h3
-                className="font-title text-headline text-center text-white"
-                style={{ color: "white" }}
-              >
+        <section className="w-full mb-8">
+          <div className="container mx-auto px-4">
+            <div className="rounded-8px bg-primary-dark text-white px-6 py-12 flex flex-col items-center gap-6">
+              <h3 className="font-title text-headline text-center text-white">
                 Créez une classe test <br />
                 en quelques minutes.
               </h3>
-              <p
-                className="font-content text-[15px] text-center opacity-90 text-white"
-                style={{ color: "white" }}
-              >
-                C’est gratuit. 4 mois en illimité. Sans carte.
+              <p className="font-content text-[15px] text-center opacity-90 text-white">
+                C'est gratuit. 4 mois en illimité. Sans carte.
                 <br /> Vos premiers retours sont immédiats.
               </p>
               <div className="flex items-center gap-3">
@@ -366,6 +552,9 @@ export default function Page() {
               </div>
             </div>
           </div>
+        </section>
+        <section className="my-4">
+          <HashtagSection backgroundClassName="transparent" />
         </section>
       </main>
     </div>
