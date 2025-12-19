@@ -1,4 +1,5 @@
 export { useSubjects } from "./useSubjects";
+export { useSubjectsByClass } from "./useSubjectsByClass";
 export { useCreateSubject } from "./useCreateSubject";
 export { useUpdateSubject } from "./useUpdateSubject";
 export { useDeleteSubject } from "./useDeleteSubject";

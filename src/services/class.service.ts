@@ -52,10 +52,10 @@ export const ClassService = {
     }
   },
 
-  // Get class by ID
-  getClassById: async (classId: string, organizationId: string): Promise<CreateClassResponse> => {
+  // Get class by ID - returns ClassDetails format
+  getClassById: async (classId: string, organizationId: string): Promise<{ success: boolean; data: ClassDetails }> => {
     try {
-      const response = await httpClientPrivate.get<CreateClassResponse>(
+      const response = await httpClientPrivate.get<{ success: boolean; data: ClassDetails }>(
         ApiRoutes.ORGANIZATION_CLASS_BY_ID(organizationId, classId)
       );
       return response.data;
@@ -85,7 +85,6 @@ export const ClassService = {
     }
   },
 
-  // Update class
   updateClass: async (
     classId: string,
     organizationId: string,
@@ -110,7 +109,6 @@ export const ClassService = {
     }
   },
 
-  // Archive class
   archiveClass: async (
     classId: string,
     organizationId: string

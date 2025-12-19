@@ -60,6 +60,29 @@ const ApiRoutes = {
   // Dashboard
   DASHBOARD_FEEDBACK: "/dashboard/feedback",
   DASHBOARD_TRIAL_INFO: "/dashboard/trial-info",
+
+  // Quiz Templates
+  QUIZ_TEMPLATE_PAIRS: (organizationId: string) => `/organizations/${organizationId}/quiz-templates/pairs`,
+  QUIZ_TEMPLATE_BY_ID: (organizationId: string, id: string) => `/organizations/${organizationId}/quiz-templates/${id}`,
+  QUIZ_TEMPLATE_CREATE: (organizationId: string) => `/organizations/${organizationId}/quiz-templates`,
+  
+  // Quiz
+  QUIZ_BY_SLUG: (slug: string) => `/quizzes/slug/${slug}`,
+  QUIZ_BY_ACCESS_TOKEN: (accessToken: string) => `/public/quizzes/${accessToken}`,
+  QUIZ_BY_SUBJECT: (subjectId: number, classId: number) => `/quizzes/subject/${subjectId}/class/${classId}`,
+  QUIZ_ASSIGN_TO_SUBJECT: (subjectId: string) => `/subjects/${subjectId}/quizzes/assign`,
+  QUIZ_REASSIGN_TO_SUBJECT: (subjectId: string) => `/subjects/${subjectId}/quizzes/reassign`,
+  QUIZ_BY_SUBJECT_NEW: (subjectId: string) => `/subjects/${subjectId}/quizzes`,
+  QUIZ_BY_ID: (quizId: string) => `/quizzes/${quizId}`,
+  QUIZ_LINK: (quizId: string) => `/quizzes/${quizId}/link`,
+  QUIZ_QRCODE: (quizId: string) => `/quizzes/${quizId}/qrcode`,
+  QUIZ_SEND: (quizId: string) => `/quizzes/${quizId}/send`,
+  QUIZ_REMIND: (quizId: string) => `/quizzes/${quizId}/remind`,
+  QUIZ_CREATE: "/quizzes",
+  QUIZ_UPDATE: (quizId: number) => `/quizzes/${quizId}`,
+  QUIZ_DELETE: (quizId: number) => `/quizzes/${quizId}`,
+  QUIZ_SUBMIT: (quizId: string | number) => `/quizzes/${quizId}/submit`,
+  QUIZ_RESPONSE_STATUS: (quizId: string | number) => `/quizzes/${quizId}/response-status`,
 };
 
 export default ApiRoutes;

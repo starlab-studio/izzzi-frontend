@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
-import { ClassDetails, Class } from "@/types/class";
+import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { ArchivedSubjectRow } from "@/components/classes";
 import { MoveUpLeft, Download } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useClassById } from "@/hooks/classes/useClassById";
-import { classToClassDetails } from "@/utils/classMapper.utils";
+import { useSubjectsByClass } from "@/hooks/subjects";
 
 export default function ArchivedClassDetailPage() {
   const params = useParams();
@@ -17,10 +17,14 @@ export default function ArchivedClassDetailPage() {
   const classId = params.classId as string;
 
   const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
+  const { data: subjectsData, isLoading: loadingSubjects } = useSubjectsByClass(classId);
   
-  const classDetails: ClassDetails | null = classResponse?.data 
-    ? classToClassDetails(classResponse.data as unknown as Class)
-    : null;
+  // Backend returns ClassDetails without subjects (subjects are retrieved separately)
+  // This follows clean architecture: separation of concerns between Class and Subject modules
+  const classDetails: ClassDetails | null = classResponse?.data || null;
+  
+  // Subjects are retrieved from dedicated endpoint (GetSubjectsByClass)
+  const subjects: ClassSubjectDetails[] = subjectsData || [];
 
   const handleBack = () => {
     router.push("/classes?tab=archived");
@@ -108,7 +112,7 @@ export default function ArchivedClassDetailPage() {
                 {classDetails!.name}
               </h1>
               <p className="font-content text-sm sm:text-base text-content">
-                {classDetails!.studentsCount} étudiants
+                {classDetails!.student_count || classDetails!.studentsCount || 0} étudiants
               </p>
             </div>
 
@@ -143,7 +147,7 @@ export default function ArchivedClassDetailPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {classDetails!.subjects.length === 0 ? (
+                  {subjects.length === 0 ? (
                     <tr>
                       <td colSpan={4} className="px-4 py-8 text-center">
                         <p className="text-sm text-muted-foreground font-content">
@@ -152,7 +156,7 @@ export default function ArchivedClassDetailPage() {
                       </td>
                     </tr>
                   ) : (
-                    classDetails!.subjects.map((subject) => (
+                    subjects.map((subject) => (
                       <ArchivedSubjectRow
                         key={subject.id}
                         subject={subject}

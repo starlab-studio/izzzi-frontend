@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import CustomButton from "@/components/CustomButton";
-import { classModalSchema, ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
+import { classModalSchema, ClassModalFormData, ClassModalFormInputType } from "@/components/forms/schemas/classModalSchema";
 import { ClassDetails } from "@/types/class";
 import { cn } from "@/lib/utils";
 
@@ -31,12 +31,12 @@ export function EditClassModal({
   onCancel,
   className,
 }: EditClassModalProps) {
-  const form = useForm<ClassModalFormData>({
+  const form = useForm<ClassModalFormInputType, unknown, ClassModalFormData>({
     resolver: zodResolver(classModalSchema),
     defaultValues: {
       name: classData?.name || "",
-      studentsCount: classData?.studentsCount.toString() || "",
-      studentEmails: classData?.studentEmails?.join("; ") || "",
+      studentsCount: "" as unknown as number,
+      studentEmails: classData?.students?.map((s) => s.email).join("; ") || classData?.studentEmails?.join("; ") || "",
       description: classData?.description || "",
     },
   });
@@ -45,8 +45,8 @@ export function EditClassModal({
     if (classData && open) {
       form.reset({
         name: classData.name || "",
-        studentsCount: classData.studentsCount.toString() || "",
-        studentEmails: classData.studentEmails?.join("; ") || "",
+        studentsCount: (classData.student_count || classData.studentsCount || 0) as unknown as string,
+        studentEmails: classData.students?.map((s) => s.email).join("; ") || classData.studentEmails?.join("; ") || "",
         description: classData.description || "",
       });
     }
@@ -71,8 +71,8 @@ export function EditClassModal({
     if (classData) {
       form.reset({
         name: classData.name || "",
-        studentsCount: classData.studentsCount.toString() || "",
-        studentEmails: classData.studentEmails?.join("; ") || "",
+        studentsCount: (classData.student_count || classData.studentsCount || 0) as unknown as string,
+        studentEmails: classData.students?.map((s) => s.email).join("; ") || classData.studentEmails?.join("; ") || "",
         description: classData.description || "",
       });
     }
@@ -98,7 +98,7 @@ export function EditClassModal({
             name="name"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel htmlFor="name" className="text-[14px] font-content text-content font-normal">
                   Nom de la classe
                 </FieldLabel>
@@ -108,9 +108,15 @@ export function EditClassModal({
                   type="text"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez le nom de la classe"
-                  className="h-[58px] px-5 py-[19px] border-input-normal text-base"
+                  autoComplete="off"
+                  className={cn(
+                    "h-[58px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
@@ -119,7 +125,7 @@ export function EditClassModal({
             name="studentsCount"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel
                   htmlFor="studentsCount"
                   className="text-[14px] font-content text-content font-normal"
@@ -129,13 +135,24 @@ export function EditClassModal({
                 <Input
                   {...field}
                   id="studentsCount"
-                  type="text"
+                  type="number"
                   inputMode="numeric"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez le nombre d'étudiants"
-                  className="h-[58px] px-5 py-[19px] border-input-normal text-base"
+                  min="1"
+                  value={String(field.value ?? "")}
+                  onChange={(e) => {
+                    field.onChange(e.target.value ? Number(e.target.value) : 0);
+                  }}
+                  autoComplete="off"
+                  className={cn(
+                    "h-[58px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
@@ -144,21 +161,26 @@ export function EditClassModal({
             name="studentEmails"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel
                   htmlFor="studentEmails"
                   className="text-[14px] font-content text-content font-normal"
                 >
-                  Adresse mail des étudiants
+                  Adresses mail des étudiants
                 </FieldLabel>
                 <Textarea
                   {...field}
                   id="studentEmails"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez les adresses mails étudiants séparées par un point virgule (;)"
-                  className="min-h-[100px] border-input-normal text-base px-5 py-[19px]"
+                  className={cn(
+                    "min-h-[100px] border-input-normal text-base px-5 py-[19px]",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
@@ -167,7 +189,7 @@ export function EditClassModal({
             name="description"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel
                   htmlFor="description"
                   className="text-[14px] font-content text-content font-normal"
@@ -180,9 +202,15 @@ export function EditClassModal({
                   type="text"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez une description (spé, rythme...)"
-                  className="h-[58px] px-5 py-[19px] border-input-normal text-base"
+                  autoComplete="off"
+                  className={cn(
+                    "h-[58px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />

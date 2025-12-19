@@ -3,19 +3,26 @@ import { useTranslations } from "next-intl";
 
 import { handleApiError } from "@/utils/handleApiError.utils";
 import { SubjectService, UpdateSubjectRequest, CreateSubjectResponse } from "@/services/subject.service";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export const useUpdateSubject = (options?: {
   onSuccess?: () => void;
 }) => {
   const t = useTranslations();
   const queryClient = useQueryClient();
+  const { currentOrganizationId } = useCurrentOrganization();
 
   return useMutation<CreateSubjectResponse, Error, { id: string; data: UpdateSubjectRequest }>({
-    mutationFn: ({ id, data }) => SubjectService.updateSubject(id, data),
-    onSuccess: (_, variables) => {
-      // Invalidate subjects queries - we'll need to get classId from the data
-      queryClient.invalidateQueries({ queryKey: ["subjects"] });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+    mutationFn: ({ id, data }) => {
+      if (!currentOrganizationId) {
+        throw new Error("Organization ID is required");
+      }
+      return SubjectService.updateSubject(id, currentOrganizationId, data);
+    },
+    onSuccess: async (_, variables) => {
+      await queryClient.invalidateQueries({ queryKey: ["subjects"] });
+      await queryClient.invalidateQueries({ queryKey: ["classes"] });
+      await queryClient.refetchQueries({ queryKey: ["subjects"] });
       options?.onSuccess?.();
     },
     onError: (error) => {

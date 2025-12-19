@@ -2,8 +2,9 @@
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { MoveUpRight, Info } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { useState } from "react";
@@ -54,7 +55,7 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
                                 <FormLabel>Nom de la matière</FormLabel>
                                 <FormControl>
                                     <Input
-                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)] text-content/30"
+                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)]"
                                         placeholder="Entrez le nom de la matière"
                                         {...field}
                                     />
@@ -71,7 +72,7 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
                                 <FormLabel>Nom de l&apos;intervenant</FormLabel>
                                 <FormControl>
                                     <Input
-                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)] text-content/30"
+                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)]"
                                         placeholder="Entrez le nom de l&apos;intervenant"
                                         {...field}
                                     />
@@ -92,7 +93,7 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
                                 <FormControl>
                                     <Input
                                         type="email"
-                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)] text-content/30"
+                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)]"
                                         placeholder="Entrez l&apos;email de l&apos;intervenant"
                                         {...field}
                                     />
@@ -106,39 +107,73 @@ export default function SubjectForm({ onSubmit, defaultValues, loading = false, 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField
                         control={formMethods.control}
-                        name="lastCourseDate"
-                        render={({ field }) => (
-                            <FormItem className="space-y-[10px]">
-                                <FormLabel>Date du dernier cours (facultatif)</FormLabel>
-                                <FormControl>
-                                    <Input
-                                        type="date"
-                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)] text-content/30"
-                                        placeholder="JJ/MM/AAAA"
-                                        {...field}
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                        name="firstCourseDate"
+                        render={({ field, fieldState }) => {
+                            // Convert string YYYY-MM-DD to Date object
+                            const parseDate = (dateStr: string | undefined): Date | null => {
+                                if (!dateStr || !dateStr.trim()) return null;
+                                // If already in YYYY-MM-DD format
+                                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                                    const [year, month, day] = dateStr.split("-").map(Number);
+                                    return new Date(year, month - 1, day);
+                                }
+                                return null;
+                            };
+
+                            return (
+                                <FormItem className="space-y-[10px]">
+                                    <FormLabel>Date du premier cours (facultatif)</FormLabel>
+                                    <FormControl>
+                                        <DatePicker
+                                            selectedDate={parseDate(field.value)}
+                                            onChange={(date) => {
+                                                field.onChange(date ? date.toISOString().split("T")[0] : "");
+                                            }}
+                                            placeholder="JJ/MM/AAAA"
+                                            error={fieldState.invalid}
+                                            onBlur={field.onBlur}
+                                            name={field.name}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            );
+                        }}
                     />
                     <FormField
                         control={formMethods.control}
-                        name="firstCourseDate"
-                        render={({ field }) => (
-                            <FormItem className="space-y-[10px]">
-                                <FormLabel>Date du premier cours (facultatif)</FormLabel>
-                                <FormControl>
-                                    <Input
-                                        type="date"
-                                        className="w-[300px] h-[49px] rounded-[8px] border border-[var(--gris-15,#E0E0E0)] text-content/30"
-                                        placeholder="JJ/MM/AAAA"
-                                        {...field}
-                                    />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
+                        name="lastCourseDate"
+                        render={({ field, fieldState }) => {
+                            // Convert string YYYY-MM-DD to Date object
+                            const parseDate = (dateStr: string | undefined): Date | null => {
+                                if (!dateStr || !dateStr.trim()) return null;
+                                // If already in YYYY-MM-DD format
+                                if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                                    const [year, month, day] = dateStr.split("-").map(Number);
+                                    return new Date(year, month - 1, day);
+                                }
+                                return null;
+                            };
+
+                            return (
+                                <FormItem className="space-y-[10px]">
+                                    <FormLabel>Date du dernier cours (facultatif)</FormLabel>
+                                    <FormControl>
+                                        <DatePicker
+                                            selectedDate={parseDate(field.value)}
+                                            onChange={(date) => {
+                                                field.onChange(date ? date.toISOString().split("T")[0] : "");
+                                            }}
+                                            placeholder="JJ/MM/AAAA"
+                                            error={fieldState.invalid}
+                                            onBlur={field.onBlur}
+                                            name={field.name}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            );
+                        }}
                     />
                 </div>
 

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { MoveUpLeft } from "lucide-react";
+import toast from "react-hot-toast";
+import { useQueries } from "@tanstack/react-query";
 import { ClassDetails, ClassSubjectDetails, Class } from "@/types/class";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
 import { useClassById } from "@/hooks/classes/useClassById";
@@ -16,12 +18,9 @@ import {
   DeleteSubjectModal,
   FormTypeModal,
 } from "@/components/modals";
+import { QuizTemplatePairModal } from "@/components/modals/subjects/QuizTemplatePairModal";
 import { useModal } from "@/hooks/useModal";
 import { SubjectModalFormData } from "@/components/forms/schemas/subjectModalSchema";
-import {
-  mapSubjectModalToCreateRequest,
-  mapSubjectModalToUpdateRequest,
-} from "@/utils/subjectMapper.utils";
 import {
   useCreateSubject,
   useUpdateSubject,
@@ -29,8 +28,17 @@ import {
   useChooseForm,
   useModifyForm,
   useFormTypes,
+  useSubjectsByClass,
 } from "@/hooks/subjects";
-import { classToClassDetails } from "@/utils/classMapper.utils";
+import {
+  useAssignQuizPair,
+  useReassignQuizPair,
+  useQuizzesBySubject,
+  useSendQuiz,
+  useRemindQuiz,
+} from "@/hooks/quiz";
+import { QuizService } from "@/services/quiz.service";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export default function ClassDetailPage() {
   const params = useParams();
@@ -39,14 +47,38 @@ export default function ClassDetailPage() {
   const { data: activeSubscription } = useActiveSubscription();
 
   const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
+  const { data: subjectsData, isLoading: loadingSubjects, refetch: refetchSubjects } = useSubjectsByClass(classId);
+  const { currentOrganizationId } = useCurrentOrganization();
   
-  const classDetails: ClassDetails | null = classResponse?.data 
-    ? classToClassDetails(classResponse.data as unknown as Class)
-    : null;
+  // Backend returns ClassDetails without subjects (subjects are retrieved separately)
+  // This follows clean architecture: separation of concerns between Class and Subject modules
+  const classDetails: ClassDetails | null = classResponse?.data || null;
   
-  const [filteredSubjects, setFilteredSubjects] = useState<
-    ClassSubjectDetails[]
-  >([]);
+  // Subjects are retrieved from dedicated endpoint (GetSubjectsByClass)
+  // The service already extracts the subjects array from the response
+  const subjects: ClassSubjectDetails[] = subjectsData || [];
+  
+  // Fetch quizzes for all subjects in parallel
+  const quizzesQueries = useQueries({
+    queries: subjects.map((subject) => ({
+      queryKey: ["quizzes", "subject", subject.id, currentOrganizationId],
+      queryFn: () => QuizService.getQuizzesBySubject(subject.id, currentOrganizationId!),
+      enabled: !!currentOrganizationId && !!subject.id,
+    })),
+  });
+  
+  // Merge quizzes with subjects data
+  const subjectsWithQuizzes: ClassSubjectDetails[] = useMemo(() => {
+    return subjects.map((subject, index) => {
+      const quizzesData = quizzesQueries[index]?.data || [];
+      return {
+        ...subject,
+        quizzes: quizzesData,
+      };
+    });
+  }, [subjects, quizzesQueries]);
+  
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedSubject, setSelectedSubject] =
     useState<ClassSubjectDetails | null>(null);
 
@@ -57,6 +89,7 @@ export default function ClassDetailPage() {
   const editSubjectModal = useModal();
   const deleteSubjectModal = useModal();
   const formTypeModal = useModal();
+  const quizTemplatePairModal = useModal();
 
   const formTypesQuery = useFormTypes();
   const createSubjectMutation = useCreateSubject(classId, {
@@ -66,12 +99,14 @@ export default function ClassDetailPage() {
   });
   const updateSubjectMutation = useUpdateSubject({
     onSuccess: () => {
+      toast.success("Matière modifiée avec succès !");
       editSubjectModal.onClose();
       setSelectedSubject(null);
     },
   });
   const deleteSubjectMutation = useDeleteSubject({
     onSuccess: () => {
+      toast.success("Matière supprimée avec succès !");
       deleteSubjectModal.onClose();
       setSelectedSubject(null);
     },
@@ -88,21 +123,52 @@ export default function ClassDetailPage() {
       setSelectedSubject(null);
     },
   });
+  const assignQuizPairMutation = useAssignQuizPair({
+    onSuccess: () => {
+      toast.success("Duo de questionnaires assigné avec succès !");
+      quizTemplatePairModal.onClose();
+      setSelectedSubject(null);
+      refetchSubjects();
+      // Invalidate all quiz queries to refresh the data
+      quizzesQueries.forEach((query) => {
+        query.refetch();
+      });
+    },
+  });
+  const reassignQuizPairMutation = useReassignQuizPair({
+    onSuccess: () => {
+      toast.success("Duo de questionnaires modifié avec succès !");
+      quizTemplatePairModal.onClose();
+      setSelectedSubject(null);
+      refetchSubjects();
+      // Invalidate all quiz queries to refresh the data
+      quizzesQueries.forEach((query) => {
+        query.refetch();
+      });
+    },
+  });
 
-  const handleSearch = (query: string) => {
-    if (!classDetails) return;
+  // Filter subjects based on search query
+  // This will automatically update when subjects change
+  const filteredSubjects = useMemo(() => {
+    if (!subjectsWithQuizzes || subjectsWithQuizzes.length === 0) return [];
+    
+    if (!searchQuery.trim()) {
+      return subjectsWithQuizzes;
+    }
 
-    const lowerQuery = query.toLowerCase();
-    const filtered = classDetails.subjects.filter((subject) => {
-      const teacherName =
-        `${subject.teacher.firstName} ${subject.teacher.lastName}`.toLowerCase();
+    const lowerQuery = searchQuery.toLowerCase();
+    return subjectsWithQuizzes.filter((subject) => {
+      const teacherName = (subject.instructorName || "").toLowerCase();
       const subjectName = subject.name.toLowerCase();
       return (
         teacherName.includes(lowerQuery) || subjectName.includes(lowerQuery)
       );
     });
+  }, [subjectsWithQuizzes, searchQuery]);
 
-    setFilteredSubjects(filtered);
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
   };
 
   const handleBack = () => {
@@ -115,15 +181,13 @@ export default function ClassDetailPage() {
 
   const handleAddSubjectSubmit = async (data: SubjectModalFormData) => {
     try {
-      // TODO: Create or get teacher first, for now using a temporary ID
-      // In a real app, you'd create the teacher or fetch existing one by email
-      const teacherId = `teacher-${Date.now()}`; // Temporary ID
-
-      const requestData = mapSubjectModalToCreateRequest(
-        data,
-        classId,
-        teacherId
-      );
+      const requestData = {
+        name: data.name,
+        instructorName: data.instructorName?.trim() || null,
+        instructorEmail: data.instructorEmail?.trim() || null,
+        firstCourseDate: data.firstCourseDate || null,
+        lastCourseDate: data.lastCourseDate || null,
+      };
       await createSubjectMutation.mutateAsync(requestData);
     } catch (error) {
       console.error("Error creating subject:", error);
@@ -131,18 +195,38 @@ export default function ClassDetailPage() {
   };
 
   const handleChooseForm = (subjectId: string) => {
-    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    const subject = subjectsWithQuizzes.find((s) => s.id === subjectId);
     if (subject) {
       setSelectedSubject(subject);
-      formTypeModal.onOpen();
+      quizTemplatePairModal.onOpen();
     }
   };
 
   const handleModifyForm = (subjectId: string) => {
-    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    const subject = subjectsWithQuizzes.find((s) => s.id === subjectId);
     if (subject) {
       setSelectedSubject(subject);
-      formTypeModal.onOpen();
+      quizTemplatePairModal.onOpen();
+    }
+  };
+
+  const handleQuizTemplatePairSubmit = (pairId: string) => {
+    if (!selectedSubject) return;
+
+    const isNewForm = !selectedSubject.formType;
+    
+    if (isNewForm) {
+      // Assign new quiz pair
+      assignQuizPairMutation.mutate({
+        subjectId: selectedSubject.id,
+        data: { templatePairId: pairId },
+      });
+    } else {
+      // Modify existing quiz pair
+      reassignQuizPairMutation.mutate({
+        subjectId: selectedSubject.id,
+        data: { templatePairId: pairId },
+      });
     }
   };
 
@@ -165,19 +249,65 @@ export default function ClassDetailPage() {
     }
   };
 
-  const handleCopyLink = (link: string) => {
-    console.log("Link copied:", link);
+  const sendQuizMutation = useSendQuiz({
+    onSuccess: (data) => {
+      toast.success(`Questionnaire envoyé à ${data.sentCount} étudiant(s) !`);
+      refetchSubjects();
+    },
+  });
+
+  const remindQuizMutation = useRemindQuiz({
+    onSuccess: (data) => {
+      toast.success(`Relance envoyée à ${data.remindedCount} étudiant(s) !`);
+      refetchSubjects();
+    },
+  });
+
+  const handleCopyLink = async (quizId: string) => {
+    try {
+      if (!currentOrganizationId) {
+        toast.error("Organization context required");
+        return;
+      }
+      const linkData = await QuizService.getQuizLink(quizId, currentOrganizationId);
+      if (linkData?.publicUrl) {
+        await navigator.clipboard.writeText(linkData.publicUrl);
+        toast.success("Lien copié dans le presse-papier !");
+      }
+    } catch (error) {
+      console.error("Error copying link:", error);
+      toast.error("Erreur lors de la copie du lien");
+    }
   };
 
-  const handleDownloadQR = (qrUrl: string) => {
-    // TODO: Implement QR code download
-    console.log("Download QR code:", qrUrl);
-    window.open(qrUrl, "_blank");
+  const handleDownloadQR = async (quizId: string) => {
+    try {
+      if (!currentOrganizationId) {
+        toast.error("Organization context required");
+        return;
+      }
+      await QuizService.downloadQuizQRCode(quizId, currentOrganizationId);
+      toast.success("QR code téléchargé !");
+    } catch (error) {
+      console.error("Error downloading QR code:", error);
+      toast.error("Erreur lors du téléchargement du QR code");
+    }
   };
 
-  const handleSendReminder = async (subjectId: string, momentId: string) => {
-    // TODO: Call API to send reminder
-    console.log("Send reminder:", { subjectId, momentId });
+  const handleSendReminder = async (quizId: string) => {
+    try {
+      await remindQuizMutation.mutateAsync(quizId);
+    } catch (error) {
+      console.error("Error sending reminder:", error);
+    }
+  };
+
+  const handleSendQuiz = async (quizId: string) => {
+    try {
+      await sendQuizMutation.mutateAsync(quizId);
+    } catch (error) {
+      console.error("Error sending quiz:", error);
+    }
   };
 
   const handleViewFeedback = (subjectId: string, momentId: string) => {
@@ -187,7 +317,7 @@ export default function ClassDetailPage() {
   };
 
   const handleEditSubject = (subjectId: string) => {
-    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    const subject = subjectsWithQuizzes.find((s) => s.id === subjectId);
     if (subject) {
       setSelectedSubject(subject);
       editSubjectModal.onOpen();
@@ -198,10 +328,13 @@ export default function ClassDetailPage() {
     if (!selectedSubject) return;
 
     try {
-      // TODO: Create or get teacher first, for now using existing teacher ID or generate one
-      const teacherId = selectedSubject.teacher.id || `teacher-${Date.now()}`;
-
-      const requestData = mapSubjectModalToUpdateRequest(data, teacherId);
+      const requestData = {
+        name: data.name,
+        instructorName: data.instructorName?.trim() || null,
+        instructorEmail: data.instructorEmail?.trim() || null,
+        firstCourseDate: data.firstCourseDate || null,
+        lastCourseDate: data.lastCourseDate || null,
+      };
       await updateSubjectMutation.mutateAsync({
         id: selectedSubject.id,
         data: requestData,
@@ -212,7 +345,7 @@ export default function ClassDetailPage() {
   };
 
   const handleDeleteSubject = (subjectId: string) => {
-    const subject = classDetails?.subjects.find((s) => s.id === subjectId);
+    const subject = subjectsWithQuizzes.find((s) => s.id === subjectId);
     if (subject) {
       setSelectedSubject(subject);
       deleteSubjectModal.onOpen();
@@ -239,7 +372,9 @@ export default function ClassDetailPage() {
     console.log("Download CSV template");
   };
 
-  if (loading) {
+  const isLoadingQuizzes = quizzesQueries.some((query) => query.isLoading);
+  
+  if (loading || loadingSubjects || isLoadingQuizzes) {
     return (
       <div className="bg-background min-h-screen">
         <div className="px-4 sm:px-[50px] py-6">
@@ -302,7 +437,7 @@ export default function ClassDetailPage() {
           <div className="pb-6">
             <ClassPageHeader
               className={classDetails!.name}
-              studentsCount={classDetails!.studentsCount}
+              studentsCount={classDetails!.student_count || classDetails!.studentsCount || 0}
               onAddSubject={handleAddSubject}
               onSearch={handleSearch}
             />
@@ -403,6 +538,18 @@ export default function ClassDetailPage() {
               formTypeModal.onClose();
               setSelectedSubject(null);
             }}
+          />
+
+          <QuizTemplatePairModal
+            open={quizTemplatePairModal.open}
+            onOpenChange={quizTemplatePairModal.onOpenChange}
+            selectedPairId={null}
+            onSubmit={handleQuizTemplatePairSubmit}
+            onCancel={() => {
+              quizTemplatePairModal.onClose();
+              setSelectedSubject(null);
+            }}
+            isModifyMode={!!selectedSubject?.formType}
           />
         </div>
       </div>

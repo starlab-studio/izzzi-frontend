@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
-import { ClassDetails, Class } from "@/types/class";
+import { ClassDetails, CreateClassRequest, UpdateClassRequest } from "@/types/class";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
@@ -27,9 +27,7 @@ import { useCreateClass } from "@/hooks/classes/useCreateClass";
 import { useClasses } from "@/hooks/classes/useClasses";
 import { useUpdateClass } from "@/hooks/classes/useUpdateClass";
 import { useArchiveClass } from "@/hooks/classes/useArchiveClass";
-import { CreateClassRequest, UpdateClassRequest } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
-import { classToClassDetails } from "@/utils/classMapper.utils";
 
 export default function ClassesPage() {
   const router = useRouter();
@@ -68,8 +66,28 @@ export default function ClassesPage() {
     },
   });
 
-  const classes = (classesData?.data || []).map(classToClassDetails);
-  const archivedClasses = (archivedClassesData?.data || []).map(classToClassDetails);
+  // Backend returns ClassDetails[] format directly - no mapping needed
+  const classes: ClassDetails[] = (classesData?.data || []).map((cls) => ({
+    ...cls,
+    // Legacy fields for backward compatibility
+    studentsCount: cls.student_count,
+    studentEmails: cls.students?.map((s) => s.email) || [],
+    plan: "izzzi" as const,
+    trialEndsAt: null,
+    createdAt: cls.created_at,
+    updatedAt: cls.updated_at,
+  }));
+  
+  const archivedClasses: ClassDetails[] = (archivedClassesData?.data || []).map((cls) => ({
+    ...cls,
+    // Legacy fields for backward compatibility
+    studentsCount: cls.student_count,
+    studentEmails: cls.students?.map((s) => s.email) || [],
+    plan: "izzzi" as const,
+    trialEndsAt: null,
+    createdAt: cls.created_at,
+    updatedAt: cls.updated_at,
+  }));
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<ClassDetails | null>(null);
@@ -116,7 +134,7 @@ export default function ClassesPage() {
 
     const requestData: CreateClassRequest = {
       className: data.name,
-      studentCount: parseInt(data.studentsCount, 10),
+      studentCount: data.studentsCount,
       studentEmails: data.studentEmails,
       description: data.description || undefined,
     };
@@ -128,7 +146,7 @@ export default function ClassesPage() {
 
     const requestData: UpdateClassRequest = {
       className: data.name,
-      studentCount: parseInt(data.studentsCount, 10),
+      studentCount: data.studentsCount,
       studentEmails: data.studentEmails,
       description: data.description || undefined,
     };

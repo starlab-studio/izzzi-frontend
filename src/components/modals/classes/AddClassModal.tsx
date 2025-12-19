@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import CustomButton from "@/components/CustomButton";
-import { classModalSchema, ClassModalFormData } from "@/components/forms/schemas/classModalSchema";
+import { classModalSchema, ClassModalFormData, ClassModalFormInputType } from "@/components/forms/schemas/classModalSchema";
 import { cn } from "@/lib/utils";
 
 interface AddClassModalProps {
@@ -31,11 +31,11 @@ export function AddClassModal({
   className,
   isLoading = false,
 }: AddClassModalProps) {
-  const form = useForm<ClassModalFormData>({
+  const form = useForm<ClassModalFormInputType, unknown, ClassModalFormData>({
     resolver: zodResolver(classModalSchema),
     defaultValues: {
       name: "",
-      studentsCount: "",
+      studentsCount: "" as unknown as number,
       studentEmails: "",
       description: "",
     },
@@ -73,7 +73,7 @@ export function AddClassModal({
             name="name"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel htmlFor="name" className="text-[14px] font-content text-content font-normal">
                   Nom de la classe
                 </FieldLabel>
@@ -83,9 +83,15 @@ export function AddClassModal({
                   type="text"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez le nom de la classe"
-                  className="h-[58px] px-5 py-[19px] border-input-normal text-base"
+                  autoComplete="off"
+                  className={cn(
+                    "h-[58px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
@@ -94,7 +100,7 @@ export function AddClassModal({
             name="studentsCount"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel
                   htmlFor="studentsCount"
                   className="text-[14px] font-content text-content font-normal"
@@ -104,13 +110,24 @@ export function AddClassModal({
                 <Input
                   {...field}
                   id="studentsCount"
-                  type="text"
+                  type="number"
                   inputMode="numeric"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez le nombre d'étudiants"
-                  className="h-[58px] px-5 py-[19px] border-input-normal text-base"
+                  min="1"
+                  value={String(field.value ?? "")}
+                  onChange={(e) => {
+                    field.onChange(e.target.value ? Number(e.target.value) : 0);
+                  }}
+                  autoComplete="off"
+                  className={cn(
+                    "h-[58px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
@@ -119,21 +136,26 @@ export function AddClassModal({
             name="studentEmails"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel
                   htmlFor="studentEmails"
                   className="text-[14px] font-content text-content font-normal"
                 >
-                  Adresse mail des étudiants
+                  Adresses mail des étudiants
                 </FieldLabel>
                 <Textarea
                   {...field}
                   id="studentEmails"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez les adresses mails étudiants séparées par un point virgule (;)"
-                  className="min-h-[100px] border-input-normal text-base px-5 py-[19px]"
+                  className={cn(
+                    "min-h-[100px] border-input-normal text-base px-5 py-[19px]",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
@@ -142,7 +164,7 @@ export function AddClassModal({
             name="description"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel
                   htmlFor="description"
                   className="text-[14px] font-content text-content font-normal"
@@ -155,9 +177,15 @@ export function AddClassModal({
                   type="text"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez une description (spé, rythme...)"
-                  className="h-[58px] px-5 py-[19px] border-input-normal text-base"
+                  autoComplete="off"
+                  className={cn(
+                    "h-[58px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />

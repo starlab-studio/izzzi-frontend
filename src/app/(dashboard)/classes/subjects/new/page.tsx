@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import SubjectForm from "@/components/forms/SubjectForm";
 import { Subject } from "@/types/subject";
@@ -11,19 +11,48 @@ import SubjectCsvImport from "@/components/subjects/SubjectCsvImport";
 import HelpCsvModal from "@/components/subjects/HelpCsvModal";
 import { useCreateSubject } from "@/hooks/subjects/useCreateSubject";
 import { useBulkCreateSubjects } from "@/hooks/subjects/useBulkCreateSubjects";
+import { FormData } from "@/components/forms/schemas/subjectFormSchema";
 
 export default function NewSubjectsPage() {
     const searchParams = useSearchParams();
+    const router = useRouter();
     const classId = searchParams.get("classId") || "mock-class-1";
     const [notice, setNotice] = useState<string | null>(null);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
 
     const { mutate: createOne, isPending: isCreating } = useCreateSubject(classId, {
-        onSuccess: (res) => setNotice(res.success ? "Matière créée (mock)" : res.message || "Erreur"),
+        onSuccess: (res) => {
+            if (res.success) {
+                setNotice("Matière créée avec succès !");
+                // Rediriger vers la page de visualisation des matières après création
+                router.push(`/classes/subjects/${classId}`);
+            } else {
+                setNotice(res.message || "Erreur");
+            }
+        },
     });
 
+    const handleSubmit = (data: FormData) => {
+        // Backend expects: name, description, color, instructorName, instructorEmail, firstCourseDate, lastCourseDate
+        // Dates are already in YYYY-MM-DD format from the date input
+        const requestData = {
+            name: data.name,
+            description: null, // Not in form yet
+            color: undefined, // Will use default
+            instructorName: data.instructorName?.trim() || null,
+            instructorEmail: data.instructorEmail?.trim() || null,
+            firstCourseDate: data.firstCourseDate || null,
+            lastCourseDate: data.lastCourseDate || null,
+        };
+        createOne(requestData);
+    };
+
     const { mutateAsync: bulkCreateAll } = useBulkCreateSubjects(classId, {
-        onSuccess: (_res, rows) => setNotice(`${rows.length} matière(s) créées (mock)`),
+        onSuccess: (_res, rows) => {
+            setNotice(`${rows.length} matière(s) créées (mock)`);
+            // Rediriger vers la page de visualisation des matières après création en masse
+            router.push(`/classes/subjects/${classId}`);
+        },
     });
 
     const handleBulkCreate = async (rows: Subject[]) => {
@@ -85,7 +114,7 @@ export default function NewSubjectsPage() {
                 <CardTitle className="font-title text-lg text-content">Ajouter les matières une par une.</CardTitle>
             </CardHeader>
             <CardContent>
-                <SubjectForm onSubmit={createOne} loading={isCreating} />
+                <SubjectForm onSubmit={handleSubmit} loading={isCreating} />
                 {notice && (
                 <div className="mt-4 p-3 rounded-md border border-input-normal bg-background-muted font-content text-sm text-content">
                     {notice}

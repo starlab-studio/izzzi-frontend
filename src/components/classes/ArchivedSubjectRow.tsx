@@ -54,13 +54,13 @@ export function ArchivedSubjectRow({
                 <div className="flex items-end gap-2">
                   <p className="font-content text-sm text-content">{subject.name}</p>
                   <p className="font-semibold text-[10px] text-content">
-                    {subject.teacher.firstName} {subject.teacher.lastName}
+                    {subject.instructorName || "-"}
                   </p>
                 </div>
                 <div className="flex items-center gap-1 font-content text-[10px] text-content">
-                  <span>{formatDate(subject.startDate)}</span>
+                  <span>{subject.firstCourseDate ? formatDate(subject.firstCourseDate) : "-"}</span>
                   <span>-</span>
-                  <span>{formatDate(subject.endDate)}</span>
+                  <span>{subject.lastCourseDate ? formatDate(subject.lastCourseDate) : "-"}</span>
                 </div>
               </div>
             </td>
