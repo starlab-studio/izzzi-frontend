@@ -101,18 +101,49 @@ export default function QuizPublicPage() {
     if (!quiz || !quiz.template?.questions) return;
 
     // Vérifier les questions requises
-    const requiredQuestions = quiz.template.questions.filter((q) => q.validationRules?.required);
-    const missingRequired = requiredQuestions.some((q) => {
-      const response = responses[q.id];
-      if (!response) return true;
-      if (q.type === "stars" && !response.valueNumber) return true;
-      if (q.type === "radio" && !response.valueText) return true;
-      if (q.type === "checkbox" && (!response.valueJson || (Array.isArray(response.valueJson) && response.valueJson.length === 0))) return true;
-      if (q.type === "textarea" && !response.valueText) return true;
-      return false;
+    const requiredQuestions = quiz.template.questions.filter((q) => q.validationRules?.required === true);
+    const missingQuestions: string[] = [];
+    
+    requiredQuestions.forEach((q) => {
+      // Essayer de trouver la réponse avec l'ID en string ou number
+      const questionIdStr = String(q.id);
+      const response = responses[q.id] || responses[questionIdStr] || (typeof q.id === 'number' ? responses[String(q.id)] : null);
+      
+      if (!response) {
+        missingQuestions.push(q.text);
+        return;
+      }
+      
+      let isValid = true;
+      
+      if (q.type === "stars") {
+        // Pour les étoiles, vérifier que valueNumber existe et est > 0
+        if (response.valueNumber === undefined || response.valueNumber === null || response.valueNumber === 0) {
+          isValid = false;
+        }
+      } else if (q.type === "radio") {
+        // Pour les radio, vérifier que valueText existe et n'est pas vide
+        if (!response.valueText || response.valueText.trim().length === 0) {
+          isValid = false;
+        }
+      } else if (q.type === "checkbox") {
+        // Pour les checkbox, vérifier qu'au moins une option est sélectionnée
+        if (!response.valueJson || !Array.isArray(response.valueJson) || response.valueJson.length === 0) {
+          isValid = false;
+        }
+      } else if (q.type === "textarea") {
+        // Pour les textarea, vérifier que valueText existe et n'est pas vide (après trim)
+        if (!response.valueText || response.valueText.trim().length === 0) {
+          isValid = false;
+        }
+      }
+      
+      if (!isValid) {
+        missingQuestions.push(q.text);
+      }
     });
 
-    if (missingRequired) {
+    if (missingQuestions.length > 0) {
       toast.error("Veuillez répondre à toutes les questions obligatoires.");
       return;
     }
@@ -295,7 +326,36 @@ export default function QuizPublicPage() {
                   );
                 }
 
-                return null;
+                // Stars question (if not first question)
+                if (question.type === "stars") {
+                  return (
+                    <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
+                      <div className="flex flex-col gap-[22px]">
+                        <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+                        <StarRating
+                          value={responses[question.id]?.valueNumber || 0}
+                          onChange={(value) => handleRatingChange(question.id, value)}
+                          maxStars={5}
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+
+                // Fallback: afficher les questions non reconnues avec un textarea
+                return (
+                  <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
+                    <div className="flex flex-col gap-[22px]">
+                      <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+                      <Textarea
+                        value={responses[question.id]?.valueText || ""}
+                        onChange={(e) => handleTextChange(question.id, e.target.value)}
+                        placeholder="Votre réponse..."
+                        className="h-[110px]"
+                      />
+                    </div>
+                  </div>
+                );
               })}
 
               <CustomButton
