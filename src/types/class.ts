@@ -44,6 +44,7 @@ export interface ClassSubjectDetails {
     publicUrl: string | null;
     qrCodeUrl: string | null;
     responseCount?: number;
+    hasBeenSent?: boolean; // Indique si le quiz a été envoyé aux étudiants
   }>;
 }
 

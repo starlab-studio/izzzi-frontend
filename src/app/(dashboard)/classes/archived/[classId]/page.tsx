@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQueries } from "@tanstack/react-query";
 
@@ -22,14 +22,16 @@ export default function ArchivedClassDetailPage() {
   const { currentOrganizationId } = useCurrentOrganization();
 
   const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
-  const { data: subjectsData, isLoading: loadingSubjects, refetch: refetchSubjects } = useSubjectsByClass(classId);
+  const { data: subjectsData, isLoading: loadingSubjects } = useSubjectsByClass(classId);
   
   const classDetails: ClassDetails | null = classResponse?.data || null;
   
-  const subjects: ClassSubjectDetails[] = subjectsData || [];
+  const subjectsMemoized = useMemo(() => {
+    return subjectsData || [];
+  }, [subjectsData]);
 
   const quizzesQueries = useQueries({
-    queries: subjects.map((subject) => ({
+    queries: subjectsMemoized.map((subject) => ({
       queryKey: ["quizzes", "subject", subject.id, currentOrganizationId],
       queryFn: () => QuizService.getQuizzesBySubject(subject.id, currentOrganizationId!),
       enabled: !!currentOrganizationId && !!subject.id,
@@ -37,21 +39,21 @@ export default function ArchivedClassDetailPage() {
   });
 
   const subjectsWithQuizzes: ClassSubjectDetails[] = useMemo(() => {
-    return subjects.map((subject, index) => {
+    return subjectsMemoized.map((subject, index) => {
       const quizzesData = quizzesQueries[index]?.data || [];
       return {
         ...subject,
         quizzes: quizzesData,
       };
     });
-  }, [subjects, quizzesQueries]);
+  }, [subjectsMemoized, quizzesQueries]);
 
 
   const handleBack = () => {
     router.push("/classes?tab=archived");
   };
 
-  const handleCopyLink = (link: string) => {
+  const handleCopyLink = () => {
     // Handler for copy link action
   };
 

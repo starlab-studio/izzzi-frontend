@@ -8,9 +8,7 @@ export async function POST(
   const { quizId } = await params;
   const { searchParams } = new URL(request.url);
   const organizationId = searchParams.get("organizationId");
-  const body = await request.json();
   
-  // Build endpoint with query params if organizationId is provided
   const endpoint = organizationId
     ? `/quizzes/${quizId}/remind?organizationId=${organizationId}`
     : `/quizzes/${quizId}/remind`;
@@ -19,7 +17,6 @@ export async function POST(
     method: "POST",
     endpoint,
     request,
-    body,
   });
 }
 

@@ -40,17 +40,17 @@ export default function ClassesPage() {
   const { data: classesData, isLoading: loading } = useClasses(false); // Active classes
   const { data: archivedClassesData, isLoading: loadingArchived } = useClasses(true); // Archived classes
 
-  const { mutate: createClass, isPending: isCreatingClass } = useCreateClass({
+  const { mutate: createClass } = useCreateClass({
     onSuccess: (response) => {
       if (response.success && response.data) {
         toast.success("Classe créée avec succès !");
         addClassModal.onClose();
-        router.push(`/classes/subjects/new?classId=${response.data.id}`);
+        router.push(`/classes/subjects/${response.data.id}/new`);
       }
     },
   });
 
-  const { mutate: updateClass, isPending: isUpdatingClass } = useUpdateClass({
+  const { mutate: updateClass } = useUpdateClass({
     onSuccess: () => {
       toast.success("Classe modifiée avec succès !");
       editClassModal.onClose();
@@ -58,7 +58,7 @@ export default function ClassesPage() {
     },
   });
 
-  const { mutate: archiveClass, isPending: isArchivingClass } = useArchiveClass({
+  const { mutate: archiveClass } = useArchiveClass({
     onSuccess: () => {
       toast.success("Classe archivée avec succès !");
       archiveClassModal.onClose();
@@ -66,10 +66,8 @@ export default function ClassesPage() {
     },
   });
 
-  // Backend returns ClassDetails[] format directly - no mapping needed
   const classes: ClassDetails[] = (classesData?.data || []).map((cls) => ({
     ...cls,
-    // Legacy fields for backward compatibility
     studentsCount: cls.student_count,
     studentEmails: cls.students?.map((s) => s.email) || [],
     plan: "izzzi" as const,
@@ -80,7 +78,6 @@ export default function ClassesPage() {
   
   const archivedClasses: ClassDetails[] = (archivedClassesData?.data || []).map((cls) => ({
     ...cls,
-    // Legacy fields for backward compatibility
     studentsCount: cls.student_count,
     studentEmails: cls.students?.map((s) => s.email) || [],
     plan: "izzzi" as const,
@@ -198,7 +195,6 @@ export default function ClassesPage() {
 
   const hasAnyClasses = classes.length > 0 || archivedClasses.length > 0;
 
-  // Première connexion / aucune classe créée : on affiche la page vide plein écran
   if (!loading && !hasAnyClasses && activeTab === "active") {
     return (
       <RoleGuard allowedRoles={["admin", "learning_manager"]}>

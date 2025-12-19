@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { MoveUpRight } from "lucide-react";
 
 interface ClassesEmptyStateProps {
   activeTab: "active" | "archived";
@@ -28,9 +28,9 @@ export function ClassesEmptyState({
         {activeTab === "active" && onCreateClass && (
           <Button
             onClick={onCreateClass}
-            className="flex items-center gap-2 bg-secondary-dark hover:bg-secondary-dark/90"
+            className="flex items-center text-content py-4 px-10 gap-2 bg-secondary-dark hover:bg-secondary-dark/90"
           >
-            <Plus className="w-4 h-4" />
+            <MoveUpRight className="w-4 h-4" />
             Créer ma première classe
           </Button>
         )}

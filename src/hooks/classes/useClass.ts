@@ -5,14 +5,22 @@ import { useTranslations } from "next-intl";
 import { handleApiError } from "@/utils/handleApiError.utils";
 import { ClassService } from "@/services/class.service";
 import { ClassDetails } from "@/types/class";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export const useClass = (id: string, enabled = true) => {
   const t = useTranslations();
+  const { currentOrganizationId } = useCurrentOrganization();
 
-  const query = useQuery<ClassDetails>({
-    queryKey: ["classes", id],
-    queryFn: () => ClassService.getClassById(id),
-    enabled: enabled && !!id,
+  const query = useQuery<{ success: boolean; data: ClassDetails }, Error, ClassDetails>({
+    queryKey: ["classes", id, currentOrganizationId],
+    queryFn: () => {
+      if (!currentOrganizationId) {
+        throw new Error("Organization ID is required");
+      }
+      return ClassService.getClassById(id, currentOrganizationId);
+    },
+    select: (response) => response.data,
+    enabled: enabled && !!id && !!currentOrganizationId,
   });
 
   useEffect(() => {

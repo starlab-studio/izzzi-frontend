@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Table, type Column } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { ClassSubjectDetails } from "@/types/class";
-import { MoveUpRight, Plus, ArrowUpLeft, ArrowRight } from "lucide-react";
+import { MoveUpRight, Plus, ArrowUpLeft } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { useSubjectsByClass } from "@/hooks/subjects/useSubjectsByClass";
 import { useClassById } from "@/hooks/classes/useClassById";
@@ -66,10 +66,9 @@ export default function SubjectsPage() {
     },
   });
 
-  const handleEdit = async (row: EditableSubject, index: number) => {
+  const handleEdit = async (row: EditableSubject) => {
     if (!row.id) return;
 
-    // Dates are already in YYYY-MM-DD format from the table
     const requestData = {
       name: row.name,
       instructorName: row.instructorName?.trim() || null,
@@ -125,7 +124,7 @@ export default function SubjectsPage() {
 
   const handleBackToUploads = () => {
     if (classId) {
-      router.push(`/classes/subjects/new?classId=${classId}`);
+      router.push(`/classes/subjects/${classId}/new`);
     } else {
       router.push("/classes");
     }
@@ -148,12 +147,11 @@ export default function SubjectsPage() {
 
     try {
       await bulkCreateSubjectsMutation.mutateAsync(subjects);
-    } catch (error) {
+    } catch {
       // Error is already handled by the hook
     }
   }, [classId, bulkCreateSubjectsMutation]);
 
-  // Use refs to keep stable references
   const mutationRef = useRef(bulkCreateSubjectsMutation);
   const classIdRef = useRef(classId);
   
@@ -162,7 +160,6 @@ export default function SubjectsPage() {
     classIdRef.current = classId;
   }, [bulkCreateSubjectsMutation, classId]);
 
-  // Listen for CSV import event from modal
   useEffect(() => {
     const handleCsvImport = async (event: Event) => {
       const customEvent = event as CustomEvent<Subject[]>;
@@ -193,7 +190,6 @@ export default function SubjectsPage() {
         console.log("Import completed successfully");
       } catch (error) {
         console.error("Error importing subjects:", error);
-        // Error is already handled by the hook
       }
     };
 
@@ -203,7 +199,7 @@ export default function SubjectsPage() {
       console.log("Removing csv-subjects-imported event listener");
       window.removeEventListener('csv-subjects-imported', handleCsvImport);
     };
-  }, []); // Empty deps - listener is always active, refs are updated separately
+  }, [classId]); 
 
   type EditableSubject = ClassSubjectDetails;
   const editableSubjects: EditableSubject[] = subjects;
@@ -260,7 +256,7 @@ export default function SubjectsPage() {
                 Classe non trouvée
               </h1>
               <p className="text-sm text-muted-foreground font-content mb-6">
-                La classe que vous recherchez n'existe pas ou a été supprimée.
+                La classe que vous recherchez n&apos;existe pas ou a été supprimée.
               </p>
               <Button
                 onClick={() => router.push("/classes")}

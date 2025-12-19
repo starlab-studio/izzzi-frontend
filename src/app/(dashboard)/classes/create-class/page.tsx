@@ -17,7 +17,7 @@ export default function CreateClassPage() {
     onSuccess: (response) => {
       if (response.success && response.data) {
         toast.success("Classe créée avec succès !");
-        router.push(`/classes/subjects/new?classId=${response.data.id}`);
+        router.push(`/classes/subjects/${response.data.id}/new`);
       }
     },
   });

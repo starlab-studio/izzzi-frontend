@@ -1,4 +1,4 @@
-import { httpClientPrivate } from "../clients";
+import { httpClientPrivate } from "@/lib/axios/clients";
 import { Class } from "@/types/class";
 
 export const classService = {

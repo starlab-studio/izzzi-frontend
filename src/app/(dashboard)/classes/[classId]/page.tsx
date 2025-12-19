@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { MoveUpLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { useQueries } from "@tanstack/react-query";
-import { ClassDetails, ClassSubjectDetails, Class } from "@/types/class";
+import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
 import { useClassById } from "@/hooks/classes/useClassById";
 import { Spinner } from "@/components/ui";
@@ -34,9 +34,8 @@ import {
 import {
   useAssignQuizPair,
   useReassignQuizPair,
-  useQuizzesBySubject,
-  useSendQuiz,
   useRemindQuiz,
+  useSendQuiz,
 } from "@/hooks/quiz";
 import { QuizService } from "@/services/quiz.service";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -53,17 +52,15 @@ export default function ClassDetailPage() {
   const { data: subjectsData, isLoading: loadingSubjects, refetch: refetchSubjects } = useSubjectsByClass(classId);
   const { currentOrganizationId } = useCurrentOrganization();
   
-  // Backend returns ClassDetails without subjects (subjects are retrieved separately)
   // This follows clean architecture: separation of concerns between Class and Subject modules
   const classDetails: ClassDetails | null = classResponse?.data || null;
   
-  // Subjects are retrieved from dedicated endpoint (GetSubjectsByClass)
-  // The service already extracts the subjects array from the response
-  const subjects: ClassSubjectDetails[] = subjectsData || [];
+  const subjectsMemoized = useMemo(() => {
+    return subjectsData || [];
+  }, [subjectsData]);
   
-  // Fetch quizzes for all subjects in parallel
   const quizzesQueries = useQueries({
-    queries: subjects.map((subject) => ({
+    queries: subjectsMemoized.map((subject) => ({
       queryKey: ["quizzes", "subject", subject.id, currentOrganizationId],
       queryFn: () => QuizService.getQuizzesBySubject(subject.id, currentOrganizationId!),
       enabled: !!currentOrganizationId && !!subject.id,
@@ -72,14 +69,14 @@ export default function ClassDetailPage() {
   
   // Merge quizzes with subjects data
   const subjectsWithQuizzes: ClassSubjectDetails[] = useMemo(() => {
-    return subjects.map((subject, index) => {
+    return subjectsMemoized.map((subject, index) => {
       const quizzesData = quizzesQueries[index]?.data || [];
       return {
         ...subject,
         quizzes: quizzesData,
       };
     });
-  }, [subjects, quizzesQueries]);
+  }, [subjectsMemoized, quizzesQueries]);
   
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedSubject, setSelectedSubject] =
@@ -140,7 +137,6 @@ export default function ClassDetailPage() {
       quizTemplatePairModal.onClose();
       setSelectedSubject(null);
       refetchSubjects();
-      // Invalidate all quiz queries to refresh the data
       quizzesQueries.forEach((query) => {
         query.refetch();
       });
@@ -152,15 +148,12 @@ export default function ClassDetailPage() {
       quizTemplatePairModal.onClose();
       setSelectedSubject(null);
       refetchSubjects();
-      // Invalidate all quiz queries to refresh the data
       quizzesQueries.forEach((query) => {
         query.refetch();
       });
     },
   });
 
-  // Filter subjects based on search query
-  // This will automatically update when subjects change
   const filteredSubjects = useMemo(() => {
     if (!subjectsWithQuizzes || subjectsWithQuizzes.length === 0) return [];
     
@@ -227,13 +220,11 @@ export default function ClassDetailPage() {
     const isNewForm = !selectedSubject.formType;
     
     if (isNewForm) {
-      // Assign new quiz pair
       assignQuizPairMutation.mutate({
         subjectId: selectedSubject.id,
         data: { templatePairId: pairId },
       });
     } else {
-      // Modify existing quiz pair
       reassignQuizPairMutation.mutate({
         subjectId: selectedSubject.id,
         data: { templatePairId: pairId },
@@ -262,14 +253,26 @@ export default function ClassDetailPage() {
 
   const sendQuizMutation = useSendQuiz({
     onSuccess: (data) => {
-      toast.success(`Questionnaire envoyé à ${data.sentCount} étudiant(s) !`);
+      if (data.sentCount > 0) {
+        toast.success(`Questionnaire envoyé à ${data.sentCount} étudiant(s) !`);
+      } else if (data.alreadySentCount > 0) {
+        toast(`Le questionnaire a déjà été envoyé à ${data.alreadySentCount} étudiant(s).`, { icon: "ℹ️" });
+      } else {
+        toast("Aucun étudiant n'a pu recevoir le questionnaire.", { icon: "ℹ️" });
+      }
       refetchSubjects();
     },
   });
 
   const remindQuizMutation = useRemindQuiz({
     onSuccess: (data) => {
-      toast.success(`Relance envoyée à ${data.remindedCount} étudiant(s) !`);
+      if (data.remindedCount > 0) {
+        toast.success(`Relance envoyée à ${data.remindedCount} étudiant(s) !`);
+      } else if (data.message) {
+        toast(data.message, { icon: "ℹ️" });
+      } else {
+        toast("Aucun étudiant à relancer.", { icon: "ℹ️" });
+      }
       refetchSubjects();
     },
   });
@@ -305,14 +308,6 @@ export default function ClassDetailPage() {
     }
   };
 
-  const handleSendReminder = async (quizId: string) => {
-    try {
-      await remindQuizMutation.mutateAsync(quizId);
-    } catch (error) {
-      console.error("Error sending reminder:", error);
-    }
-  };
-
   const handleSendQuiz = async (quizId: string) => {
     try {
       await sendQuizMutation.mutateAsync(quizId);
@@ -320,6 +315,15 @@ export default function ClassDetailPage() {
       console.error("Error sending quiz:", error);
     }
   };
+
+  const handleRemindQuiz = async (quizId: string) => {
+    try {
+      await remindQuizMutation.mutateAsync(quizId);
+    } catch (error) {
+      console.error("Error sending reminder:", error);
+    }
+  };
+
 
   const handleViewFeedback = (subjectId: string, momentId: string) => {
     // TODO: Navigate to feedback page
@@ -386,7 +390,7 @@ export default function ClassDetailPage() {
 
     try {
       await bulkCreateSubjectsMutation.mutateAsync(subjects);
-    } catch (error) {
+    } catch {
       // Error is already handled by the hook
     }
   }, [classId, bulkCreateSubjectsMutation]);
@@ -506,7 +510,8 @@ export default function ClassDetailPage() {
                         onModifyForm={handleModifyForm}
                         onCopyLink={handleCopyLink}
                         onDownloadQR={handleDownloadQR}
-                        onSendReminder={handleSendReminder}
+                        onSendQuiz={handleSendQuiz}
+                        onRemindQuiz={handleRemindQuiz}
                         onViewFeedback={handleViewFeedback}
                         onEditSubject={handleEditSubject}
                         onDeleteSubject={handleDeleteSubject}

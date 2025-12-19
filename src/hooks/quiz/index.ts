@@ -1,4 +1,3 @@
-export { useQuizBySlug } from './useQuiz';
 export { useCreateQuiz, useUpdateQuiz, useDeleteQuiz, useSubmitQuiz } from './useQuizMutations';
 export { useQuizTemplatePairs } from './useQuizTemplatePairs';
 export { useQuizTemplate } from './useQuizTemplate';

@@ -2,7 +2,7 @@
 
 import { ClassSubjectDetails } from "@/types/class";
 import { Button } from "@/components/ui/button";
-import { Clock, Check, Pencil, Trash2, Download, RotateCcw, Copy, ChevronRight, MoveUpRight } from "lucide-react";
+import { Clock, Check, Pencil, Trash2, Download, RotateCcw, Copy, ChevronRight, MoveUpRight, Send } from "lucide-react";
 import { useState } from "react";
 
 interface SubjectRowProps {
@@ -12,7 +12,8 @@ interface SubjectRowProps {
   onModifyForm: (subjectId: string) => void;
   onCopyLink: (quizId: string) => void;
   onDownloadQR: (quizId: string) => void;
-  onSendReminder: (quizId: string) => void;
+  onSendQuiz: (quizId: string) => void;
+  onRemindQuiz: (quizId: string) => void;
   onViewFeedback: (subjectId: string, momentId: string) => void;
   onEditSubject: (subjectId: string) => void;
   onDeleteSubject: (subjectId: string) => void;
@@ -25,7 +26,8 @@ export function SubjectRow({
   onModifyForm,
   onCopyLink,
   onDownloadQR,
-  onSendReminder,
+  onSendQuiz,
+  onRemindQuiz,
   onViewFeedback,
   onEditSubject,
   onDeleteSubject,
@@ -191,18 +193,27 @@ export function SubjectRow({
               </button>
 
               <div className="flex flex-col gap-2.5">
-                <button
-                  onClick={() => {
-                    onSendReminder(quiz.id);
-                  }}
-                  disabled={!quiz.responseCount || quiz.responseCount === 0}
-                  className={`flex items-center gap-2 text-content font-content text-xs underline hover:no-underline ${
-                    !quiz.responseCount || quiz.responseCount === 0 ? "opacity-30 cursor-not-allowed" : ""
-                  }`}
-                >
-                  Relancer les étudiants
-                  <RotateCcw className="w-3.5 h-3.5" />
-                </button>
+                {quiz.hasBeenSent ? (
+                  <button
+                    onClick={() => {
+                      onRemindQuiz(quiz.id);
+                    }}
+                    className="flex items-center gap-2 text-content font-content text-xs underline hover:no-underline"
+                  >
+                    Relancer les étudiants
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      onSendQuiz(quiz.id);
+                    }}
+                    className="flex items-center gap-2 text-content font-content text-xs underline hover:no-underline"
+                  >
+                    Envoyer aux étudiants
+                    <Send className="w-3.5 h-3.5" />
+                  </button>
+                )}
 
                 <div className="flex flex-col gap-0.5">
                   <button

@@ -5,13 +5,13 @@ import { handleApiError } from "@/utils/handleApiError.utils";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export const useRemindQuiz = (options?: {
-  onSuccess?: (data: { remindedCount: number; alreadyRespondedCount: number }) => void;
+  onSuccess?: (data: { remindedCount: number; alreadyRespondedCount: number; message?: string }) => void;
 }) => {
   const t = useTranslations();
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
-  return useMutation<{ remindedCount: number; alreadyRespondedCount: number }, Error, string>({
+  return useMutation<{ remindedCount: number; alreadyRespondedCount: number; message?: string }, Error, string>({
     mutationFn: (quizId: string) => {
       if (!currentOrganizationId) {
         throw new Error("Organization ID is required");

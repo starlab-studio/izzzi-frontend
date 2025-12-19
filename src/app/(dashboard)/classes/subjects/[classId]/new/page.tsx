@@ -2,21 +2,22 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import SubjectForm from "@/components/forms/SubjectForm";
-import { Subject } from "@/types/subject";
-import { ArrowUpLeft } from "lucide-react";
-import SubjectCsvImport from "@/components/subjects/SubjectCsvImport";
+import { ArrowUpLeft, Upload, Download } from "lucide-react";
 import { HowItWorksModal } from "@/components/modals/subjects/HowItWorksModal";
 import { useCreateSubject } from "@/hooks/subjects/useCreateSubject";
 import { useBulkCreateSubjects } from "@/hooks/subjects/useBulkCreateSubjects";
 import { FormData } from "@/components/forms/schemas/subjectFormSchema";
+import { parseSubjectsCSV, validateSubjects, downloadCsvTemplate } from "@/lib/csv/subjects";
+import CustomButton from "@/components/CustomButton";
+import toast from "react-hot-toast";
 
 export default function NewSubjectsPage() {
-    const searchParams = useSearchParams();
+    const params = useParams();
     const router = useRouter();
-    const classId = searchParams.get("classId") || "mock-class-1";
+    const classId = params.classId as string;
     const [notice, setNotice] = useState<string | null>(null);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
 
@@ -24,7 +25,6 @@ export default function NewSubjectsPage() {
         onSuccess: (res) => {
             if (res.success) {
                 setNotice("Matière créée avec succès !");
-                // Rediriger vers la page de visualisation des matières après création
                 router.push(`/classes/subjects/${classId}`);
             } else {
                 setNotice(res.message || "Erreur");
@@ -33,12 +33,10 @@ export default function NewSubjectsPage() {
     });
 
     const handleSubmit = (data: FormData) => {
-        // Backend expects: name, description, color, instructorName, instructorEmail, firstCourseDate, lastCourseDate
-        // Dates are already in YYYY-MM-DD format from the date input
         const requestData = {
             name: data.name,
-            description: null, // Not in form yet
-            color: undefined, // Will use default
+            description: null,
+            color: undefined,
             instructorName: data.instructorName?.trim() || null,
             instructorEmail: data.instructorEmail?.trim() || null,
             firstCourseDate: data.firstCourseDate || null,
@@ -47,16 +45,56 @@ export default function NewSubjectsPage() {
         createOne(requestData);
     };
 
-    const { mutateAsync: bulkCreateAll } = useBulkCreateSubjects(classId, {
+    const bulkCreateSubjectsMutation = useBulkCreateSubjects(classId, {
         onSuccess: (_res, rows) => {
-            setNotice(`${rows.length} matière(s) créées (mock)`);
-            // Rediriger vers la page de visualisation des matières après création en masse
+            setNotice(`${rows.length} matière(s) créées avec succès !`);
             router.push(`/classes/subjects/${classId}`);
         },
     });
 
-    const handleBulkCreate = async (rows: Subject[]) => {
-        await bulkCreateAll(rows);
+    const handleDownloadTemplate = () => {
+        downloadCsvTemplate();
+    };
+
+    const handleImportCSV = () => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".csv";
+        input.onchange = async (e: Event) => {
+            const file = (e.target as HTMLInputElement).files?.[0];
+            if (!file) {
+                return;
+            }
+
+            try {
+                const subjects = await parseSubjectsCSV(file);
+                
+                if (!subjects || subjects.length === 0) {
+                    toast.error("Aucune matière trouvée dans le fichier CSV. Vérifiez le format du fichier.");
+                    return;
+                }
+
+                const validation = validateSubjects(subjects);
+                
+                if (!validation.valid) {
+                    toast.error(`Erreurs de validation:\n${validation.errors.join('\n')}`, { duration: 5000 });
+                    return;
+                }
+
+                try {
+                    await bulkCreateSubjectsMutation.mutateAsync(subjects);
+                } catch (error) {
+                    console.error("Error importing subjects:", error);
+                    toast.error("Erreur lors de l'import des matières");
+                }
+            } catch (error) {
+                console.error("Error parsing CSV:", error);
+                toast.error(`Erreur lors de la lecture du fichier CSV: ${error instanceof Error ? error.message : 'Erreur inconnue'}`);
+            } finally {
+                input.remove();
+            }
+        };
+        input.click();
     };
 
     return (
@@ -88,7 +126,7 @@ export default function NewSubjectsPage() {
 
             <Card className="max-w-3xl mx-auto bg-white p-card">
             <CardHeader>
-                <CardTitle className="font-title text-lg text-content">Télécharger le CSV pour ajouter toutes tes matières d’un coup.</CardTitle>
+                <CardTitle className="font-title text-lg text-content">Télécharger le CSV pour ajouter toutes tes matières d'un coup.</CardTitle>
                 <CardDescription className="font-content text-sm">
                     <button
                         type="button"
@@ -101,7 +139,24 @@ export default function NewSubjectsPage() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <SubjectCsvImport onBulkCreate={handleBulkCreate} />
+                <div className="flex gap-4 sm:gap-[22px] items-center flex-wrap md:flex-nowrap">
+                    <CustomButton
+                        type="button"
+                        onClick={handleImportCSV}
+                        className="flex items-center justify-center gap-4 sm:gap-[29px] px-4 sm:px-[26px] py-3 sm:py-4 bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-sm sm:text-base text-content"
+                    >
+                        Importer un fichier CSV
+                        <Upload className="h-4 w-4" />
+                    </CustomButton>
+                    <CustomButton
+                        type="button"
+                        onClick={handleDownloadTemplate}
+                        className="flex items-center justify-center gap-4 sm:gap-[29px] px-4 sm:px-[26px] py-3 sm:py-4 bg-background border border-input-normal hover:bg-background/80 rounded-lg h-auto font-content text-sm sm:text-base text-content"
+                    >
+                        Télécharger notre modèle CSV
+                        <Download className="h-4 w-4" />
+                    </CustomButton>
+                </div>
             </CardContent>
             </Card>
 
@@ -130,3 +185,4 @@ export default function NewSubjectsPage() {
         </main>
     );
 }
+

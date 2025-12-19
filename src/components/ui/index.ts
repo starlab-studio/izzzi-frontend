@@ -23,20 +23,11 @@ export {
   AccordionTrigger,
   AccordionContent,
 } from "./accordion";
-export { Alert, AlertTitle, AlertDescription } from "./alert";
+export { Alert } from "./alert";
 export { AlertBanner } from "./alert-banner";
 export { Modal } from "./modal";
-export { Switch } from "./switch";
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
-} from "./table";
+export { default as Switch } from "./switch";
+export { Table } from "./table";
 export { Field } from "./field";
 export { SearchBar } from "./searchbar";
 export { Spinner } from "./spinner";
