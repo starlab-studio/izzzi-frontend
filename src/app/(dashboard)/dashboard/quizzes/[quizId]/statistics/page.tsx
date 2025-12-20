@@ -2,10 +2,12 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Download, MoveUpLeft } from "lucide-react";
+import { Download, MoveUpLeft, Laptop, School, Users } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
-import { useQuizStatistics } from "@/hooks/quiz";
+import { useQuizStatistics, useQuizLink } from "@/hooks/quiz";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { QuizService } from "@/services/quiz.service";
+import toast from "react-hot-toast";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 const COLORS = {
@@ -26,19 +28,45 @@ function StatisticsContent() {
     currentOrganizationId || null
   );
 
+  const { data: quizLinkData } = useQuizLink(quizId);
+
   const [selectedDateFilter, setSelectedDateFilter] = useState<string>("all");
+
+  const handleDownloadQR = async () => {
+    try {
+      if (!currentOrganizationId) {
+        toast.error("Organization context required");
+        return;
+      }
+      await QuizService.downloadQuizQRCode(quizId, currentOrganizationId);
+      toast.success("QR code téléchargé !");
+    } catch (error) {
+      console.error("Error downloading QR code:", error);
+      toast.error("Erreur lors du téléchargement du QR code");
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (!quizLinkData?.publicUrl) return;
+    try {
+      await navigator.clipboard.writeText(quizLinkData.publicUrl);
+      toast.success("Lien copié dans le presse-papier !");
+    } catch (error) {
+      console.error("Error copying link:", error);
+      toast.error("Erreur lors de la copie du lien");
+    }
+  };
   
   type DateFilterOption = {
     dateKey: string;
     formatted: string;
   };
 
-  // Extract unique dates from temporal evolution
   const availableDates = useMemo(() => {
     if (!statistics?.temporalEvolution) return [];
     return statistics.temporalEvolution
       .map((point: TemporalPoint) => ({
-        dateKey: point.date, // ISO date string (YYYY-MM-DD)
+        dateKey: point.date,
         formatted: new Date(point.date).toLocaleDateString("fr-FR", {
           day: "numeric",
           month: "long",
@@ -164,8 +192,8 @@ function StatisticsContent() {
       <div>
         <div className="mb-6">
           <Button onClick={handleBack} variant="ghost" size="sm" className="gap-3">
-            <div className="rounded-full border border-input-normal p-2">
-              <MoveUpLeft className="h-4 w-4 rotate-180" />
+            <div className="rounded-full border border-input-normal p-2 bg-white">
+            <MoveUpLeft className="w-4 h-4 text-content" />
             </div>
             <span className="underline">Retour</span>
           </Button>
@@ -177,6 +205,30 @@ function StatisticsContent() {
             <h1 className="font-title text-[32px] text-content">
               Retour des étudiants
             </h1>
+            {statistics.subject && (
+              <div className="flex items-center gap-3 border border-input-normal rounded-[8px] px-5 py-[14px]">
+                <div className="flex items-center gap-[5px]">
+                  <Laptop className="w-4 h-4 text-content" />
+                  <span className="text-xs font-bold font-content text-content">
+                    {statistics.subject.name}
+                  </span>
+                </div>
+                <div className="w-0 h-[15px] border-l border-input-normal" />
+                <div className="flex items-center gap-[5px]">
+                  <School className="w-4 h-4 text-content" />
+                  <span className="text-xs font-bold font-content text-content">
+                    {statistics.subject.organization.name}
+                  </span>
+                </div>
+                <div className="w-0 h-[15px] border-l border-input-normal" />
+                <div className="flex items-center gap-[5px]">
+                  <Users className="w-4 h-4 text-content" />
+                  <span className="text-xs font-bold font-content text-content">
+                    {statistics.subject.class.name}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
           <p className="text-base font-content text-content">
             {statistics.totalResponses} réponse{statistics.totalResponses > 1 ? "s" : ""}
@@ -226,7 +278,6 @@ function StatisticsContent() {
                     </div>
                   )}
 
-                  {/* Second chart: Satisfaction evolution */}
                   <div className="flex-1 bg-white border border-input-normal rounded-[8px] p-5">
                     <h3 className="font-title text-[14px] text-content mb-4">
                       Évolution de la satisfaction moyenne
@@ -494,40 +545,46 @@ function StatisticsContent() {
             )}
           </div>
 
-          {/* Sidebar */}
-          <div className="w-[393px] space-y-10">
-            {/* Share Section */}
-            <div className="bg-white border border-input-normal rounded-[8px] p-8">
-              <h3 className="font-title text-[18px] text-content mb-4">
-                Partage
-              </h3>
-              <p className="text-xs font-content text-content mb-4 whitespace-pre-wrap">
-                Partage ce lien aux étudiants pour obtenir plus de réponses ou télécharge le QR code.
-              </p>
-              {/* Link display would go here */}
-              <div className="bg-gris-2 border border-input-normal rounded-[8px] px-4 py-6 mb-4">
-                <p className="text-sm font-bold text-content text-center">
-                  https://avis.izzzi.fr/recanGLAnJ5o8srDa
+          <div className="w-[393px]">
+            <div className="bg-white border border-input-normal rounded-[8px] p-8 flex flex-col gap-10">
+              {/* Partage Section */}
+              <div className="flex flex-col gap-6">
+                <h3 className="font-title text-[18px] text-content">
+                  Partage
+                </h3>
+                <p className="text-xs font-content text-content whitespace-pre-wrap">
+                  Partage ce lien aux étudiants pour obtenir plus de réponses ou télécharge le QR code.
                 </p>
+                <button 
+                  onClick={handleCopyLink}
+                  className="bg-gris-2 border border-input-normal rounded-[8px] px-4 py-6 cursor-pointer hover:bg-gris-10 transition-colors"
+                  title={quizLinkData?.publicUrl || "Chargement..."}
+                >
+                  <p className="text-sm font-bold text-content text-center truncate">
+                    {quizLinkData?.publicUrl || "Chargement..."}
+                  </p>
+                </button>
+                <button 
+                  onClick={handleDownloadQR}
+                  className="flex items-center gap-[10px] text-base font-content text-content underline w-fit"
+                >
+                  Télécharger le QR code
+                  <Download className="w-4 h-4" />
+                </button>
               </div>
-              <button className="flex items-center gap-[10px] text-base font-content text-content underline">
-                <Download className="w-4 h-4" />
-                Télécharger le QR code
-              </button>
-            </div>
 
-            {/* Export Section */}
-            <div className="bg-white border border-input-normal rounded-[8px] p-8">
-              <h3 className="font-title text-[18px] text-content mb-4">
-                Export
-              </h3>
-              <p className="text-xs font-content text-content mb-4">
-                Exporte les retours dans le format de ton choix (.CSV, .xlsx).
-              </p>
-              <Button className="bg-secondary hover:bg-secondary/90 text-content font-content text-base px-[26px] py-5 h-auto w-full flex items-center gap-[29px] justify-center">
-                Exporter les retours
-                <Download className="w-4 h-4 rotate-[-90deg]" />
-              </Button>
+              <div className="flex flex-col gap-4">
+                <h3 className="font-title text-[18px] text-content">
+                  Export
+                </h3>
+                <p className="text-xs font-content text-content">
+                  Exporte les retours dans le format de ton choix (.CSV, .xlsx).
+                </p>
+                <Button className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-[26px] py-5 h-auto w-full flex items-center gap-[29px] justify-center">
+                  Exporter les retours
+                  <Download className="w-4 h-4 rotate-[-90deg]" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
