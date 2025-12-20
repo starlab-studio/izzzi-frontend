@@ -264,8 +264,16 @@ export default function ClassDetailPage() {
 
   const remindQuizMutation = useRemindQuiz({
     onSuccess: (data) => {
+      const messages: string[] = [];
+      if (data.newStudentsSentCount > 0) {
+        messages.push(`${data.newStudentsSentCount} nouveau(x) étudiant(s) ont reçu le questionnaire`);
+      }
       if (data.remindedCount > 0) {
-        toast.success(`Relance envoyée à ${data.remindedCount} étudiant(s) !`);
+        messages.push(`Relance envoyée à ${data.remindedCount} étudiant(s)`);
+      }
+      
+      if (messages.length > 0) {
+        toast.success(messages.join(". "));
       } else if (data.message) {
         toast(data.message, { icon: "ℹ️" });
       } else {

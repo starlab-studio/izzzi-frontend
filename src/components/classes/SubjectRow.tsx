@@ -203,6 +203,9 @@ export function SubjectRow({
                     className="flex items-center gap-2 text-content font-content text-xs underline hover:no-underline"
                   >
                     Relancer les étudiants
+                    {quiz.toRemindCount !== undefined && quiz.totalStudents !== undefined && (
+                      <span>({quiz.toRemindCount}/{quiz.totalStudents})</span>
+                    )}
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
                 ) : (
@@ -213,6 +216,9 @@ export function SubjectRow({
                     className="flex items-center gap-2 text-content font-content text-xs underline hover:no-underline"
                   >
                     Envoyer aux étudiants
+                    {quiz.newStudentsCount !== undefined && quiz.newStudentsCount > 0 && (
+                      <span>({quiz.newStudentsCount})</span>
+                    )}
                     <Send className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -228,7 +234,10 @@ export function SubjectRow({
                     }}
                     className="text-content font-content text-xs underline hover:no-underline whitespace-nowrap text-left"
                   >
-                    Voir les retours ({quiz.responseCount || 0})
+                    Voir les retours{" "}
+                    {quiz.totalStudents !== undefined
+                      ? `(${quiz.responseCount || 0}/${quiz.totalStudents})`
+                      : `(${quiz.responseCount || 0})`}
                   </button>
                 </div>
               </div>

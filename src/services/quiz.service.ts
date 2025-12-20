@@ -316,7 +316,7 @@ export const QuizService = {
   /**
    * Relancer les étudiants n'ayant pas répondu
    */
-  async remindQuizToStudents(quizId: string, organizationId: string): Promise<{ remindedCount: number; alreadyRespondedCount: number; message?: string }> {
+  async remindQuizToStudents(quizId: string, organizationId: string): Promise<{ remindedCount: number; newStudentsSentCount: number; alreadyRespondedCount: number; message?: string }> {
     try {
       const response = await httpClientPrivate.post(
         `${ApiRoutes.QUIZ_REMIND(quizId)}?organizationId=${organizationId}`

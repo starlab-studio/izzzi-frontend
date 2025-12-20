@@ -152,7 +152,12 @@ export function ArchivedSubjectRow({
                       }}
                       className="text-content font-content text-xs underline hover:no-underline whitespace-nowrap text-left"
                     >
-                      Voir les retours {quiz.responseCount !== undefined ? `(${quiz.responseCount})` : ''}
+                      Voir les retours{" "}
+                      {quiz.totalStudents !== undefined
+                        ? `(${quiz.responseCount || 0}/${quiz.totalStudents})`
+                        : quiz.responseCount !== undefined
+                        ? `(${quiz.responseCount})`
+                        : ""}
                     </button>
                   </div>
                 </div>
