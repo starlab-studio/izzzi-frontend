@@ -49,6 +49,7 @@ export interface Quiz {
         max_length?: number;
       } | null;
       orderIndex: number;
+      category: "global" | "course" | "instructor";
     }>;
   };
   title?: string;

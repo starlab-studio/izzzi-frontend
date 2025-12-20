@@ -190,6 +190,90 @@ export default function QuizPublicPage() {
 
 
   const sortedQuestions = [...quiz.template.questions].sort((a, b) => a.orderIndex - b.orderIndex);
+  
+  // Group questions by category
+  const globalQuestions = sortedQuestions.filter((q) => q.category === "global");
+  const courseQuestions = sortedQuestions.filter((q) => q.category === "course");
+  const instructorQuestions = sortedQuestions.filter((q) => q.category === "instructor");
+
+  const renderQuestion = (question: typeof sortedQuestions[0]) => {
+    // Stars question
+    if (question.type === "stars") {
+      return (
+        <div key={question.id} className="flex flex-col gap-[22px]">
+          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <StarRating
+            value={responses[question.id]?.valueNumber || 0}
+            onChange={(value) => handleRatingChange(question.id, value)}
+            maxStars={5}
+          />
+        </div>
+      );
+    }
+
+    // Radio question
+    if (question.type === "radio" && question.options) {
+      const radioOptions = question.options.map((option, idx) => ({
+        id: `${question.id}-option-${idx}`,
+        label: option,
+        value: option,
+      }));
+
+      return (
+        <div key={question.id} className="flex flex-col gap-[22px]">
+          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <RadioGroup
+            options={radioOptions}
+            value={responses[question.id]?.valueText}
+            onChange={(value) => handleRadioChange(question.id, value)}
+            name={`question-${question.id}`}
+          />
+        </div>
+      );
+    }
+
+    // Checkbox question
+    if (question.type === "checkbox" && question.options) {
+      const checkboxOptions = question.options.map((option, idx) => ({
+        id: `${question.id}-option-${idx}`,
+        label: option,
+        value: option,
+      }));
+
+      const currentValues = Array.isArray(responses[question.id]?.valueJson)
+        ? responses[question.id].valueJson
+        : [];
+
+      return (
+        <div key={question.id} className="flex flex-col gap-[22px]">
+          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <CheckboxGroup
+            options={checkboxOptions}
+            value={currentValues}
+            onChange={(values) => handleCheckboxChange(question.id, values)}
+            name={`question-${question.id}`}
+          />
+        </div>
+      );
+    }
+
+    // Textarea question
+    if (question.type === "textarea") {
+      return (
+        <div key={question.id} className="flex flex-col gap-[22px]">
+          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <Textarea
+            value={responses[question.id]?.valueText || ""}
+            onChange={(e) => handleTextChange(question.id, e.target.value)}
+            placeholder="Votre réponse..."
+            className="h-[110px]"
+          />
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   return (
     <div className="min-h-screen bg-background py-[100px] px-4">
@@ -231,7 +315,7 @@ export default function QuizPublicPage() {
               <p className="text-base font-content text-content w-full lg:w-[415px] whitespace-pre-wrap">
                 Soit sincère, sinon ça ne sert à rien.
                 {"\n\n"}
-                C'est grâce à vous retours que nous pouvons améliorer les interventions et coller
+                C'est grâce à vos retours que nous pouvons améliorer les interventions et coller
                 le plus possible à vos attentes.
               </p>
             </div>
@@ -239,124 +323,38 @@ export default function QuizPublicPage() {
 
           <div className="flex-1 w-full">
             <form onSubmit={handleSubmit} className="flex flex-col gap-7">
-              {sortedQuestions.map((question, index) => {
-                // First question is usually a rating
-                if (index === 0 && question.type === "stars") {
-                  return (
-                    <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
-                      <div className="flex flex-col gap-[22px]">
-                        <h2 className="font-title text-[18px] text-content">
-                          {question.text}
-                        </h2>
-                        <StarRating
-                          value={responses[question.id]?.valueNumber || 0}
-                          onChange={(value) => handleRatingChange(question.id, value)}
-                          maxStars={5}
-                        />
-                      </div>
-                    </div>
-                  );
-                }
+              {/* Global question section */}
+              {globalQuestions.length > 0 && (
+                <div className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[22px]">
+                  {globalQuestions.map(renderQuestion)}
+                </div>
+              )}
 
-                // Radio question
-                if (question.type === "radio" && question.options) {
-                  // Transform string array to RadioOption array
-                  const radioOptions = question.options.map((option, idx) => ({
-                    id: `${question.id}-option-${idx}`,
-                    label: option,
-                    value: option,
-                  }));
-
-                  return (
-                    <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
-                      <div className="flex flex-col gap-[22px]">
-                        <h3 className="font-title text-[18px] text-content">{question.text}</h3>
-                        <RadioGroup
-                          options={radioOptions}
-                          value={responses[question.id]?.valueText}
-                          onChange={(value) => handleRadioChange(question.id, value)}
-                          name={`question-${question.id}`}
-                        />
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Checkbox question
-                if (question.type === "checkbox" && question.options) {
-                  const checkboxOptions = question.options.map((option, idx) => ({
-                    id: `${question.id}-option-${idx}`,
-                    label: option,
-                    value: option,
-                  }));
-
-                  const currentValues = Array.isArray(responses[question.id]?.valueJson)
-                    ? responses[question.id].valueJson
-                    : [];
-
-                  return (
-                    <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
-                      <div className="flex flex-col gap-[22px]">
-                        <h3 className="font-title text-[18px] text-content">{question.text}</h3>
-                        <CheckboxGroup
-                          options={checkboxOptions}
-                          value={currentValues}
-                          onChange={(values) => handleCheckboxChange(question.id, values)}
-                          name={`question-${question.id}`}
-                        />
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Textarea question
-                if (question.type === "textarea") {
-                  return (
-                    <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
-                      <div className="flex flex-col gap-[22px]">
-                        <h3 className="font-title text-[18px] text-content">{question.text}</h3>
-                        <Textarea
-                          value={responses[question.id]?.valueText || ""}
-                          onChange={(e) => handleTextChange(question.id, e.target.value)}
-                          placeholder="Votre réponse..."
-                          className="h-[110px]"
-                        />
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Stars question (if not first question)
-                if (question.type === "stars") {
-                  return (
-                    <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
-                      <div className="flex flex-col gap-[22px]">
-                        <h3 className="font-title text-[18px] text-content">{question.text}</h3>
-                        <StarRating
-                          value={responses[question.id]?.valueNumber || 0}
-                          onChange={(value) => handleRatingChange(question.id, value)}
-                          maxStars={5}
-                        />
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Fallback: afficher les questions non reconnues avec un textarea
-                return (
-                  <div key={question.id} className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
-                    <div className="flex flex-col gap-[22px]">
-                      <h3 className="font-title text-[18px] text-content">{question.text}</h3>
-                      <Textarea
-                        value={responses[question.id]?.valueText || ""}
-                        onChange={(e) => handleTextChange(question.id, e.target.value)}
-                        placeholder="Votre réponse..."
-                        className="h-[110px]"
-                      />
-                    </div>
+              {/* Course section */}
+              {courseQuestions.length > 0 && (
+                <div className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
+                  <div className="flex flex-col gap-[31px]">
+                    <h2 className="font-title text-[32px] text-content">Le cours</h2>
+                    <p className="text-base font-content text-content">
+                      Juste quelques questions sur le <span className="font-bold">cours</span>
+                    </p>
                   </div>
-                );
-              })}
+                  {courseQuestions.map(renderQuestion)}
+                </div>
+              )}
+
+              {/* Instructor section */}
+              {instructorQuestions.length > 0 && (
+                <div className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
+                  <div className="flex flex-col gap-[31px]">
+                    <h2 className="font-title text-[32px] text-content">Votre intervenant</h2>
+                    <p className="text-base font-content text-content w-full lg:w-[492px] whitespace-pre-wrap">
+                      Maintenant, quelques questions sur l&apos;intervenant et après on a fini.
+                    </p>
+                  </div>
+                  {instructorQuestions.map(renderQuestion)}
+                </div>
+              )}
 
               <CustomButton
                 type="submit"

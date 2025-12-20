@@ -52,7 +52,6 @@ export default function ClassDetailPage() {
   const { data: subjectsData, isLoading: loadingSubjects, refetch: refetchSubjects } = useSubjectsByClass(classId);
   const { currentOrganizationId } = useCurrentOrganization();
   
-  // This follows clean architecture: separation of concerns between Class and Subject modules
   const classDetails: ClassDetails | null = classResponse?.data || null;
   
   const subjectsMemoized = useMemo(() => {
@@ -67,7 +66,6 @@ export default function ClassDetailPage() {
     })),
   });
   
-  // Merge quizzes with subjects data
   const subjectsWithQuizzes: ClassSubjectDetails[] = useMemo(() => {
     return subjectsMemoized.map((subject, index) => {
       const quizzesData = quizzesQueries[index]?.data || [];
@@ -326,9 +324,11 @@ export default function ClassDetailPage() {
 
 
   const handleViewFeedback = (subjectId: string, momentId: string) => {
-    // TODO: Navigate to feedback page
-    console.log("View feedback:", { subjectId, momentId });
-    router.push(`/classes/${classId}/feedback/${momentId}`);
+    router.push(`/dashboard/quizzes/${momentId}/statistics`);
+  };
+
+  const handleViewQuizStatistics = (quizId: string) => {
+    router.push(`/dashboard/quizzes/${quizId}/statistics`);
   };
 
   const handleEditSubject = (subjectId: string) => {
@@ -513,6 +513,7 @@ export default function ClassDetailPage() {
                         onSendQuiz={handleSendQuiz}
                         onRemindQuiz={handleRemindQuiz}
                         onViewFeedback={handleViewFeedback}
+                        onViewQuizStatistics={handleViewQuizStatistics}
                         onEditSubject={handleEditSubject}
                         onDeleteSubject={handleDeleteSubject}
                       />

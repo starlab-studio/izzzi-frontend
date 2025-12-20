@@ -137,6 +137,7 @@ export const QuizService = {
               : null,
             validationRules,
             orderIndex: idx + 1,
+            category: q.category || "course",
           };
         }),
       };
@@ -323,6 +324,21 @@ export const QuizService = {
       return response.data?.data || null;
     } catch (error) {
       console.error(`Error reminding students for quiz ${quizId}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Récupérer les statistiques d'un quiz
+   */
+  async getQuizStatistics(quizId: string, organizationId: string): Promise<any> {
+    try {
+      const response = await httpClientPrivate.get(
+        `/quizzes/${quizId}/statistics?organizationId=${organizationId}`
+      );
+      return response.data?.data || null;
+    } catch (error) {
+      console.error(`Error fetching statistics for quiz ${quizId}:`, error);
       throw error;
     }
   },

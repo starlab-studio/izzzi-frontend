@@ -33,6 +33,7 @@ export const quizFormSchema = z.object({
           .optional(),
         orderIndex: z.number(),
         isRequired: z.boolean(),
+        category: z.enum(["global", "course", "instructor"]),
       })
       .refine(
         (data) => {

@@ -32,6 +32,7 @@ export interface QuizTemplateQuestion {
     max_length?: number;
   } | null;
   orderIndex: number;
+  category: "global" | "course" | "instructor";
 }
 
 export interface QuizTemplate {

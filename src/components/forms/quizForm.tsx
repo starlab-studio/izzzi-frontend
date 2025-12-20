@@ -43,6 +43,7 @@ export function QuizForm({
           type: "rating",
           orderIndex: 1,
           isRequired: true,
+          category: "global",
         },
       ],
     },
@@ -59,6 +60,7 @@ export function QuizForm({
       type,
       orderIndex: fields.length + 1,
       isRequired: true,
+      category: "course", // Default category
       ...((type === "single_choice" || type === "multiple_choice") && {
         options: [
           { id: "1", label: "", value: "" },
@@ -288,17 +290,43 @@ export function QuizForm({
                     </div>
                   )}
 
-                  <div className="flex items-center">
+                  <div className="flex items-center gap-6">
+                    <Controller
+                      name={`questions.${index}.category`}
+                      control={form.control}
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid} className="flex-1">
+                          <FieldLabel className="text-sm">Catégorie</FieldLabel>
+                          <Select
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            disabled={isLoading}
+                          >
+                            <SelectTrigger className="px-5 py-[19px]">
+                              <SelectValue placeholder="Sélectionner une catégorie" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="global">Global</SelectItem>
+                              <SelectItem value="course">Le cours</SelectItem>
+                              <SelectItem value="instructor">L'intervenant</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                        </Field>
+                      )}
+                    />
                     <Controller
                       name={`questions.${index}.isRequired`}
                       control={form.control}
                       render={({ field }) => (
-                        <Checkbox
-                          checked={field.value}
-                          onChange={field.onChange}
-                          label="Question obligatoire"
-                          disabled={isLoading}
-                        />
+                        <div className="flex items-center pt-6">
+                          <Checkbox
+                            checked={field.value}
+                            onChange={field.onChange}
+                            label="Question obligatoire"
+                            disabled={isLoading}
+                          />
+                        </div>
                       )}
                     />
                   </div>

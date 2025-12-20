@@ -10,6 +10,7 @@ interface ArchivedSubjectRowProps {
   onCopyLink: (link: string) => void;
   onDownloadQR: (quizId: string) => void;
   onViewFeedback: (subjectId: string, momentId: string) => void;
+  onViewQuizStatistics?: (quizId: string) => void;
 }
 
 export function ArchivedSubjectRow({
@@ -17,6 +18,7 @@ export function ArchivedSubjectRow({
   onCopyLink,
   onDownloadQR,
   onViewFeedback,
+  onViewQuizStatistics,
 }: ArchivedSubjectRowProps) {
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
@@ -141,7 +143,13 @@ export function ArchivedSubjectRow({
                 <div className="flex flex-col gap-2.5">
                   <div className="flex flex-col gap-0.5">
                     <button
-                      onClick={() => onViewFeedback(subject.id, quiz.id)}
+                      onClick={() => {
+                        if (onViewQuizStatistics) {
+                          onViewQuizStatistics(quiz.id);
+                        } else {
+                          onViewFeedback(subject.id, quiz.id);
+                        }
+                      }}
                       className="text-content font-content text-xs underline hover:no-underline whitespace-nowrap text-left"
                     >
                       Voir les retours {quiz.responseCount !== undefined ? `(${quiz.responseCount})` : ''}

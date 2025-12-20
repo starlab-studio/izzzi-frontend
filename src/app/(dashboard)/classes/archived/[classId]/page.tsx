@@ -72,7 +72,12 @@ export default function ArchivedClassDetailPage() {
   };
 
   const handleViewFeedback = (subjectId: string, momentId: string) => {
+    // For old feedbackMoments, keep the old route
     router.push(`/classes/archived/${classId}/feedback/${momentId}`);
+  };
+
+  const handleViewQuizStatistics = (quizId: string) => {
+    router.push(`/dashboard/quizzes/${quizId}/statistics`);
   };
 
   const handleExportClass = () => {
@@ -195,6 +200,7 @@ export default function ArchivedClassDetailPage() {
                         onCopyLink={handleCopyLink}
                         onDownloadQR={handleDownloadQR}
                         onViewFeedback={handleViewFeedback}
+                        onViewQuizStatistics={handleViewQuizStatistics}
                       />
                     ))
                   )}

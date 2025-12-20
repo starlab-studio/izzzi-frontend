@@ -15,6 +15,7 @@ interface SubjectRowProps {
   onSendQuiz: (quizId: string) => void;
   onRemindQuiz: (quizId: string) => void;
   onViewFeedback: (subjectId: string, momentId: string) => void;
+  onViewQuizStatistics?: (quizId: string) => void;
   onEditSubject: (subjectId: string) => void;
   onDeleteSubject: (subjectId: string) => void;
 }
@@ -29,6 +30,7 @@ export function SubjectRow({
   onSendQuiz,
   onRemindQuiz,
   onViewFeedback,
+  onViewQuizStatistics,
   onEditSubject,
   onDeleteSubject,
 }: SubjectRowProps) {
@@ -217,7 +219,13 @@ export function SubjectRow({
 
                 <div className="flex flex-col gap-0.5">
                   <button
-                    onClick={() => onViewFeedback(subject.id, quiz.id)}
+                    onClick={() => {
+                      if (onViewQuizStatistics) {
+                        onViewQuizStatistics(quiz.id);
+                      } else {
+                        onViewFeedback(subject.id, quiz.id);
+                      }
+                    }}
                     className="text-content font-content text-xs underline hover:no-underline whitespace-nowrap text-left"
                   >
                     Voir les retours ({quiz.responseCount || 0})

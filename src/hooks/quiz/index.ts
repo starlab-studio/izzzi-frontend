@@ -8,4 +8,5 @@ export { useQuizLink } from './useQuizLink';
 export { useSendQuiz } from './useSendQuiz';
 export { useRemindQuiz } from './useRemindQuiz';
 export { useQuizResponseStatus } from './useQuizResponseStatus';
+export { useQuizStatistics } from './useQuizStatistics';
 

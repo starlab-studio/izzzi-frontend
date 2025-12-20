@@ -234,139 +234,147 @@ export function QuizTemplatePairModal({
                 
                 {/* Preview similaire à /form/[slug] */}
                 <div className="space-y-6">
-                  {/* Question globale avec étoiles si c'est la première */}
-                  {previewTemplate.questions[0]?.type === "stars" && (
-                    <div className="bg-white border border-input-normal rounded-[8px] p-6 sm:p-10 flex flex-col gap-[22px]">
-                      <h2 className="font-title text-[18px] text-content">
-                        {previewTemplate.questions[0].text}
-                      </h2>
-                      <div className="flex gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <span key={star} className="text-2xl text-muted-foreground">
-                            ★
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  {/* Group questions by category */}
+                  {(() => {
+                    const sortedQuestions = [...previewTemplate.questions].sort((a, b) => a.orderIndex - b.orderIndex);
+                    const globalQuestions = sortedQuestions.filter((q) => q.category === "global");
+                    const courseQuestions = sortedQuestions.filter((q) => q.category === "course");
+                    const instructorQuestions = sortedQuestions.filter((q) => q.category === "instructor");
 
-                  {/* Section "Le cours" */}
-                  {previewTemplate.questions.filter((q, idx) => 
-                    idx > 0 && idx < previewTemplate.questions.length - 2
-                  ).length > 0 && (
-                    <div className="bg-white border border-input-normal rounded-[8px] p-6 sm:p-10 flex flex-col gap-[60px]">
-                      <div className="flex flex-col gap-[31px]">
-                        <h2 className="font-title text-[32px] text-content">Le cours</h2>
-                        <p className="text-base font-content text-content">
-                          Juste quelques questions sur le <span className="font-bold">cours</span>
-                        </p>
-                      </div>
-
-                      {previewTemplate.questions
-                        .filter((q, idx) => idx > 0 && idx < previewTemplate.questions.length - 2)
-                        .map((question, index) => (
-                          <div key={question.id} className="flex flex-col gap-[22px]">
-                            <h3 className="font-title text-[18px] text-content">{question.text}</h3>
-                            {question.type === "radio" && question.options && (
-                              <div className="space-y-2">
-                                {question.options.map((option, optIndex) => (
-                                  <label
-                                    key={optIndex}
-                                    className="flex items-center gap-2 text-sm font-content text-content"
-                                  >
-                                    <input type="radio" name={`preview-${question.id}`} disabled className="w-4 h-4" />
-                                    {option}
-                                  </label>
-                                ))}
-                              </div>
-                            )}
-                            {question.type === "checkbox" && question.options && (
-                              <div className="space-y-2">
-                                {question.options.map((option, optIndex) => (
-                                  <label
-                                    key={optIndex}
-                                    className="flex items-center gap-2 text-sm font-content text-content"
-                                  >
-                                    <input type="checkbox" disabled className="w-4 h-4" />
-                                    {option}
-                                  </label>
-                                ))}
-                              </div>
-                            )}
-                            {question.type === "textarea" && (
-                              <textarea
-                                disabled
-                                className="w-full p-2 border border-input-normal rounded-lg text-sm font-content h-[110px]"
-                                placeholder="Votre réponse..."
-                              />
-                            )}
-                          </div>
-                        ))}
-                    </div>
-                  )}
-
-                  {/* Section "Votre intervenant" */}
-                  {previewTemplate.questions.filter((q, idx) => 
-                    idx >= previewTemplate.questions.length - 2
-                  ).length > 0 && (
-                    <div className="bg-white border border-input-normal rounded-[8px] p-6 sm:p-10 flex flex-col gap-[60px]">
-                      <div className="flex flex-col gap-[31px]">
-                        <h2 className="font-title text-[32px] text-content">Votre intervenant</h2>
-                        <p className="text-base font-content text-content w-full lg:w-[492px] whitespace-pre-wrap">
-                          Maintenant, quelques questions sur l'intervenant et après on a fini.
-                        </p>
-                      </div>
-
-                      {previewTemplate.questions
-                        .filter((q, idx) => idx >= previewTemplate.questions.length - 2)
-                        .map((question) => (
-                          <div key={question.id} className="flex flex-col gap-[22px]">
-                            {question.type === "stars" && (
-                              <>
+                    return (
+                      <>
+                        {/* Global question section */}
+                        {globalQuestions.length > 0 && (
+                          <div className="bg-white border border-input-normal rounded-[8px] p-6 sm:p-10 flex flex-col gap-[22px]">
+                            {globalQuestions.map((question) => (
+                              <div key={question.id} className="flex flex-col gap-[22px]">
                                 <h3 className="font-title text-[18px] text-content">{question.text}</h3>
-                                <div className="flex gap-1">
-                                  {[1, 2, 3, 4, 5].map((star) => (
-                                    <span key={star} className="text-2xl text-muted-foreground">
-                                      ★
-                                    </span>
-                                  ))}
-                                </div>
-                              </>
-                            )}
-                            {question.type === "radio" && question.options && (
-                              <>
-                                <h3 className="font-title text-[18px] text-content w-full lg:w-[490px] whitespace-pre-wrap">
-                                  {question.text}
-                                </h3>
-                                <div className="space-y-2">
-                                  {question.options.map((option, optIndex) => (
-                                    <label
-                                      key={optIndex}
-                                      className="flex items-center gap-2 text-sm font-content text-content"
-                                    >
-                                      <input type="radio" name={`preview-${question.id}`} disabled className="w-4 h-4" />
-                                      {option}
-                                    </label>
-                                  ))}
-                                </div>
-                              </>
-                            )}
-                            {question.type === "textarea" && (
-                              <>
-                                <h3 className="font-title text-[18px] text-content w-full lg:w-[490px] whitespace-pre-wrap">
-                                  {question.text}
-                                </h3>
-                                <textarea
-                                  disabled
-                                  className="w-full p-2 border border-input-normal rounded-lg text-sm font-content h-[110px]"
-                                  placeholder="Votre réponse..."
-                                />
-                              </>
-                            )}
+                                {question.type === "stars" && (
+                                  <div className="flex gap-1">
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                      <span key={star} className="text-2xl text-muted-foreground">
+                                        ★
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                    </div>
-                  )}
+                        )}
+
+                        {/* Section "Le cours" */}
+                        {courseQuestions.length > 0 && (
+                          <div className="bg-white border border-input-normal rounded-[8px] p-6 sm:p-10 flex flex-col gap-[60px]">
+                            <div className="flex flex-col gap-[31px]">
+                              <h2 className="font-title text-[32px] text-content">Le cours</h2>
+                              <p className="text-base font-content text-content">
+                                Juste quelques questions sur le <span className="font-bold">cours</span>
+                              </p>
+                            </div>
+
+                            {courseQuestions.map((question) => (
+                              <div key={question.id} className="flex flex-col gap-[22px]">
+                                <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+                                {question.type === "radio" && question.options && (
+                                  <div className="space-y-2">
+                                    {question.options.map((option, optIndex) => (
+                                      <label
+                                        key={optIndex}
+                                        className="flex items-center gap-2 text-sm font-content text-content"
+                                      >
+                                        <input type="radio" name={`preview-${question.id}`} disabled className="w-4 h-4" />
+                                        {option}
+                                      </label>
+                                    ))}
+                                  </div>
+                                )}
+                                {question.type === "checkbox" && question.options && (
+                                  <div className="space-y-2">
+                                    {question.options.map((option, optIndex) => (
+                                      <label
+                                        key={optIndex}
+                                        className="flex items-center gap-2 text-sm font-content text-content"
+                                      >
+                                        <input type="checkbox" disabled className="w-4 h-4" />
+                                        {option}
+                                      </label>
+                                    ))}
+                                  </div>
+                                )}
+                                {question.type === "textarea" && (
+                                  <textarea
+                                    disabled
+                                    className="w-full p-2 border border-input-normal rounded-lg text-sm font-content h-[110px]"
+                                    placeholder="Votre réponse..."
+                                  />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Section "Votre intervenant" */}
+                        {instructorQuestions.length > 0 && (
+                          <div className="bg-white border border-input-normal rounded-[8px] p-6 sm:p-10 flex flex-col gap-[60px]">
+                            <div className="flex flex-col gap-[31px]">
+                              <h2 className="font-title text-[32px] text-content">Votre intervenant</h2>
+                              <p className="text-base font-content text-content w-full lg:w-[492px] whitespace-pre-wrap">
+                                Maintenant, quelques questions sur l&apos;intervenant et après on a fini.
+                              </p>
+                            </div>
+
+                            {instructorQuestions.map((question) => (
+                              <div key={question.id} className="flex flex-col gap-[22px]">
+                                {question.type === "stars" && (
+                                  <>
+                                    <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+                                    <div className="flex gap-1">
+                                      {[1, 2, 3, 4, 5].map((star) => (
+                                        <span key={star} className="text-2xl text-muted-foreground">
+                                          ★
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </>
+                                )}
+                                {question.type === "radio" && question.options && (
+                                  <>
+                                    <h3 className="font-title text-[18px] text-content w-full lg:w-[490px] whitespace-pre-wrap">
+                                      {question.text}
+                                    </h3>
+                                    <div className="space-y-2">
+                                      {question.options.map((option, optIndex) => (
+                                        <label
+                                          key={optIndex}
+                                          className="flex items-center gap-2 text-sm font-content text-content"
+                                        >
+                                          <input type="radio" name={`preview-${question.id}`} disabled className="w-4 h-4" />
+                                          {option}
+                                        </label>
+                                      ))}
+                                    </div>
+                                  </>
+                                )}
+                                {question.type === "textarea" && (
+                                  <>
+                                    <h3 className="font-title text-[18px] text-content w-full lg:w-[490px] whitespace-pre-wrap">
+                                      {question.text}
+                                    </h3>
+                                    <textarea
+                                      disabled
+                                      className="w-full p-2 border border-input-normal rounded-lg text-sm font-content h-[110px]"
+                                      placeholder="Votre réponse..."
+                                    />
+                                  </>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
                   </div>
                 ) : null}
