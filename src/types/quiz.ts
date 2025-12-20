@@ -15,6 +15,7 @@ export interface Question {
   options?: QuestionOption[]; 
   orderIndex: number;
   isRequired: boolean;
+  category: "global" | "course" | "instructor";
   createdAt: string;
   updatedAt: string;
 }

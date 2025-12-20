@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useParams, useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { School, Users, ArrowUpRight } from "lucide-react";
 import toast from "react-hot-toast";
@@ -17,10 +18,12 @@ import images from "@/constants/images";
 import CustomButton from "@/components/CustomButton";
 import { Spinner } from "@/components/ui";
 
-export default function QuizPublicPage() {
+function QuizPublicPageContent() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const accessToken = params?.token as string;
+  const studentToken = searchParams?.get("token") || null;
 
   const { data: quiz, isLoading, error } = useQuizByAccessToken(accessToken);
   const quizId = quiz?.id || null;
@@ -159,6 +162,7 @@ export default function QuizPublicPage() {
       await submitMutation.mutateAsync({
         quizId: quiz.id,
         responses: responseArray,
+        studentToken: studentToken,
       });
     } catch (error) {
       console.error("Erreur lors de la soumission:", error);
@@ -166,6 +170,14 @@ export default function QuizPublicPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (!searchParams) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Spinner message="Chargement..." />
+      </div>
+    );
+  }
 
   if (isLoading || isLoadingStatus) {
     return (
@@ -377,3 +389,14 @@ export default function QuizPublicPage() {
   );
 }
 
+export default function QuizPublicPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Spinner message="Chargement..." />
+      </div>
+    }>
+      <QuizPublicPageContent />
+    </Suspense>
+  );
+}

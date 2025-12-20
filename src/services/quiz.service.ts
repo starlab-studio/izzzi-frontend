@@ -26,9 +26,7 @@ export interface AssignQuizPairResponse {
 }
 
 export const QuizService = {
-  /**
-   * Récupère un quiz par son access token (pour le formulaire public)
-   */
+
   async getQuizByAccessToken(accessToken: string): Promise<Quiz> {
     try {
       const response = await httpClientPublic.get(ApiRoutes.QUIZ_BY_ACCESS_TOKEN(accessToken));
@@ -38,9 +36,7 @@ export const QuizService = {
       throw error;
     }
   },
-  /**
-   * Récupère les quiz d'une matière
-   */
+
   async getQuizzesBySubject(subjectId: string, organizationId: string): Promise<QuizResponse[]> {
     try {
       const response = await httpClientPrivate.get(
@@ -53,9 +49,7 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Assigner une paire de templates à une matière
-   */
+
   async assignQuizPairToSubject(
     subjectId: string,
     data: AssignQuizPairRequest,
@@ -73,9 +67,7 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Crée un nouveau template de quiz personnalisé
-   */
+
   async createQuiz(data: QuizFormData, organizationId: string): Promise<Quiz> {
     try {
       if (!organizationId) {
@@ -195,17 +187,13 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Met à jour un quiz
-   */
+
   async updateQuiz(quizId: number, data: Partial<QuizFormData>): Promise<Quiz> {
     const response = await httpClientPrivate.patch(ApiRoutes.QUIZ_UPDATE(quizId), data);
     return response.data;
   },
 
-  /**
-   * Vérifie si un quiz a déjà été répondu
-   */
+
   async checkQuizResponseStatus(quizId: string): Promise<{ hasResponded: boolean; responseId: string | null }> {
     try {
       const response = await httpClientPublic.get(ApiRoutes.QUIZ_RESPONSE_STATUS(String(quizId)));
@@ -216,25 +204,22 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Soumet une réponse au quiz (formulaire public)
-   */
-  async submitQuiz(quizId: string | number, responses: QuizResponseType[]): Promise<SubmitQuizResponse> {
-    const response = await httpClientPublic.post(ApiRoutes.QUIZ_SUBMIT(String(quizId)), { responses });
+
+  async submitQuiz(quizId: string | number, responses: QuizResponseType[], studentToken?: string | null): Promise<SubmitQuizResponse> {
+    const response = await httpClientPublic.post(ApiRoutes.QUIZ_SUBMIT(String(quizId)), { 
+      responses,
+      studentToken: studentToken || null,
+    });
     return response.data;
   },
 
-  /**
-   * Supprime un quiz
-   */
+
   async deleteQuiz(quizId: number): Promise<{ success: boolean }> {
     await httpClientPrivate.delete(ApiRoutes.QUIZ_DELETE(quizId));
     return { success: true };
   },
 
-  /**
-   * Réassigner une paire de templates à une matière
-   */
+
   async reassignQuizPairToSubject(
     subjectId: string,
     data: AssignQuizPairRequest,
@@ -252,9 +237,7 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Récupérer le lien et le QR code d'un quiz
-   */
+
   async getQuizLink(quizId: string, organizationId: string): Promise<{ publicUrl: string; qrCodeUrl: string | null }> {
     try {
       const response = await httpClientPrivate.get(
@@ -267,9 +250,6 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Télécharger le QR code d'un quiz
-   */
   async downloadQuizQRCode(quizId: string, organizationId: string): Promise<void> {
     try {
       const linkData = await this.getQuizLink(quizId, organizationId);
@@ -298,9 +278,7 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Envoyer le questionnaire à tous les étudiants
-   */
+
   async sendQuizToStudents(quizId: string, organizationId: string): Promise<{ sentCount: number; alreadySentCount: number }> {
     try {
       const response = await httpClientPrivate.post(
@@ -313,9 +291,7 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Relancer les étudiants n'ayant pas répondu
-   */
+
   async remindQuizToStudents(quizId: string, organizationId: string): Promise<{ remindedCount: number; newStudentsSentCount: number; alreadyRespondedCount: number; message?: string }> {
     try {
       const response = await httpClientPrivate.post(
@@ -328,9 +304,7 @@ export const QuizService = {
     }
   },
 
-  /**
-   * Récupérer les statistiques d'un quiz
-   */
+
   async getQuizStatistics(quizId: string, organizationId: string): Promise<any> {
     try {
       const response = await httpClientPrivate.get(

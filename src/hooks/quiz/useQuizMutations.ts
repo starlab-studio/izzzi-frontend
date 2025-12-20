@@ -46,8 +46,8 @@ export const useDeleteQuiz = () => {
 
 export const useSubmitQuiz = (options?: { onSuccess?: () => void; onError?: (error: any) => void }) => {
   return useMutation({
-    mutationFn: ({ quizId, responses }: { quizId: string | number; responses: QuizResponse[] }) =>
-      QuizService.submitQuiz(quizId, responses),
+    mutationFn: ({ quizId, responses, studentToken }: { quizId: string | number; responses: QuizResponse[]; studentToken?: string | null }) =>
+      QuizService.submitQuiz(quizId, responses, studentToken),
     onSuccess: options?.onSuccess,
     onError: options?.onError,
   });
