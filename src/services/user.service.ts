@@ -10,10 +10,6 @@ export interface User {
   emailVerified: boolean;
   createdAt: string;
   updatedAt: string;
-  memberships?: Array<{
-    organizationId: string;
-    role: string;
-  }>;
 }
 
 export const UserService = {
