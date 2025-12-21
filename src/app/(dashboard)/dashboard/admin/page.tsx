@@ -18,40 +18,31 @@ export default function AdminDashboardPage() {
     {
       key: "firstName",
       label: "Prénom",
-      width: "20%",
     },
     {
       key: "lastName",
       label: "Nom",
-      width: "20%",
     },
     {
       key: "email",
       label: "Email",
-      width: "25%",
     },
     {
       key: "role",
       label: "Rôle",
-      width: "15%",
       render: (value) => {
         const roleLabels: Record<NonNullable<GlobalRole>, string> = {
           SUPER_ADMIN: "Super Administrateur",
           PLATFORM_ADMIN: "Admin plateforme",
         };
         const role = value as GlobalRole;
-        if (!role) return <span className="font-content text-xs lg:text-sm text-content">N/A</span>;
-        return (
-          <span className="font-content text-xs lg:text-sm text-content">
-            {roleLabels[role] || role}
-          </span>
-        );
+        if (!role) return <span>N/A</span>;
+        return <span>{roleLabels[role] || role}</span>;
       },
     },
     {
       key: "status",
       label: "Statut",
-      width: "15%",
       render: (value) => {
         const config = getUserStatusConfig(value);
         return (
