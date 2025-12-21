@@ -12,9 +12,7 @@ export function useSubscriptionAlerts(): SubscriptionAlert | null {
 
     const planId = activeSubscription.planId;
 
-    // Plan Izzzi - Alerte période d'essai
     if (planId === "izzzi") {
-      // Essai se termine bientôt (7 jours ou moins)
       if (features.isTrialActive && features.daysRemainingInTrial !== null) {
         const daysRemaining = features.daysRemainingInTrial;
 
@@ -31,7 +29,6 @@ export function useSubscriptionAlerts(): SubscriptionAlert | null {
         }
       }
 
-      // Essai terminé
       if (!features.isTrialActive && features.trialEndDate) {
         return {
           type: "trial-ended",
@@ -44,33 +41,8 @@ export function useSubscriptionAlerts(): SubscriptionAlert | null {
       }
     }
 
-    // Plan Super Izzzi - Alerte limite de classes
     if (planId === "super-izzzi" && features.maxClasses !== null) {
-      // TODO: Récupérer le nombre de classes actives depuis l'API
-      // const activeClassesCount = useActiveClassesCount();
-      // const remainingClasses = features.maxClasses - activeClassesCount;
-      // Pour l'instant, on ne peut pas vérifier sans l'API
-      // Cette logique sera implémentée quand l'API sera disponible
-      //
-      // if (remainingClasses <= 2 && remainingClasses > 0) {
-      //   return {
-      //     type: 'class-limit-approaching',
-      //     variant: 'warning',
-      //     message: `Vous approchez de la limite de classes (${remainingClasses} restante${remainingClasses > 1 ? 's' : ''}).`,
-      //     actionLabel: 'Augmenter le nombre de classes',
-      //     actionHref: '/subscription',
-      //   };
-      // }
-      //
-      // if (remainingClasses === 0) {
-      //   return {
-      //     type: 'class-limit-reached',
-      //     variant: 'warning',
-      //     message: 'Vous avez atteint la limite de classes autorisées.',
-      //     actionLabel: 'Augmenter le nombre de classes',
-      //     actionHref: '/subscription',
-      //   };
-      // }
+      // TODO: Implémenter la vérification de la limite de classes quand l'API sera disponible
     }
 
     return null;

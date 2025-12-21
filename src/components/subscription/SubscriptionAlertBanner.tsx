@@ -16,8 +16,8 @@ export function SubscriptionAlertBanner({ className }: SubscriptionAlertBannerPr
   return (
     <div className={cn("mb-6", className)}>
       <AlertBanner
-        variant={alert.variant}
-        message={alert.message}
+        variant={alert.variant === 'warning' ? 'trial-active' : alert.variant}
+        message={typeof alert.message === 'string' ? alert.message : String(alert.message)}
         actionLabel={alert.actionLabel}
         actionHref={alert.actionHref}
       />

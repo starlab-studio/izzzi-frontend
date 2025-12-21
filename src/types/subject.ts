@@ -1,8 +1,8 @@
 export interface Subject {
-    id?: string;
+    id: string;
     name: string;
-    instructorName?: string;
-    instructorEmail?: string;
-    firstCourseDate?: string;
-    lastCourseDate?: string;
+    instructorName?: string | null;
+    instructorEmail?: string | null;
+    firstCourseDate?: string | null;
+    lastCourseDate?: string | null;
 }

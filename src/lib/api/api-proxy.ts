@@ -32,12 +32,17 @@ export async function proxyToBackend({
 
     let requestBody = body;
     if (
-      !requestBody &&
+      requestBody === undefined &&
       ["POST", "PUT", "PATCH"].includes(method.toUpperCase())
     ) {
       try {
-        requestBody = await request.json();
-      } catch (e) {}
+        const contentLength = request.headers.get("content-length");
+        if (contentLength && parseInt(contentLength) > 0) {
+          requestBody = await request.json();
+        }
+      } catch (e) {
+        // This is fine - the request will be sent without a body
+      }
     }
 
     const response = await fetch(`${API_URL}${endpoint}`, {

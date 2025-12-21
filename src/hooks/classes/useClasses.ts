@@ -5,13 +5,16 @@ import { useTranslations } from "next-intl";
 import { handleApiError } from "@/utils/handleApiError.utils";
 import { ClassService } from "@/services/class.service";
 import { ClassListResponse } from "@/types/class";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
-export const useClasses = () => {
+export const useClasses = (archived?: boolean) => {
   const t = useTranslations();
+  const { currentOrganizationId } = useCurrentOrganization();
 
   const query = useQuery<ClassListResponse>({
-    queryKey: ["classes"],
-    queryFn: () => ClassService.getClasses(),
+    queryKey: ["classes", currentOrganizationId, archived],
+    queryFn: () => ClassService.getClasses(currentOrganizationId!, archived),
+    enabled: !!currentOrganizationId,
   });
 
   useEffect(() => {

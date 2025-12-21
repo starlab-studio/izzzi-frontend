@@ -10,7 +10,15 @@ export type CreateSubjectRequest = {
   classId: string;
 };
 
-export type UpdateSubjectRequest = Partial<CreateSubjectRequest>;
+import { Subject } from "@/types/subject";
+
+export type UpdateSubjectRequest = {
+  name?: string;
+  instructorName?: string | null;
+  instructorEmail?: string | null;
+  firstCourseDate?: string | null;
+  lastCourseDate?: string | null;
+};
 
 export type CreateSubjectResponse = {
   success: boolean;
@@ -28,56 +36,61 @@ export type ChooseFormResponse = {
 };
 
 export const SubjectService = {
-  getSubjectsByClass: async (classId: string): Promise<ClassSubjectDetails[]> => {
+  getSubjectsByClass: async (classId: string, organizationId: string): Promise<ClassSubjectDetails[]> => {
     try {
-      // const response = await httpClientPrivate.get(ApiRoutes.SUBJECT_BY_CLASS(classId));
-      // return response.data;
-      
-      // TODO: Implement in backend - GET /classes/:classId/subjects
-      console.log("Fetching subjects for class:", classId);
-      return [];
+      const response = await httpClientPrivate.get(`/subjects/class/${classId}?organizationId=${organizationId}`);
+      return response.data?.data?.subjects || [];
     } catch (error) {
       console.error(`Error fetching subjects for class ${classId}: ${error}`);
       throw error;
     }
   },
 
-  createSubject: async (data: CreateSubjectRequest): Promise<CreateSubjectResponse> => {
-    try {
-      // const response = await httpClientPrivate.post(ApiRoutes.SUBJECTS, data);
-      // return response.data;
-      
-      // TODO: Implement in backend - POST /subjects
-      console.log("Creating subject:", data);
-      return { success: true };
-    } catch (error) {
-      console.error(`Error creating subject: ${error}`);
-      throw error;
-    }
-  },
+         createSubject: async (
+           classId: string,
+           organizationId: string,
+           data: { 
+             name: string; 
+             instructorName?: string | null;
+             instructorEmail?: string | null;
+             firstCourseDate?: string | null;
+             lastCourseDate?: string | null;
+           }
+         ): Promise<CreateSubjectResponse> => {
+           try {
+             const response = await httpClientPrivate.post(
+               `/subjects`,
+               {
+                 name: data.name,
+                 instructorName: data.instructorName ?? null,
+                 instructorEmail: data.instructorEmail ?? null,
+                 firstCourseDate: data.firstCourseDate ?? null,
+                 lastCourseDate: data.lastCourseDate ?? null,
+                 classId,
+                 organizationId,
+               }
+             );
+             return response.data;
+           } catch (error) {
+             console.error(`Error creating subject: ${error}`);
+             throw error;
+           }
+         },
 
-  updateSubject: async (id: string, data: UpdateSubjectRequest): Promise<CreateSubjectResponse> => {
-    try {
-      // const response = await httpClientPrivate.put(ApiRoutes.SUBJECT_BY_ID(id), data);
-      // return response.data;
-      
-      // TODO: Implement in backend - PUT /subjects/:id
-      console.log("Updating subject:", id, data);
-      return { success: true };
-    } catch (error) {
-      console.error(`Error updating subject ${id}: ${error}`);
-      throw error;
-    }
-  },
+         updateSubject: async (id: string, organizationId: string, data: UpdateSubjectRequest): Promise<CreateSubjectResponse> => {
+           try {
+             const response = await httpClientPrivate.put(`/subjects/${id}?organizationId=${organizationId}`, data);
+             return response.data;
+           } catch (error) {
+             console.error(`Error updating subject ${id}: ${error}`);
+             throw error;
+           }
+         },
 
-  deleteSubject: async (id: string): Promise<{ success: boolean; message?: string }> => {
+  deleteSubject: async (id: string, organizationId: string): Promise<{ success: boolean; message?: string }> => {
     try {
-      // const response = await httpClientPrivate.delete(ApiRoutes.SUBJECT_BY_ID(id));
-      // return response.data;
-      
-      // TODO: Implement in backend - DELETE /subjects/:id
-      console.log("Deleting subject:", id);
-      return { success: true };
+      const response = await httpClientPrivate.delete(`/subjects/${id}?organizationId=${organizationId}`);
+      return response.data;
     } catch (error) {
       console.error(`Error deleting subject ${id}: ${error}`);
       throw error;
@@ -128,6 +141,41 @@ export const SubjectService = {
       return [];
     } catch (error) {
       console.error(`Error fetching form types: ${error}`);
+      throw error;
+    }
+  },
+
+  bulkCreateSubjects: async (
+    classId: string,
+    organizationId: string,
+    subjects: { 
+      name: string; 
+      instructorName?: string | null;
+      instructorEmail?: string | null;
+      firstCourseDate?: string | null;
+      lastCourseDate?: string | null;
+      id?: string;
+    }[]
+  ): Promise<{ 
+    success: boolean; 
+    createdCount: number; 
+    errors: Array<{row: number; error: string}>; 
+    subjects: ClassSubjectDetails[] 
+  }> => {
+    try {
+      const subjectsWithoutId = subjects.map(({ id, ...rest }) => rest);
+      
+      const response = await httpClientPrivate.post(
+        `/subjects/bulk`,
+        {
+          subjects: subjectsWithoutId,
+          classId,
+          organizationId,
+        }
+      );
+      return response.data?.data || response.data || response;
+    } catch (error) {
+      console.error(`Error bulk creating subjects: ${error}`);
       throw error;
     }
   },

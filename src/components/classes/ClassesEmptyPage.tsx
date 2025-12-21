@@ -29,7 +29,7 @@ export function ClassesEmptyPage() {
           <section className="py-0 w-full">
             <div className="w-full max-w-[400px] mx-auto px-4">
               <Button
-                onClick={() => router.push("/dashboard/classes/create-class")}
+                onClick={() => router.push("/classes/create-class")}
                 className="w-full h-14 py-5 rounded-lg text-base bg-secondary-dark text-black hover:brightness-90 flex items-center justify-center gap-2"
               >
                 Je crée une classe

@@ -31,7 +31,11 @@ const Header = () => {
           <div className="hidden md:flex items-center gap-6">
             <Link
               href="/subscription"
-              className="relative inline-block text-sm font-medium underline-offset-4 hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
+              className={`relative inline-block text-sm font-medium underline-offset-4 ${
+                isSubscriptionPage
+                  ? "underline decoration-primary-dark decoration-[2px]"
+                  : "hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
+              }`}
             >
               Nos tarifs
             </Link>
@@ -103,7 +107,11 @@ const Header = () => {
             <div className="container mx-auto flex flex-col items-center py-10 bg-white rounded-b-8px gap-4">
               <Link
                 href="/subscription"
-                className="text-base font-medium w-full text-center underline-offset-4 hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
+                className={`text-base font-medium w-full text-center underline-offset-4 ${
+                  isSubscriptionPage
+                    ? "underline decoration-primary-dark decoration-[2px]"
+                    : "hover:underline hover:decoration-primary-dark hover:decoration-[1px]"
+                }`}
                 onClick={() => setIsMenuOpen(false)}
               >
                 Nos tarifs

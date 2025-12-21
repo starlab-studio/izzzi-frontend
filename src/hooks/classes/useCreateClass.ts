@@ -6,7 +6,7 @@ import { ClassService } from "@/services/class.service";
 import { CreateClassRequest, CreateClassResponse } from "@/types/class";
 
 export const useCreateClass = (options?: {
-  onSuccess?: () => void;
+  onSuccess?: (response: CreateClassResponse) => void;
 }) => {
   const t = useTranslations();
   const queryClient = useQueryClient();
@@ -18,9 +18,9 @@ export const useCreateClass = (options?: {
       }
       return ClassService.createClass(data, organizationId.toString());
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ["classes"] });
-      options?.onSuccess?.();
+      options?.onSuccess?.(response);
     },
     onError: (error) => {
       console.error("Error creating class:", error);

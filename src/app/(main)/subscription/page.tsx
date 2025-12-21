@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import PricingCard from "@/components/subscription/PricingCard";
 import PricingSlider from "@/components/subscription/PricingSlider";
@@ -7,20 +7,12 @@ import PricingSwitch from "@/components/subscription/PricingSwitch";
 import PricingComparison from "@/components/subscription/PricingComparison";
 import ContactSection from "@/components/subscription/ContactSection";
 import HashtagSection from "@/components/layouts/hashtag";
-import { pricingPlans } from "@/data/pricingData";
-import { PricingPlan } from "@/types/subscription";
+import { usePricingPlans } from "@/hooks/subscription";
 
 const SubscriptionPage = () => {
   const [billingPeriod, setBillingPeriod] = useState<"annual" | "monthly">("annual");
   const [numberOfClasses, setNumberOfClasses] = useState(7);
-  const [plans, setPlans] = useState<PricingPlan[]>([]);
-
-  // Charger les plans de tarification au montage du composant
-  useEffect(() => {
-    // TODO: Remplacer par un appel API réel
-    // fetchPricingPlans().then(setPlans);
-    setPlans(pricingPlans);
-  }, []);
+  const { data: plans = [], isLoading: loading, error } = usePricingPlans();
 
   const handleIzzziCta = () => {
     // TODO: Rediriger vers la page d'inscription
@@ -49,6 +41,24 @@ const SubscriptionPage = () => {
 
   const izzziPlan = plans.find((plan) => plan.id === "izzzi");
   const superIzzziPlan = plans.find((plan) => plan.id === "super-izzzi");
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <p className="font-content text-base text-content">Chargement...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <p className="font-content text-base text-red-500">
+          Erreur lors du chargement des plans de tarification
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white flex flex-col">

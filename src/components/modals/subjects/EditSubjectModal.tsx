@@ -7,17 +7,14 @@ import { MoveUpRight, X } from "lucide-react";
 import { DialogTitle } from "@/components/ui/dialog";
 import { Modal } from "@/components/ui/modal";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import CustomButton from "@/components/CustomButton";
 import { subjectModalSchema, SubjectModalFormData } from "@/components/forms/schemas/subjectModalSchema";
 import { ClassSubjectDetails } from "@/types/class";
 import { cn } from "@/lib/utils";
 
-const formatDateFromISO = (dateStr: string | null | undefined): string => {
-  if (!dateStr) return "";
-  const [year, month, day] = dateStr.split("-");
-  return `${day}/${month}/${year}`;
-};
+// No need to format dates - we use type="date" which expects YYYY-MM-DD format
 
 interface EditSubjectModalProps {
   open?: boolean;
@@ -40,11 +37,10 @@ export function EditSubjectModal({
     resolver: zodResolver(subjectModalSchema),
     defaultValues: {
       name: "",
-      teacherFirstName: "",
-      teacherLastName: "",
-      teacherEmail: "",
-      startDate: "",
-      endDate: "",
+      instructorName: "",
+      instructorEmail: "",
+      firstCourseDate: "",
+      lastCourseDate: "",
     },
   });
 
@@ -52,11 +48,10 @@ export function EditSubjectModal({
     if (subjectData && open) {
       form.reset({
         name: subjectData.name || "",
-        teacherFirstName: subjectData.teacher?.firstName || "",
-        teacherLastName: subjectData.teacher?.lastName || "",
-        teacherEmail: subjectData.teacher?.email || "",
-        startDate: formatDateFromISO(subjectData.startDate),
-        endDate: formatDateFromISO(subjectData.endDate),
+        instructorName: subjectData.instructorName || "",
+        instructorEmail: subjectData.instructorEmail || "",
+        firstCourseDate: subjectData.firstCourseDate || "",
+        lastCourseDate: subjectData.lastCourseDate || "",
       });
     }
   }, [subjectData, open, form]);
@@ -106,7 +101,7 @@ export function EditSubjectModal({
             name="name"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
+              <Field className="flex flex-col gap-3">
                 <FieldLabel htmlFor="name" className="text-[14px] font-content text-content font-normal">
                   Nom de la matière
                 </FieldLabel>
@@ -116,125 +111,148 @@ export function EditSubjectModal({
                   type="text"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez le nom de la matière"
-                  className="h-[50px] px-5 py-[19px] border-input-normal text-base"
+                  autoComplete="off"
+                  className={cn(
+                    "h-[50px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
 
-          <div className="flex gap-6 items-start">
-            <Controller
-              name="teacherFirstName"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3 flex-1">
-                  <FieldLabel
-                    htmlFor="teacherFirstName"
-                    className="text-[14px] font-content text-content font-normal"
-                  >
-                    Prénom de l'intervenant
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="teacherFirstName"
-                    type="text"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Entrez le prénom de l'intervenant"
-                    className="h-[50px] px-5 py-[19px] border-input-normal text-base"
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-
-            <Controller
-              name="teacherLastName"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3 flex-1">
-                  <FieldLabel
-                    htmlFor="teacherLastName"
-                    className="text-[14px] font-content text-content font-normal"
-                  >
-                    Nom de l'intervenant
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="teacherLastName"
-                    type="text"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Entrez le nom de l'intervenant"
-                    className="h-[50px] px-5 py-[19px] border-input-normal text-base"
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-          </div>
-
           <Controller
-            name="teacherEmail"
+            name="instructorName"
             control={form.control}
             render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3">
-                <FieldLabel htmlFor="teacherEmail" className="text-[14px] font-content text-content font-normal">
+              <Field className="flex flex-col gap-3">
+                <FieldLabel htmlFor="instructorName" className="text-[14px] font-content text-content font-normal">
+                  Nom de l'intervenant
+                </FieldLabel>
+                <Input
+                  {...field}
+                  id="instructorName"
+                  type="text"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="Entrez le nom de l'intervenant"
+                  autoComplete="off"
+                  className={cn(
+                    "h-[50px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
+              </Field>
+            )}
+          />
+
+          <Controller
+            name="instructorEmail"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field className="flex flex-col gap-3">
+                <FieldLabel htmlFor="instructorEmail" className="text-[14px] font-content text-content font-normal">
                   Email de l'intervenant
                 </FieldLabel>
                 <Input
                   {...field}
-                  id="teacherEmail"
+                  id="instructorEmail"
                   type="email"
                   aria-invalid={fieldState.invalid}
                   placeholder="Entrez l'email de l'intervenant"
-                  className="h-[50px] px-5 py-[19px] border-input-normal text-base"
+                  autoComplete="off"
+                  className={cn(
+                    "h-[50px] px-5 py-[19px] border-input-normal text-base",
+                    fieldState.invalid && "border-input-error focus-visible:ring-input-error focus-visible:border-input-error"
+                  )}
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                )}
               </Field>
             )}
           />
 
           <div className="flex gap-6 items-start">
             <Controller
-              name="startDate"
+              name="firstCourseDate"
               control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3 flex-1">
-                  <FieldLabel htmlFor="startDate" className="text-[14px] font-content text-content font-normal">
-                    Date du premier cours
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="startDate"
-                    type="text"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="JJ/MM/AAAA"
-                    className="h-[50px] px-5 py-[19px] border-input-normal text-base"
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+              render={({ field, fieldState }) => {
+                // Convert string YYYY-MM-DD to Date object
+                const parseDate = (dateStr: string | undefined): Date | null => {
+                  if (!dateStr || !dateStr.trim()) return null;
+                  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                    const [year, month, day] = dateStr.split("-").map(Number);
+                    return new Date(year, month - 1, day);
+                  }
+                  return null;
+                };
+
+                return (
+                  <Field className="flex flex-col gap-3 flex-1">
+                    <FieldLabel htmlFor="firstCourseDate" className="text-[14px] font-content text-content font-normal">
+                      Date du premier cours
+                    </FieldLabel>
+                    <DatePicker
+                      selectedDate={parseDate(field.value)}
+                      onChange={(date) => {
+                        field.onChange(date ? date.toISOString().split("T")[0] : "");
+                      }}
+                      placeholder="JJ/MM/AAAA"
+                      error={fieldState.invalid}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      className="w-full"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                    )}
+                  </Field>
+                );
+              }}
             />
 
             <Controller
-              name="endDate"
+              name="lastCourseDate"
               control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="flex flex-col gap-3 flex-1">
-                  <FieldLabel htmlFor="endDate" className="text-[14px] font-content text-content font-normal">
-                    Date du dernier cours
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    id="endDate"
-                    type="text"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="JJ/MM/AAAA"
-                    className="h-[50px] px-5 py-[19px] border-input-normal text-base"
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
+              render={({ field, fieldState }) => {
+                // Convert string YYYY-MM-DD to Date object
+                const parseDate = (dateStr: string | undefined): Date | null => {
+                  if (!dateStr || !dateStr.trim()) return null;
+                  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                    const [year, month, day] = dateStr.split("-").map(Number);
+                    return new Date(year, month - 1, day);
+                  }
+                  return null;
+                };
+
+                return (
+                  <Field className="flex flex-col gap-3 flex-1">
+                    <FieldLabel htmlFor="lastCourseDate" className="text-[14px] font-content text-content font-normal">
+                      Date du dernier cours
+                    </FieldLabel>
+                    <DatePicker
+                      selectedDate={parseDate(field.value)}
+                      onChange={(date) => {
+                        field.onChange(date ? date.toISOString().split("T")[0] : "");
+                      }}
+                      placeholder="JJ/MM/AAAA"
+                      error={fieldState.invalid}
+                      onBlur={field.onBlur}
+                      name={field.name}
+                      className="w-full"
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} className="text-primary-dark" />
+                    )}
+                  </Field>
+                );
+              }}
             />
           </div>
 
