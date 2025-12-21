@@ -43,7 +43,6 @@ export function ProfileForm({
     },
   });
 
-  // Mettre à jour les valeurs quand initialData change
   React.useEffect(() => {
     if (initialData) {
       form.reset({

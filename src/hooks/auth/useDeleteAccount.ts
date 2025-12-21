@@ -8,8 +8,6 @@ export const useDeleteAccount = () => {
   return useMutation({
     mutationFn: () => UserService.deleteAccount(),
     onSuccess: () => {
-      // Rediriger vers la page de connexion après suppression du compte
-      // TODO: Nettoyer le token d'authentification si nécessaire
       router.push('/signin');
     },
   });

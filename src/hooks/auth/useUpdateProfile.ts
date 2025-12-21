@@ -6,9 +6,15 @@ export const useUpdateProfile = () => {
 
   return useMutation({
     mutationFn: (data: UpdateProfileRequest) => UserService.updateProfile(data),
-    onSuccess: () => {
-      // Invalider la query de l'utilisateur actuel pour rafraîchir les données
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['current-user'] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ['user-memberships'] });
+      // Invalidate specific organization if organizationId was provided
+      if (variables.organizationId) {
+        queryClient.invalidateQueries({ queryKey: ['organization', variables.organizationId] });
+      }
     },
   });
 };
