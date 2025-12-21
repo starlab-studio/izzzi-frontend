@@ -5,7 +5,7 @@ const Footer = () => {
       <div className="bg-primary-dark w-full text-white">
         <div className="max-w-7xl mx-auto px-4 py-16">
           <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-3 flex justify-center lg:justify-start">
+            <div className="lg:col-span-2 flex justify-center lg:justify-start">
               <div className="h-[62px] w-[130px] relative mb-10">
                 <Image
                   src="/images/LogoFooter.svg"
