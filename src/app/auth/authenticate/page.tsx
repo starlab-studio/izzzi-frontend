@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import * as z from "zod";
@@ -88,16 +89,18 @@ function SignUp() {
 
   return (
     <div className="min-h-screen max-w-custom-xl bg-background">
-      <div className="container mx-auto flex justify-center items-center py-10">
+      <div className="container mx-auto flex justify-center items-center py-10 px-4 xl:px-0">
         <div className="w-full flex flex-col justify-center items-center gap-10">
-          <Image
-            src={images.LogoHeader}
-            alt="Logo de IZZZI"
-            className="text-content"
-            width={112}
-            height={53}
-            priority
-          />
+          <Link href={`/`}>
+            <Image
+              src={images.LogoHeader}
+              alt="Logo de IZZZI"
+              className="text-content"
+              width={112}
+              height={53}
+              priority
+            />
+          </Link>
           <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center items-center p-4 lg:p-[48px] rounded-8px">
             <AuthTabNav />
             {currentTab === AuthTabValue.SIGNUP ? (

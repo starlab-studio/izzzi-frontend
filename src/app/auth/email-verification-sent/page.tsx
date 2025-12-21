@@ -14,16 +14,30 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
+import toast from "react-hot-toast";
 import images from "@/constants/images";
 import { useAuthStore } from "@/store/auth.store";
+import { useResendEmailVerification } from "@/hooks/auth/useResendEmailVerification";
 
 function VerifyEmail() {
   const router = useRouter();
 
-  const { fromSuccessRegister, setFromSuccessRegister } = useAuthStore();
+  const {
+    fromSuccessRegister,
+    setFromSuccessRegister,
+    signUpEmail,
+    setSignUpEmail,
+  } = useAuthStore();
+
+  const resendVerificationMutation = useResendEmailVerification({
+    onSuccess: () => {
+      setSignUpEmail(null);
+      toast("Un nouveau lien de confirmation vous a été envoyé par mail");
+    },
+  });
+
   const handleResendEmail = () => {
-    // TODO : Logique pour renvoyer l'email de vérification
-    console.log("Resending verification email...");
+    signUpEmail && resendVerificationMutation.mutate(signUpEmail);
   };
 
   useEffect(() => {
@@ -34,16 +48,18 @@ function VerifyEmail() {
 
   return (
     <div className="min-h-screen max-w-custom-xl bg-background">
-      <div className="container mx-auto flex justify-center items-center py-10">
+      <div className="container mx-auto flex justify-center items-center py-10 px-4 xl:px-0">
         <div className="w-full flex flex-col justify-center items-center gap-10">
-          <Image
-            src={images.LogoHeader}
-            alt="Logo de IZZZI"
-            className="text-content"
-            width={112}
-            height={53}
-            priority
-          />
+          <Link href={`/`}>
+            <Image
+              src={images.LogoHeader}
+              alt="Logo de IZZZI"
+              className="text-content"
+              width={112}
+              height={53}
+              priority
+            />
+          </Link>
 
           <Card className="w-full max-w-auth-form">
             <CardHeader className="text-center">
@@ -112,7 +128,7 @@ function VerifyEmail() {
                   <p className="text-sm text-muted-foreground">
                     Vous avez déjà vérifié votre compte ?
                   </p>
-                  <Link href="/signin">
+                  <Link href={`/auth/authenticate`}>
                     <Button variant="link" className="text-primary">
                       Se connecter
                     </Button>

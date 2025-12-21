@@ -4,6 +4,10 @@ const ApiRoutes = {
   CONTACT_SUCCESS: "/contact/success",
   ADMIN_SIGNIN: "/auth/signin",
   EMAIL_VERIFICATION: "/auth/confirm-email",
+  RESEND_EMAIL_VERIFICATION: "/auth/resend-verification",
+  FORGOT_PASSWORD: "/auth/password/forgot",
+  RESET_PASSWORD: "/auth/password/reset",
+  CHANGE_PASSWORD: "/auth/password/change",
 
   // Organizations
   ORGANIZATION_CLASSES: (organizationId: string) =>
