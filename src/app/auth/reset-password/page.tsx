@@ -44,13 +44,12 @@ const ResetPasswordContent = () => {
   }
 
   const handleSubmit = (data: ResetPasswordFormDataType) => {
-    console.log("SOUMIS");
-    resetPasswordMutation.mutate({ password: data.password, token });
+    resetPasswordMutation.mutate({ newPassword: data.password, token });
   };
 
   return (
     <div className="min-h-screen max-w-custom-xl bg-background">
-      <div className="container mx-auto">
+      <div className="container mx-auto px-4 xl:px-0">
         <div className="w-full min-h-screen flex flex-col justify-center items-center gap-10">
           <Link href={`/`}>
             <Image
@@ -62,7 +61,7 @@ const ResetPasswordContent = () => {
               priority
             />
           </Link>
-          <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center p-2 lg:p-[48px] rounded-8px">
+          <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center p-4 lg:p-[48px] rounded-8px">
             <h1 className="text-xl font-medium font-title mb-4">
               Définir un nouveau mot de passe
             </h1>

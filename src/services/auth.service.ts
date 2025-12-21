@@ -33,7 +33,7 @@ export type RefreshTokenResponse = {
 };
 
 export type IResetPasswordPayload = {
-  password: string;
+  newPassword: string;
   token: string;
 };
 

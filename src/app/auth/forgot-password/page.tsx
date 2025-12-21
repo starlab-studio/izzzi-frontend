@@ -30,7 +30,7 @@ const ForgotPassword = () => {
 
   return (
     <div className="min-h-screen max-w-custom-xl bg-background">
-      <div className="container mx-auto">
+      <div className="container mx-auto px-4 xl:px-0">
         <div className="w-full min-h-screen flex flex-col justify-center items-center gap-10">
           <Link href={`/`}>
             <Image

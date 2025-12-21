@@ -5,8 +5,9 @@ const ApiRoutes = {
   ADMIN_SIGNIN: "/auth/signin",
   EMAIL_VERIFICATION: "/auth/confirm-email",
   RESEND_EMAIL_VERIFICATION: "/auth/resend-verification",
-  FORGOT_PASSWORD: "/auth/forgot-password",
-  RESET_PASSWORD: "/auth/reset-password",
+  FORGOT_PASSWORD: "/auth/password/forgot",
+  RESET_PASSWORD: "/auth/password/reset",
+  CHANGE_PASSWORD: "/auth/password/change",
 
   // Classes
   CLASSES: "/classes",

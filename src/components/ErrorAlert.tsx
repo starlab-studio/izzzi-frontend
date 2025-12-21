@@ -19,7 +19,7 @@ export function ErrorAlert({
 
   return (
     <div
-      className={`mb-4 p-4 bg-destructive/10 border border-destructive text-destructive rounded-none ${className}`}
+      className={`mb-4 p-4 bg-destructive/10 border border-destructive text-destructive rounded-8px ${className}`}
     >
       <p className="font-semibold mb-2">{title}</p>
       {errors && errors.length > 0 ? (
