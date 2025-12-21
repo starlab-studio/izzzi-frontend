@@ -39,7 +39,7 @@ export default function Page() {
     <div className="bg-background min-h-screen overflow-x-hidden">
       <main className="flex flex-col">
         <section className="relative">
-          <div className="relative pt-28 lg:pt-60 pb-80 sm:pb-128 md:pb-0 lg:pb-16 overflow-hidden">
+          <div className="relative pt-28 lg:pt-60 pb-80 sm:pb-128 md:pb-0 overflow-hidden">
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-secondary-dark/20 [clip-path:polygon(0%_0%,100%_0%,100%_calc(100%_-_80px),0%_100%)]"
@@ -123,11 +123,11 @@ export default function Page() {
                 className="
                   h-auto max-w-[80vw] absolute right-0
                   -bottom-[300px]
-                  [@media(min-width:375px)]:-bottom-[350px]
-                  [@media(min-width:425px)]:-bottom-[400px]
+                  xssm:-bottom-[350px]
+                  xsmd:-bottom-[400px]
                   sm:-bottom-[670px]
                   md:bottom-0 md:relative md:max-w-[50vw]
-                  lg:max-w-[55vw]
+                  lg:max-w-[55vw] lg:bottom-0
                   xl:max-w-[60vw]
                 "
                 priority
