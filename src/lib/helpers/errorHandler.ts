@@ -14,14 +14,43 @@ export function getErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
     const backendError = error.response?.data as
       | BackendErrorResponse
+      | {
+          message?: string | { message?: string; code?: string };
+          errors?: any[];
+        }
       | undefined;
 
-    if (backendError?.errors && backendError.errors.length > 0) {
-      return backendError.errors.join(", ");
+    if (
+      backendError?.errors &&
+      Array.isArray(backendError.errors) &&
+      backendError.errors.length > 0
+    ) {
+      const firstError = backendError.errors[0];
+      if (
+        typeof firstError === "object" &&
+        firstError !== null &&
+        "message" in firstError
+      ) {
+        return String(firstError.message);
+      }
+      if (typeof firstError === "string") {
+        return firstError;
+      }
+      return String(firstError);
     }
 
     if (backendError?.message) {
-      return backendError.message;
+      if (typeof backendError.message === "string") {
+        return backendError.message;
+      }
+      if (
+        typeof backendError.message === "object" &&
+        backendError.message !== null &&
+        "message" in backendError.message
+      ) {
+        return String(backendError.message.message);
+      }
+      return String(backendError.message);
     }
 
     switch (error.response?.status) {
@@ -59,8 +88,22 @@ export function getDetailedErrors(error: unknown): string[] | null {
   if (error instanceof AxiosError) {
     const backendError = error.response?.data as
       | BackendErrorResponse
+      | { errors?: any[] }
       | undefined;
-    return backendError?.errors || null;
+
+    if (backendError?.errors && Array.isArray(backendError.errors)) {
+      return backendError.errors.map((err) => {
+        if (typeof err === "string") {
+          return err;
+        }
+        if (typeof err === "object" && err !== null && "message" in err) {
+          return String(err.message);
+        }
+        return String(err);
+      });
+    }
+
+    return null;
   }
   return null;
 }

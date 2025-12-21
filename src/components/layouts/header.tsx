@@ -47,7 +47,7 @@ const Header = () => {
                 asChild
               >
                 <Link
-                  href={`/auth/authenticate`}
+                  href={`/auth/authenticate?signup=true`}
                   className="flex items-center gap-5"
                 >
                   S&rsquo;inscrire

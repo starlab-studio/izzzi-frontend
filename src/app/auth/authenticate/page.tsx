@@ -1,8 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import * as z from "zod";
 import icons from "@/constants/icons";
@@ -13,6 +14,8 @@ import { SignInForm } from "@/components/forms/signInForm";
 import { SignInFormDataType } from "@/components/forms/signInForm";
 
 import { useSignUp } from "@/hooks/auth/useSignUp";
+import { useSignUpFromInvitation } from "@/hooks/auth/useSignUpFromInvitation";
+import { useAcceptInvitation } from "@/hooks/invitation/useAcceptInvitation";
 import { IAdminSignUpData, ISignInCreadentials } from "@/services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useState } from "react";
@@ -30,7 +33,26 @@ export type AuthTab = {
 
 function SignUp() {
   const router = useRouter();
-  const [currentTab, setCurrentTab] = useState(AuthTabValue.SIGNIN);
+  const searchParams = useSearchParams();
+  const isInvitationFlow = searchParams.get("invitation") === "true";
+  const isSignupFlow = searchParams.get("signup") === "true";
+
+  const [currentTab, setCurrentTab] = useState<AuthTabValue>(() => {
+    try {
+      const signup = searchParams?.get("signup") === "true";
+      return signup ? AuthTabValue.SIGNUP : AuthTabValue.SIGNIN;
+    } catch {
+      return AuthTabValue.SIGNIN;
+    }
+  });
+
+  const { invitationToken, invitationEmail, setInvitationToken } =
+    useAuthStore();
+  const acceptInvitationMutation = useAcceptInvitation({
+    onSuccess: () => {
+      router.replace("/dashboard/classes");
+    },
+  });
 
   const authSwitchTabs: AuthTab[] = [
     {
@@ -43,15 +65,45 @@ function SignUp() {
     },
   ];
 
+  useEffect(() => {
+    if (isSignupFlow) {
+      setCurrentTab(AuthTabValue.SIGNUP);
+    } else if (isInvitationFlow && !isSignupFlow) {
+      setCurrentTab(AuthTabValue.SIGNIN);
+    }
+  }, [isSignupFlow, isInvitationFlow]);
+
   const { setFromSuccessRegister } = useAuthStore();
 
   const { mutate: signup, isPending: isSignUpPending } = useSignUp({
     setFromSuccessRegister,
-    onSuccess: () => router.replace("/auth/email-verification-sent"),
+    onSuccess: () => {
+      if (invitationToken) {
+        acceptInvitationMutation.mutate(invitationToken);
+        setInvitationToken(null);
+        router.replace("/auth/authenticate");
+      } else {
+        router.replace("/auth/email-verification-sent");
+      }
+    },
+  });
+
+  const {
+    mutate: signUpFromInvitation,
+    isPending: isSignUpFromInvitationPending,
+  } = useSignUpFromInvitation({
+    onSuccess: () => router.replace("/auth/authenticate"),
   });
 
   const { mutate: signin, isPending: isSignInPending } = useSignIn({
-    onSuccess: () => router.replace("/classes"),
+    onSuccess: () => {
+      if (invitationToken) {
+        acceptInvitationMutation.mutate(invitationToken);
+        setInvitationToken(null);
+      } else {
+        router.replace("/dashboard/classes");
+      }
+    },
   });
 
   function signUpHandler(data: z.infer<SignUpFormDataType>) {
@@ -60,6 +112,17 @@ function SignUp() {
 
   function signInHandler(data: z.infer<SignInFormDataType>) {
     signin(data as ISignInCreadentials);
+  }
+
+  function signUpFromInvitationHandler(data: z.infer<SignUpFormDataType>) {
+    if (!invitationToken) {
+      console.error("Invitation token is missing");
+      return;
+    }
+    signUpFromInvitation({
+      ...(data as IAdminSignUpData),
+      token: invitationToken,
+    });
   }
 
   const AuthTabNav = () => {
@@ -103,7 +166,14 @@ function SignUp() {
           </Link>
           <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center items-center p-4 lg:p-[48px] rounded-8px">
             <AuthTabNav />
-            {currentTab === AuthTabValue.SIGNUP ? (
+            {currentTab === AuthTabValue.SIGNUP && isInvitationFlow ? (
+              <SignUpForm
+                role="MEMBER"
+                onSubmit={signUpFromInvitationHandler}
+                isLoading={isSignUpFromInvitationPending}
+                defaultEmail={invitationEmail || undefined}
+              />
+            ) : currentTab === AuthTabValue.SIGNUP ? (
               <SignUpForm
                 role="ADMIN"
                 onSubmit={signUpHandler}
@@ -116,13 +186,15 @@ function SignUp() {
               />
             )}
 
-            <div className="flex flex-col gap-4 justify-center items-center mt-4">
-              <span className="font-title text-lg font-bold">Ou</span>
-              <div className="flex items-center gap-3 px-3 py-2.5 border border-black rounded-full text-sm font-roboto">
-                <Image src={icons.Google} alt="Google icon" />
-                <p>Se connecter avec Google</p>
+            {!isInvitationFlow && (
+              <div className="flex flex-col gap-4 justify-center items-center mt-4">
+                <span className="font-title text-lg font-bold">Ou</span>
+                <div className="flex items-center gap-3 px-3 py-2.5 border border-black rounded-full text-sm font-roboto">
+                  <Image src={icons.Google} alt="Google icon" />
+                  <p>Se connecter avec Google</p>
+                </div>
               </div>
-            </div>
+            )}
             <div className="mt-10">
               <p>
                 {currentTab === AuthTabValue.SIGNUP ? (
