@@ -89,13 +89,7 @@ function SignUp() {
     setFromSuccessRegister,
     onSuccess: () => {
       toast.success("Compte créé avec succès");
-      if (invitationToken) {
-        acceptInvitationMutation.mutate(invitationToken);
-        setInvitationToken(null);
-        router.replace("/auth/authenticate");
-      } else {
-        router.replace("/auth/email-verification-sent");
-      }
+      router.replace("/auth/email-verification-sent");
     },
   });
 
