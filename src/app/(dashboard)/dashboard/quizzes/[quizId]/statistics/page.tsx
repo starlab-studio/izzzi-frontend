@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState, useEffect } from "react";
 import { Download, MoveUpLeft, Laptop, School, Users } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
 import { useQuizStatistics, useQuizLink } from "@/hooks/quiz";
@@ -31,6 +31,16 @@ function StatisticsContent() {
   const { data: quizLinkData } = useQuizLink(quizId);
 
   const [selectedDateFilter, setSelectedDateFilter] = useState<string>("all");
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleDownloadQR = async () => {
     try {
@@ -189,125 +199,129 @@ function StatisticsContent() {
 
   return (
     <div className="bg-background min-h-screen">
-      <div>
-        <div className="mb-6">
-          <Button onClick={handleBack} variant="ghost" size="sm" className="gap-3">
+      <div className="px-4 sm:px-6 lg:px-[50px]">
+        <div className="mb-4 sm:mb-6">
+          <Button onClick={handleBack} variant="ghost" size="sm" className="gap-2 sm:gap-3">
             <div className="rounded-full border border-input-normal p-2 bg-white">
             <MoveUpLeft className="w-4 h-4 text-content" />
             </div>
-            <span className="underline">Retour</span>
+            <span className="underline text-sm sm:text-base">Retour</span>
           </Button>
         </div>
 
         {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center gap-[30px] mb-5 flex-wrap">
-            <h1 className="font-title text-[32px] text-content">
+        <div className="mb-4 sm:mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-[30px] mb-4 sm:mb-5">
+            <h1 className="font-title text-[24px] sm:text-[28px] lg:text-[32px] text-content">
               Retour des étudiants
             </h1>
             {statistics.subject && (
-              <div className="flex items-center gap-3 border border-input-normal rounded-[8px] px-5 py-[14px]">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 border border-input-normal rounded-[8px] px-3 sm:px-5 py-2 sm:py-[14px]">
                 <div className="flex items-center gap-[5px]">
-                  <Laptop className="w-4 h-4 text-content" />
-                  <span className="text-xs font-bold font-content text-content">
+                  <Laptop className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-content" />
+                  <span className="text-[10px] sm:text-xs font-bold font-content text-content">
                     {statistics.subject.name}
                   </span>
                 </div>
                 <div className="w-0 h-[15px] border-l border-input-normal" />
                 <div className="flex items-center gap-[5px]">
-                  <School className="w-4 h-4 text-content" />
-                  <span className="text-xs font-bold font-content text-content">
+                  <School className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-content" />
+                  <span className="text-[10px] sm:text-xs font-bold font-content text-content">
                     {statistics.subject.organization.name}
                   </span>
                 </div>
                 <div className="w-0 h-[15px] border-l border-input-normal" />
                 <div className="flex items-center gap-[5px]">
-                  <Users className="w-4 h-4 text-content" />
-                  <span className="text-xs font-bold font-content text-content">
+                  <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-content" />
+                  <span className="text-[10px] sm:text-xs font-bold font-content text-content">
                     {statistics.subject.class.name}
                   </span>
                 </div>
               </div>
             )}
           </div>
-          <p className="text-base font-content text-content">
+          <p className="text-sm sm:text-base font-content text-content">
             {statistics.totalResponses} réponse{statistics.totalResponses > 1 ? "s" : ""}
           </p>
         </div>
 
-        <div className="flex gap-8">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
           <div className="flex-1">
             {temporalData.length > 0 && (
-              <div className="mb-10">
-                <h2 className="font-title text-[18px] text-content mb-6">
+              <div className="mb-8 sm:mb-10">
+                <h2 className="font-title text-base sm:text-[18px] text-content mb-4 sm:mb-6">
                   Récap&apos; temporel
                 </h2>
                 
-                <div className="flex gap-[19px]">
+                <div className="flex flex-col md:flex-row gap-4 md:gap-[19px]">
                   {globalStarsQuestion && (
-                    <div className="flex-1 bg-white border border-input-normal rounded-[8px] p-5">
-                      <h3 className="font-title text-[14px] text-content mb-4">
+                    <div className="flex-1 bg-white border border-input-normal rounded-[8px] p-4 sm:p-5">
+                      <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content mb-3 sm:mb-4">
                         Globalement, vous avez trouvé ce cours...
                       </h3>
-                      <ResponsiveContainer width="100%" height={250}>
+                      <div className="w-full" style={{ height: isMobile ? '200px' : '250px' }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={temporalData}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
+                            <XAxis 
+                              dataKey="date" 
+                              tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
+                              axisLine={false}
+                              tickLine={false}
+                            />
+                            <YAxis 
+                              domain={[0, 5]} 
+                              tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
+                              axisLine={false}
+                              tickLine={false}
+                            />
+                            <Tooltip />
+                            <Line
+                              type="monotone"
+                              dataKey="averageStars"
+                              stroke={COLORS.primary}
+                              strokeWidth={2}
+                              dot={{ fill: COLORS.primary, r: isMobile ? 3 : 4 }}
+                              activeDot={{ r: isMobile ? 5 : 6 }}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex-1 bg-white border border-input-normal rounded-[8px] p-4 sm:p-5">
+                    <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content mb-3 sm:mb-4">
+                      Évolution de la satisfaction moyenne
+                    </h3>
+                    <div className="w-full" style={{ height: isMobile ? '200px' : '250px' }}>
+                      <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={temporalData}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
                           <XAxis 
                             dataKey="date" 
-                            tick={{ fontSize: 12, fill: "#2f2e2c" }}
+                            tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
                             axisLine={false}
                             tickLine={false}
                           />
                           <YAxis 
-                            domain={[0, 5]} 
-                            tick={{ fontSize: 12, fill: "#2f2e2c" }}
+                            domain={[0, "dataMax"]}
+                            tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
                             axisLine={false}
                             tickLine={false}
                           />
                           <Tooltip />
                           <Line
                             type="monotone"
-                            dataKey="averageStars"
+                            dataKey="count"
                             stroke={COLORS.primary}
                             strokeWidth={2}
-                            dot={{ fill: COLORS.primary, r: 4 }}
-                            activeDot={{ r: 6 }}
+                            dot={{ fill: COLORS.primary, r: isMobile ? 3 : 4 }}
+                            activeDot={{ r: isMobile ? 5 : 6 }}
                           />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
-                  )}
-
-                  <div className="flex-1 bg-white border border-input-normal rounded-[8px] p-5">
-                    <h3 className="font-title text-[14px] text-content mb-4">
-                      Évolution de la satisfaction moyenne
-                    </h3>
-                    <ResponsiveContainer width="100%" height={250}>
-                      <LineChart data={temporalData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
-                        <XAxis 
-                          dataKey="date" 
-                          tick={{ fontSize: 12, fill: "#2f2e2c" }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis 
-                          domain={[0, "dataMax"]}
-                          tick={{ fontSize: 12, fill: "#2f2e2c" }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip />
-                        <Line
-                          type="monotone"
-                          dataKey="count"
-                          stroke={COLORS.primary}
-                          strokeWidth={2}
-                          dot={{ fill: COLORS.primary, r: 4 }}
-                          activeDot={{ r: 6 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
                   </div>
                 </div>
               </div>
@@ -315,12 +329,12 @@ function StatisticsContent() {
 
             {/* Date Filters */}
             {availableDates.length > 0 && (
-              <div className="flex gap-3 mb-10 flex-wrap">
+              <div className="flex gap-2 sm:gap-3 mb-8 sm:mb-10 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {availableDates.map((dateInfo: DateFilterOption) => (
                   <button
                     key={dateInfo.dateKey}
                     onClick={() => setSelectedDateFilter(dateInfo.dateKey)}
-                    className={`px-[40px] py-2 rounded-[8px] border text-base font-content ${
+                    className={`px-4 sm:px-6 md:px-[40px] py-2 rounded-[8px] border text-sm sm:text-base font-content whitespace-nowrap flex-shrink-0 ${
                       selectedDateFilter === dateInfo.dateKey
                         ? "bg-content text-background border-content"
                         : "bg-background text-content border-input-normal"
@@ -331,7 +345,7 @@ function StatisticsContent() {
                 ))}
                 <button
                   onClick={() => setSelectedDateFilter("all")}
-                  className={`px-[40px] py-2 rounded-[8px] border text-base font-content ${
+                  className={`px-4 sm:px-6 md:px-[40px] py-2 rounded-[8px] border text-sm sm:text-base font-content whitespace-nowrap flex-shrink-0 ${
                     selectedDateFilter === "all"
                       ? "bg-content text-background border-content"
                       : "bg-background text-content border-input-normal"
@@ -343,85 +357,91 @@ function StatisticsContent() {
             )}
 
             {courseQuestions.length > 0 && (
-              <div className="mb-10">
-                <h2 className="font-title text-[18px] text-content mb-6">
+              <div className="mb-8 sm:mb-10">
+                <h2 className="font-title text-base sm:text-[18px] text-content mb-4 sm:mb-6">
                   Le cours
                 </h2>
                 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                   {courseQuestions.map((question: QuestionStats) => {
                     if (question.questionType === "stars") {
                       const chartData = getStarsChartData(question);
                       if (chartData.length === 0) return null;
 
                       return (
-                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-5">
-                          <div className="flex items-center justify-between mb-4">
-                            <h3 className="font-title text-[14px] text-content">
+                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-3 sm:mb-4">
+                            <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content">
                               {question.questionText}
                             </h3>
                             {question.starsAverage !== undefined && (
                               <div className="flex items-center gap-2">
-                                <div className="w-5 h-5 rounded bg-primary-light" />
-                                <span className="text-[10px] font-content text-content">Note globale</span>
+                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded bg-primary-light" />
+                                <span className="text-[9px] sm:text-[10px] font-content text-content">Note globale</span>
                               </div>
                             )}
                           </div>
-                          <ResponsiveContainer width="100%" height={260}>
-                            <BarChart data={chartData}>
-                              <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" horizontal={true} vertical={false} />
-                              <XAxis 
-                                dataKey="star" 
-                                tick={{ fontSize: 12, fill: "#2f2e2c" }}
-                                axisLine={false}
-                                tickLine={false}
-                              />
-                              <YAxis 
-                                tick={{ fontSize: 12, fill: "#2f2e2c" }}
-                                axisLine={false}
-                                tickLine={false}
-                              />
-                              <Tooltip />
-                              <Bar dataKey="value" fill={COLORS.primaryLight} radius={[8, 8, 0, 0]} />
-                            </BarChart>
-                          </ResponsiveContainer>
+                          <div className="w-full" style={{ height: isMobile ? '200px' : '260px' }}>
+                            <ResponsiveContainer width="100%" height="100%">
+                              <BarChart data={chartData}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" horizontal={true} vertical={false} />
+                                <XAxis 
+                                  dataKey="star" 
+                                  tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
+                                  axisLine={false}
+                                  tickLine={false}
+                                />
+                                <YAxis 
+                                  tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
+                                  axisLine={false}
+                                  tickLine={false}
+                                />
+                                <Tooltip />
+                                <Bar dataKey="value" fill={COLORS.primaryLight} radius={[8, 8, 0, 0]} />
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
                         </div>
                       );
                     } else if (question.questionType === "radio" || question.questionType === "checkbox") {
                       const chartData = getPieChartData(question);
                       if (chartData.length === 0) return null;
 
+                      const outerRadius = isMobile ? 70 : 100;
+
                       return (
-                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-5">
-                          <h3 className="font-title text-[14px] text-content mb-4">
+                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5">
+                          <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content mb-3 sm:mb-4">
                             {question.questionText}
                           </h3>
                           <div className="flex items-center justify-center">
-                            <ResponsiveContainer width="100%" height={250}>
-                              <PieChart>
-                                <Pie
-                                  data={chartData}
-                                  cx="50%"
-                                  cy="50%"
-                                  labelLine={false}
-                                  label={(props: { name?: string; percent?: number }) => `${((props.percent || 0) * 100).toFixed(0)}%`}
-                                  outerRadius={100}
-                                  dataKey="value"
-                                >
-                                  {chartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.color} />
-                                  ))}
-                                </Pie>
-                                <Tooltip />
-                              </PieChart>
-                            </ResponsiveContainer>
+                            <div className="w-full" style={{ height: isMobile ? '180px' : '250px' }}>
+                              <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                  <Pie
+                                    data={chartData}
+                                    cx="50%"
+                                    cy="50%"
+                                    labelLine={false}
+                                    label={(props: { name?: string; percent?: number }) => `${((props.percent || 0) * 100).toFixed(0)}%`}
+                                    outerRadius={outerRadius}
+                                    dataKey="value"
+                                  >
+                                    {chartData.map((entry, index) => (
+                                      <Cell key={`cell-${index}`} fill={entry.color} />
+                                    ))}
+                                  </Pie>
+                                  <Tooltip />
+                                </PieChart>
+                              </ResponsiveContainer>
+                            </div>
                           </div>
                           {/* Legend */}
-                          <div className="flex flex-col gap-5 mt-4">
+                          <div className="flex flex-col gap-3 sm:gap-5 mt-3 sm:mt-4">
                             {chartData.map((entry, index) => (
                               <div key={index} className="flex items-center gap-2">
-                                <div className="w-5 h-5 rounded" style={{ backgroundColor: entry.color }} />
-                                <span className="text-[10px] font-content text-content">{entry.name}</span>
+                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded" style={{ backgroundColor: entry.color }} />
+                                <span className="text-[9px] sm:text-[10px] font-content text-content">{entry.name}</span>
                               </div>
                             ))}
                           </div>
@@ -435,83 +455,89 @@ function StatisticsContent() {
             )}
 
             {instructorQuestions.length > 0 && (
-              <div className="mb-10">
-                <h2 className="font-title text-[18px] text-content mb-6">
+              <div className="mb-8 sm:mb-10">
+                <h2 className="font-title text-base sm:text-[18px] text-content mb-4 sm:mb-6">
                   L&apos;intervenant
                 </h2>
                 
-                <div className="flex flex-wrap gap-5">
+                <div className="flex flex-col md:flex-row flex-wrap gap-4 sm:gap-5">
                   {instructorQuestions.map((question: QuestionStats) => {
                     if (question.questionType === "stars") {
                       const chartData = getStarsChartData(question);
                       if (chartData.length === 0) return null;
 
                       return (
-                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-5 flex-1 min-w-[400px]">
-                          <div className="flex items-center justify-between mb-4">
-                            <h3 className="font-title text-[14px] text-content">
+                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5 w-full md:flex-1 md:min-w-[400px]">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-3 sm:mb-4">
+                            <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content">
                               {question.questionText}
                             </h3>
                             <div className="flex items-center gap-2">
-                              <div className="w-5 h-5 rounded bg-primary-light" />
-                              <span className="text-[10px] font-content text-content">Clarté</span>
+                              <div className="w-4 h-4 sm:w-5 sm:h-5 rounded bg-primary-light" />
+                              <span className="text-[9px] sm:text-[10px] font-content text-content">Clarté</span>
                             </div>
                           </div>
-                          <ResponsiveContainer width="100%" height={260}>
-                            <BarChart data={chartData}>
-                              <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" horizontal={true} vertical={false} />
-                              <XAxis 
-                                dataKey="star" 
-                                tick={{ fontSize: 12, fill: "#2f2e2c" }}
-                                axisLine={false}
-                                tickLine={false}
-                              />
-                              <YAxis 
-                                tick={{ fontSize: 12, fill: "#2f2e2c" }}
-                                axisLine={false}
-                                tickLine={false}
-                              />
-                              <Tooltip />
-                              <Bar dataKey="value" fill={COLORS.primaryLight} radius={[8, 8, 0, 0]} />
-                            </BarChart>
-                          </ResponsiveContainer>
+                          <div className="w-full" style={{ height: isMobile ? '200px' : '260px' }}>
+                            <ResponsiveContainer width="100%" height="100%">
+                              <BarChart data={chartData}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" horizontal={true} vertical={false} />
+                                <XAxis 
+                                  dataKey="star" 
+                                  tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
+                                  axisLine={false}
+                                  tickLine={false}
+                                />
+                                <YAxis 
+                                  tick={{ fontSize: isMobile ? 10 : 12, fill: "#2f2e2c" }}
+                                  axisLine={false}
+                                  tickLine={false}
+                                />
+                                <Tooltip />
+                                <Bar dataKey="value" fill={COLORS.primaryLight} radius={[8, 8, 0, 0]} />
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
                         </div>
                       );
                     } else if (question.questionType === "radio" || question.questionType === "checkbox") {
                       const chartData = getPieChartData(question);
                       if (chartData.length === 0) return null;
 
+                      const outerRadiusInstructor = isMobile ? 70 : 100;
+
                       return (
-                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-5 w-[395px]">
-                          <h3 className="font-title text-[14px] text-content mb-4">
+                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5 w-full md:w-[395px]">
+                          <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content mb-3 sm:mb-4">
                             {question.questionText}
                           </h3>
                           <div className="flex items-center justify-center">
-                            <ResponsiveContainer width="100%" height={250}>
-                              <PieChart>
-                                <Pie
-                                  data={chartData}
-                                  cx="50%"
-                                  cy="50%"
-                                  labelLine={false}
-                                  label={(props: { name?: string; percent?: number }) => `${((props.percent || 0) * 100).toFixed(0)}%`}
-                                  outerRadius={100}
-                                  dataKey="value"
-                                >
-                                  {chartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.color} />
-                                  ))}
-                                </Pie>
-                                <Tooltip />
-                              </PieChart>
-                            </ResponsiveContainer>
+                            <div className="w-full" style={{ height: isMobile ? '180px' : '250px' }}>
+                              <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                  <Pie
+                                    data={chartData}
+                                    cx="50%"
+                                    cy="50%"
+                                    labelLine={false}
+                                    label={(props: { name?: string; percent?: number }) => `${((props.percent || 0) * 100).toFixed(0)}%`}
+                                    outerRadius={outerRadiusInstructor}
+                                    dataKey="value"
+                                  >
+                                    {chartData.map((entry, index) => (
+                                      <Cell key={`cell-${index}`} fill={entry.color} />
+                                    ))}
+                                  </Pie>
+                                  <Tooltip />
+                                </PieChart>
+                              </ResponsiveContainer>
+                            </div>
                           </div>
                           {/* Legend */}
-                          <div className="flex flex-col gap-5 mt-4">
+                          <div className="flex flex-col gap-3 sm:gap-5 mt-3 sm:mt-4">
                             {chartData.map((entry, index) => (
                               <div key={index} className="flex items-center gap-2">
-                                <div className="w-5 h-5 rounded" style={{ backgroundColor: entry.color }} />
-                                <span className="text-[10px] font-content text-content">{entry.name}</span>
+                                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded" style={{ backgroundColor: entry.color }} />
+                                <span className="text-[9px] sm:text-[10px] font-content text-content">{entry.name}</span>
                               </div>
                             ))}
                           </div>
@@ -524,13 +550,13 @@ function StatisticsContent() {
                       const isPointsFort = question.questionText.toLowerCase().includes("fort");
                       
                       return (
-                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-5 w-[596px]">
-                          <h3 className="font-title text-[14px] text-content mb-[30px]">
+                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5 w-full md:w-[596px]">
+                          <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content mb-4 sm:mb-[30px]">
                             {question.questionText}
                           </h3>
-                          <div className="flex flex-col gap-5">
+                          <div className="flex flex-col gap-3 sm:gap-5">
                             {textResponses.map((text, index) => (
-                              <p key={index} className="text-xs font-content text-content">
+                              <p key={index} className="text-[10px] sm:text-xs font-content text-content">
                                 {text}
                               </p>
                             ))}
@@ -545,44 +571,44 @@ function StatisticsContent() {
             )}
           </div>
 
-          <div className="w-[393px]">
-            <div className="bg-white border border-input-normal rounded-[8px] p-8 flex flex-col gap-10">
+          <div className="w-full lg:w-[393px]">
+            <div className="bg-white border border-input-normal rounded-[8px] p-6 sm:p-8 flex flex-col gap-6 sm:gap-10">
               {/* Partage Section */}
-              <div className="flex flex-col gap-6">
-                <h3 className="font-title text-[18px] text-content">
+              <div className="flex flex-col gap-4 sm:gap-6">
+                <h3 className="font-title text-base sm:text-[18px] text-content">
                   Partage
                 </h3>
-                <p className="text-xs font-content text-content whitespace-pre-wrap">
+                <p className="text-[10px] sm:text-xs font-content text-content whitespace-pre-wrap">
                   Partage ce lien aux étudiants pour obtenir plus de réponses ou télécharge le QR code.
                 </p>
                 <button 
                   onClick={handleCopyLink}
-                  className="bg-gris-2 border border-input-normal rounded-[8px] px-4 py-6 cursor-pointer hover:bg-gris-10 transition-colors"
+                  className="bg-gris-2 border border-input-normal rounded-[8px] px-3 sm:px-4 py-4 sm:py-6 cursor-pointer hover:bg-gris-10 transition-colors"
                   title={quizLinkData?.publicUrl || "Chargement..."}
                 >
-                  <p className="text-sm font-bold text-content text-center truncate">
+                  <p className="text-xs sm:text-sm font-bold text-content text-center truncate break-all">
                     {quizLinkData?.publicUrl || "Chargement..."}
                   </p>
                 </button>
                 <button 
                   onClick={handleDownloadQR}
-                  className="flex items-center gap-[10px] text-base font-content text-content underline w-fit"
+                  className="flex items-center gap-2 sm:gap-[10px] text-sm sm:text-base font-content text-content underline w-fit"
                 >
                   Télécharger le QR code
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>
               </div>
 
-              <div className="flex flex-col gap-4">
-                <h3 className="font-title text-[18px] text-content">
+              <div className="flex flex-col gap-3 sm:gap-4">
+                <h3 className="font-title text-base sm:text-[18px] text-content">
                   Export
                 </h3>
-                <p className="text-xs font-content text-content">
+                <p className="text-[10px] sm:text-xs font-content text-content">
                   Exporte les retours dans le format de ton choix (.CSV, .xlsx).
                 </p>
-                <Button className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-[26px] py-5 h-auto w-full flex items-center gap-[29px] justify-center">
+                <Button className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm sm:text-base px-4 sm:px-[26px] py-4 sm:py-5 h-auto w-full flex items-center gap-4 sm:gap-[29px] justify-center">
                   Exporter les retours
-                  <Download className="w-4 h-4 rotate-[-90deg]" />
+                  <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 rotate-[-90deg]" />
                 </Button>
               </div>
             </div>

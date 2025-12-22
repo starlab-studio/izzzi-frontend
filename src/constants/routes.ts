@@ -9,6 +9,12 @@ const ApiRoutes = {
   RESET_PASSWORD: "/auth/password/reset",
   CHANGE_PASSWORD: "/auth/password/change",
 
+  // Profile
+  PROFILE: "/profile",
+  PROFILE_UPDATE: "/profile",
+  PROFILE_PASSWORD: "/profile/password",
+  PROFILE_DELETE: "/profile",
+
   // Organizations
   ORGANIZATION_CLASSES: (organizationId: string) =>
     `/organizations/${organizationId}/classes`,

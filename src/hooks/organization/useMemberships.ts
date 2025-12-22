@@ -18,8 +18,14 @@ export function useMemberships() {
   });
 
   useEffect(() => {
-    if (query.data && !currentOrganizationId && query.data.length > 0) {
-      setCurrentOrganization(query.data[0].organizationId);
+    if (query.data && query.data.length > 0) {
+      const isValidOrganization = currentOrganizationId 
+        ? query.data.some((m) => m.organizationId === currentOrganizationId)
+        : false;
+      
+      if (!currentOrganizationId || !isValidOrganization) {
+        setCurrentOrganization(query.data[0].organizationId);
+      }
     }
   }, [query.data, currentOrganizationId, setCurrentOrganization]);
 

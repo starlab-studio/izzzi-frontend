@@ -42,6 +42,9 @@ const Header = () => {
   const isOnClassesPage = pathname?.startsWith("/classes");
   const shouldMuteClassesTab = isOnClassesPage && !hasAnyClasses;
 
+  // Rediriger vers la bonne page de profil selon le rôle
+  const profilePath = currentMembership?.role === "admin" ? "/profile/admin" : "/profile";
+
   const handleMarkAsRead = (notificationId: string, read: boolean) => {
     markAsReadMutation.mutate({ notificationId, read });
   };
@@ -100,7 +103,7 @@ const Header = () => {
             <OrganizationSwitcher />
 
             <Link
-              href="/profile"
+              href={profilePath}
               className="flex items-center gap-[10px] cursor-pointer"
             >
               <div className="relative size-[51px] rounded-full bg-content text-background flex items-center justify-center overflow-hidden shrink-0">
@@ -142,7 +145,7 @@ const Header = () => {
             {/* Switch d'organisation - icône pour mobile */}
             <OrganizationSwitcher />
 
-            <Link href="/profile" className="inline-flex items-center">
+            <Link href={profilePath} className="inline-flex items-center">
               <div className="size-8 rounded-full bg-content text-background flex items-center justify-center shrink-0">
                 <User className="size-4" />
               </div>
