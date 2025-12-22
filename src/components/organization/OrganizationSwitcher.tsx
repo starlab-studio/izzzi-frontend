@@ -153,7 +153,7 @@ export function OrganizationSwitcher({ className }: OrganizationSwitcherProps) {
 
           {/* Menu dropdown */}
           <div
-            className="absolute right-0 top-full mt-2 z-50 w-[280px] rounded-lg border border-input-normal bg-white shadow-lg"
+            className="absolute right-0 top-full mt-2 z-50 w-[280px] max-w-[calc(100vw-2rem)] rounded-lg border border-input-normal bg-white shadow-lg"
             role="menu"
             aria-orientation="vertical"
           >

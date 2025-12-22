@@ -78,20 +78,9 @@ const Header = () => {
     <>
       <nav className="fixed top-0 left-0 w-full z-50 py-[25px] px-4 sm:px-[50px]">
         <div className="relative bg-white rounded-[8px] h-[93px] flex items-center justify-between">
-          <div className="lg:hidden absolute left-4 top-1/2 -translate-y-1/2 z-10">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setSidebarOpen(true)}
-              className="bg-background border border-[#E0E0E0] hover:!bg-[#EAEAE9] hover:!text-black rounded-[8px] p-[10px] h-auto w-auto"
-            >
-              <Menu className="size-[20px]" />
-            </Button>
-          </div>
-
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 absolute left-1/2 -translate-x-1/2 lg:left-[20px] lg:translate-x-0 top-1/2 -translate-y-1/2 z-10"
+            className="inline-flex items-center gap-2 absolute left-4 sm:left-[20px] top-1/2 -translate-y-1/2 z-10"
           >
             <Image
               src={images.LogoHeader}
@@ -117,7 +106,7 @@ const Header = () => {
             />
           </div>
 
-          <div className="absolute right-4 sm:right-[20px] top-1/2 -translate-y-1/2 flex items-center gap-4 z-10">
+          <div className="absolute right-4 sm:right-[20px] top-1/2 -translate-y-1/2 flex items-center gap-2 lg:gap-4 z-10">
             <Button
               variant="outline"
               size="icon"
@@ -160,7 +149,7 @@ const Header = () => {
               </Link>
             </div>
 
-            <div className="lg:hidden flex items-center">
+            <div className="lg:hidden flex items-center gap-2">
               <Button
                 variant="outline"
                 size="icon"
@@ -173,6 +162,19 @@ const Header = () => {
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
+              </Button>
+
+              <div className="hidden md:block">
+                <OrganizationSwitcher />
+              </div>
+
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setSidebarOpen(true)}
+                className="bg-background border border-[#E0E0E0] hover:!bg-[#EAEAE9] hover:!text-black rounded-[8px] p-[10px] h-auto w-auto"
+              >
+                <Menu className="size-[20px]" />
               </Button>
             </div>
           </div>
@@ -245,7 +247,7 @@ const Header = () => {
           </Link>
         </div>
 
-        <div className="p-4 border-b border-[#E0E0E0]">
+        <div className="p-4 border-b border-[#E0E0E0] md:hidden">
           <p className="text-xs font-medium text-content/60 uppercase mb-2">
             Organisation
           </p>
@@ -263,11 +265,12 @@ const Header = () => {
                 href={item.href}
                 onClick={closeSidebar}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-3 rounded-[8px] transition-colors",
-                  item.active
-                    ? "bg-primary-dark text-white"
-                    : "text-content hover:bg-[#EAEAE9]",
-                  item.muted && "opacity-50 pointer-events-none"
+                  "flex items-center gap-3 px-3 py-3 rounded-[8px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  item.muted
+                    ? "bg-[#EDEDE9] text-white pointer-events-none"
+                    : item.active
+                      ? "bg-content text-background"
+                      : "text-content hover:bg-accent"
                 )}
               >
                 <item.icon className="size-5" />
