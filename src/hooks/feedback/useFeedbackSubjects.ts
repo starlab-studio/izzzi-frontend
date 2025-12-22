@@ -1,8 +1,5 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-
-import { handleApiError } from "@/utils/handleApiError.utils";
 import { FeedbackService } from "@/services/feedback.service";
 import { FeedbackSubject } from "@/types/feedback";
 
@@ -15,8 +12,6 @@ export type UseFeedbackSubjectsParams = {
 };
 
 export const useFeedbackSubjects = (params?: UseFeedbackSubjectsParams) => {
-  const t = useTranslations();
-
   const query = useQuery<FeedbackSubject[]>({
     queryKey: ["feedbackSubjects", params],
     queryFn: () => FeedbackService.getFeedbackSubjects(params),
@@ -24,10 +19,9 @@ export const useFeedbackSubjects = (params?: UseFeedbackSubjectsParams) => {
 
   useEffect(() => {
     if (query.error) {
-      console.error("Error fetching feedback subjects:", query.error);
-      handleApiError(query.error, t);
+      console.error("Error:", query.error);
     }
-  }, [query.error, t]);
+  }, [query.error]);
 
   return query;
 };

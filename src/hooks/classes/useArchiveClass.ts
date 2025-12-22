@@ -1,7 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 
-import { handleApiError } from "@/utils/handleApiError.utils";
 import { ClassService } from "@/services/class.service";
 import { CreateClassResponse } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -9,7 +7,6 @@ import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganizat
 export const useArchiveClass = (options?: {
   onSuccess?: () => void;
 }) => {
-  const t = useTranslations();
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
@@ -26,7 +23,7 @@ export const useArchiveClass = (options?: {
     },
     onError: (error) => {
       console.error("Error archiving class:", error);
-      return handleApiError(error, t);
+      console.error("Error:", error);
     },
   });
 };

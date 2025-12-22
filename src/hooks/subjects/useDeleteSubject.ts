@@ -1,14 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
 
-import { handleApiError } from "@/utils/handleApiError.utils";
 import { SubjectService } from "@/services/subject.service";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export const useDeleteSubject = (options?: {
   onSuccess?: () => void;
 }) => {
-  const t = useTranslations();
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
@@ -27,7 +24,7 @@ export const useDeleteSubject = (options?: {
     },
     onError: (error) => {
       console.error("Error deleting subject:", error);
-      return handleApiError(error, t);
+      console.error("Error:", error);
     },
   });
 };

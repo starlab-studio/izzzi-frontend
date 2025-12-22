@@ -3,8 +3,14 @@
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import toast from "react-hot-toast";
+import Image from "next/image";
+import Link from "next/link";
 
 import { useEmailVerification } from "@/hooks/auth/useEmailVerification";
+import images from "@/constants/images";
+import ErrorAlert from "@/components/ErrorAlert";
+import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
 
 const EmailVerification = () => {
   const router = useRouter();
@@ -17,7 +23,10 @@ const EmailVerification = () => {
     isError,
     error,
   } = useEmailVerification({
-    onSuccess: () => router.replace("/auth/authenticate"),
+    onSuccess: () => {
+      toast.success("Email vérifié avec succès");
+      router.replace("/auth/authenticate");
+    },
   });
 
   useEffect(() => {
@@ -29,8 +38,25 @@ const EmailVerification = () => {
   if (!token) {
     return (
       <div className="min-h-screen max-w-custom-xl bg-background">
-        <div className="container mx-auto flex justify-center items-center py-10">
-          <p className="text-red-500">Token de vérification manquant</p>
+        <div className="container mx-auto px-4 xl:px-0">
+          <div className="w-full min-h-screen flex flex-col justify-center items-center gap-10">
+            <Link href={`/`}>
+              <Image
+                src={images.LogoHeader}
+                alt="Logo de IZZZI"
+                className="text-content"
+                width={112}
+                height={53}
+                priority
+              />
+            </Link>
+            <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center p-2 lg:p-[48px] rounded-8px">
+              <ErrorAlert
+                title="Token manquant"
+                message="Le lien de vérification est invalide ou incomplet."
+              />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -38,13 +64,35 @@ const EmailVerification = () => {
 
   return (
     <div className="min-h-screen max-w-custom-xl bg-background">
-      <div className="container mx-auto flex justify-center items-center py-10">
-        {isPending && <p>Vérification de votre email en cours...</p>}
-        {isError && (
-          <p className="text-red-500">
-            Erreur lors de la vérification : {error?.message}
-          </p>
-        )}
+      <div className="container mx-auto px-4 xl:px-0">
+        <div className="w-full min-h-screen flex flex-col justify-center items-center gap-10">
+          <Link href={`/`}>
+            <Image
+              src={images.LogoHeader}
+              alt="Logo de IZZZI"
+              className="text-content"
+              width={112}
+              height={53}
+              priority
+            />
+          </Link>
+          <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center p-2 lg:p-[48px] rounded-8px">
+            {isPending && (
+              <div className="text-center py-8">
+                <p className="text-base">
+                  Vérification de votre email en cours...
+                </p>
+              </div>
+            )}
+            {isError && (
+              <ErrorAlert
+                title="Erreur lors de la vérification"
+                message={getErrorMessage(error, () => "")}
+                errors={getDetailedErrors(error, () => "")}
+              />
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

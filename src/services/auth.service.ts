@@ -1,5 +1,6 @@
 import { httpClientPrivate, httpClientPublic } from "@/lib/axios/clients";
 import ApiRoutes from "@/constants/routes";
+import { email } from "zod";
 
 export type IAdminSignUpData = {
   firstName: string;
@@ -121,5 +122,19 @@ export const AuthService = {
       token,
     });
     return response.data.data;
+  },
+
+  sendInvitation: async (data: {
+    email: string;
+    role: string;
+    organizationId: string;
+  }): Promise<void> => {
+    await httpClientPrivate.post(
+      ApiRoutes.INVITATION_SEND(data.organizationId),
+      {
+        email: data.email,
+        role: data.role,
+      }
+    );
   },
 };

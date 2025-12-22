@@ -10,7 +10,9 @@ const ApiRoutes = {
   RESET_PASSWORD: "/auth/password/reset",
   CHANGE_PASSWORD: "/auth/password/change",
   INVITATION_VALIDATE: "/organizations/invitations/validate",
-  INVITATION_ACCEPT: "/organizations/invitations/accept",
+  INVITATION_SEND: (organizationId: string) =>
+    `/organizations/${organizationId}/invitations`,
+  INVITATION_ACCEPT: "/invitations/accept",
 
   // Profile
   PROFILE: "/profile",

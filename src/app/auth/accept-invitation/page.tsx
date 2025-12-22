@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import toast from "react-hot-toast";
 
 import images from "@/constants/images";
 import { useAuthStore } from "@/store/auth.store";
@@ -28,6 +29,7 @@ const AcceptInvitationContent = () => {
 
   const acceptInvitationMutation = useAcceptInvitation({
     onSuccess: () => {
+      toast.success("Invitation acceptée avec succès");
       router.replace("/dashboard/classes");
     },
   });

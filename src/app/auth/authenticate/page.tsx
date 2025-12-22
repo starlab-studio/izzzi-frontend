@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 
 import * as z from "zod";
 import icons from "@/constants/icons";
@@ -12,6 +14,8 @@ import SignUpForm from "@/components/forms/signUpForm";
 import { SignUpFormDataType } from "@/components/forms/signUpForm";
 import { SignInForm } from "@/components/forms/signInForm";
 import { SignInFormDataType } from "@/components/forms/signInForm";
+import ErrorAlert from "@/components/ErrorAlert";
+import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
 
 import { useSignUp } from "@/hooks/auth/useSignUp";
 import { useSignUpFromInvitation } from "@/hooks/auth/useSignUpFromInvitation";
@@ -34,6 +38,7 @@ export type AuthTab = {
 function SignUp() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations();
   const isInvitationFlow = searchParams.get("invitation") === "true";
   const isSignupFlow = searchParams.get("signup") === "true";
 
@@ -50,6 +55,7 @@ function SignUp() {
     useAuthStore();
   const acceptInvitationMutation = useAcceptInvitation({
     onSuccess: () => {
+      toast.success("Bienvenue ! Invitation acceptée avec succès");
       router.replace("/dashboard/classes");
     },
   });
@@ -75,9 +81,14 @@ function SignUp() {
 
   const { setFromSuccessRegister } = useAuthStore();
 
-  const { mutate: signup, isPending: isSignUpPending } = useSignUp({
+  const {
+    mutate: signup,
+    isPending: isSignUpPending,
+    error: signUpError,
+  } = useSignUp({
     setFromSuccessRegister,
     onSuccess: () => {
+      toast.success("Compte créé avec succès");
       if (invitationToken) {
         acceptInvitationMutation.mutate(invitationToken);
         setInvitationToken(null);
@@ -91,17 +102,26 @@ function SignUp() {
   const {
     mutate: signUpFromInvitation,
     isPending: isSignUpFromInvitationPending,
+    error: signUpFromInvitationError,
   } = useSignUpFromInvitation({
-    onSuccess: () => router.replace("/auth/authenticate"),
+    onSuccess: () => {
+      toast.success("Compte créé avec succès");
+      router.replace("/auth/authenticate");
+    },
   });
 
-  const { mutate: signin, isPending: isSignInPending } = useSignIn({
+  const {
+    mutate: signin,
+    isPending: isSignInPending,
+    error: signInError,
+  } = useSignIn({
     onSuccess: () => {
+      toast.success("Connexion réussie");
       if (invitationToken) {
         acceptInvitationMutation.mutate(invitationToken);
         setInvitationToken(null);
       } else {
-        router.replace("/dashboard/classes");
+        router.replace("/classes");
       }
     },
   });
@@ -166,6 +186,32 @@ function SignUp() {
           </Link>
           <div className="w-full max-w-auth-form bg-white border border-input flex flex-col justify-center items-center p-4 lg:p-[48px] rounded-8px">
             <AuthTabNav />
+
+            {currentTab === AuthTabValue.SIGNUP &&
+              (signUpError || signUpFromInvitationError) && (
+                <ErrorAlert
+                  title="Erreur lors de l'inscription"
+                  message={getErrorMessage(
+                    signUpError || signUpFromInvitationError,
+                    t
+                  )}
+                  errors={getDetailedErrors(
+                    signUpError || signUpFromInvitationError,
+                    t
+                  )}
+                  className="w-full mb-4"
+                />
+              )}
+
+            {currentTab === AuthTabValue.SIGNIN && signInError && (
+              <ErrorAlert
+                title="Erreur lors de la connexion"
+                message={getErrorMessage(signInError, t)}
+                errors={getDetailedErrors(signInError, t)}
+                className="w-full mb-4"
+              />
+            )}
+
             {currentTab === AuthTabValue.SIGNUP && isInvitationFlow ? (
               <SignUpForm
                 role="MEMBER"
