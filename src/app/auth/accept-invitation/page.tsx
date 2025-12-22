@@ -30,7 +30,7 @@ const AcceptInvitationContent = () => {
   const acceptInvitationMutation = useAcceptInvitation({
     onSuccess: () => {
       toast.success("Invitation acceptée avec succès");
-      router.replace("/dashboard/classes");
+      window.location.href = "/dashboard/classes";
     },
   });
 
@@ -54,11 +54,15 @@ const AcceptInvitationContent = () => {
           acceptInvitationMutation.mutate(token);
         } else {
           setInvitationEmail(invitationEmail || null);
-          router.replace("/auth/authenticate?invitation=true");
+          router.replace(
+            `/auth/authenticate?tab=signin&invitation=true&token=${token}`
+          );
         }
       } else {
         setInvitationEmail(invitationEmail || null);
-        router.replace("/auth/authenticate?signup=true&invitation=true");
+        router.replace(
+          `/auth/authenticate?tab=signup&invitation=true&token=${token}`
+        );
       }
     }
   }, [token, validationData, user]);

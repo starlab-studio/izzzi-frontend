@@ -40,23 +40,30 @@ function SignUp() {
   const searchParams = useSearchParams();
   const t = useTranslations();
   const isInvitationFlow = searchParams.get("invitation") === "true";
-  const isSignupFlow = searchParams.get("signup") === "true";
 
   const [currentTab, setCurrentTab] = useState<AuthTabValue>(() => {
     try {
-      const signup = searchParams?.get("signup") === "true";
-      return signup ? AuthTabValue.SIGNUP : AuthTabValue.SIGNIN;
+      const tab = searchParams?.get("tab");
+      if (tab === "signup") return AuthTabValue.SIGNUP;
+      if (tab === "signin") return AuthTabValue.SIGNIN;
+      return AuthTabValue.SIGNIN;
     } catch {
       return AuthTabValue.SIGNIN;
     }
   });
 
-  const { invitationToken, invitationEmail, setInvitationToken } =
-    useAuthStore();
+  const {
+    invitationToken,
+    invitationEmail,
+    setInvitationToken,
+    setInvitationEmail,
+  } = useAuthStore();
   const acceptInvitationMutation = useAcceptInvitation({
     onSuccess: () => {
       toast.success("Bienvenue ! Invitation acceptée avec succès");
-      router.replace("/dashboard/classes");
+      setInvitationToken(null);
+      setInvitationEmail(null);
+      window.location.href = "/dashboard/classes";
     },
   });
 
@@ -72,12 +79,20 @@ function SignUp() {
   ];
 
   useEffect(() => {
-    if (isSignupFlow) {
+    const tokenFromUrl = searchParams?.get("token");
+    if (tokenFromUrl && !invitationToken) {
+      setInvitationToken(tokenFromUrl);
+    }
+  }, [searchParams, invitationToken, setInvitationToken]);
+
+  useEffect(() => {
+    const tab = searchParams?.get("tab");
+    if (tab === "signup") {
       setCurrentTab(AuthTabValue.SIGNUP);
-    } else if (isInvitationFlow && !isSignupFlow) {
+    } else if (tab === "signin") {
       setCurrentTab(AuthTabValue.SIGNIN);
     }
-  }, [isSignupFlow, isInvitationFlow]);
+  }, [searchParams]);
 
   const { setFromSuccessRegister } = useAuthStore();
 
@@ -100,7 +115,10 @@ function SignUp() {
   } = useSignUpFromInvitation({
     onSuccess: () => {
       toast.success("Compte créé avec succès");
-      router.replace("/auth/authenticate");
+      setInvitationToken(null);
+      setInvitationEmail(null);
+      router.replace("/auth/authenticate?tab=signin");
+      window.location.reload();
     },
   });
 
@@ -113,7 +131,6 @@ function SignUp() {
       toast.success("Connexion réussie");
       if (invitationToken) {
         acceptInvitationMutation.mutate(invitationToken);
-        setInvitationToken(null);
       } else {
         router.replace("/classes");
       }
