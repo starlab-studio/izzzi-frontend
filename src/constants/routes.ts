@@ -4,6 +4,7 @@ const ApiRoutes = {
   LEARNING_MANAGER_SIGNUP: "/auth/signup-from-invitation",
   CONTACT_SUCCESS: "/contact/success",
   ADMIN_SIGNIN: "/auth/signin",
+  LOGOUT: "/auth/logout",
   EMAIL_VERIFICATION: "/auth/confirm-email",
   RESEND_EMAIL_VERIFICATION: "/auth/resend-verification",
   FORGOT_PASSWORD: "/auth/password/forgot",

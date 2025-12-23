@@ -15,7 +15,12 @@ export const useOrganizationStore = create<OrganizationState>()(
 
         setCurrentOrganization: (id) => set({ currentOrganizationId: id }),
 
-        clearOrganization: () => set({ currentOrganizationId: null }),
+        clearOrganization: () => {
+          if (typeof window !== "undefined") {
+            localStorage.removeItem("organization-store");
+          }
+          set({ currentOrganizationId: null });
+        },
       }),
       {
         name: "organization-store",

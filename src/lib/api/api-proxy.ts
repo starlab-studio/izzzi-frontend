@@ -105,12 +105,12 @@ export async function proxyToBackend({
       if (endpoint === "/auth/logout") {
         const isProduction = process.env.NODE_ENV === "production";
         const cookieOptions = [
-          `accessToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; ${
+          `access_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; ${
             isProduction ? "Secure; " : ""
-          }SameSite=Strict`,
-          `refreshToken=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; ${
+          }SameSite=Lax`,
+          `refresh_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; ${
             isProduction ? "Secure; " : ""
-          }SameSite=Strict`,
+          }SameSite=Lax`,
         ];
 
         cookieOptions.forEach((cookie) => {
