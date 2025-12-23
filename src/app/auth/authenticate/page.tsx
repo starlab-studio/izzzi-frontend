@@ -114,11 +114,12 @@ function SignUp() {
     error: signUpFromInvitationError,
   } = useSignUpFromInvitation({
     onSuccess: () => {
-      toast.success("Compte créé avec succès");
+      toast.success(
+        "Compte créé avec succès. Vous pouvez maintenant vous connecter."
+      );
       setInvitationToken(null);
       setInvitationEmail(null);
-      router.replace("/auth/authenticate?tab=signin");
-      window.location.reload();
+      window.location.href = "/auth/authenticate?tab=signin";
     },
   });
 
@@ -156,6 +157,14 @@ function SignUp() {
     });
   }
 
+  const handleTabChange = (newTab: AuthTabValue) => {
+    setCurrentTab(newTab);
+    // Update URL to reflect the current tab
+    const params = new URLSearchParams(searchParams?.toString());
+    params.set("tab", newTab);
+    router.replace(`/auth/authenticate?${params.toString()}`);
+  };
+
   const AuthTabNav = () => {
     return (
       <div className="w-full grid grid-cols-2 rounded-8px bg-card p-1.5 border border-input-default mb-8">
@@ -164,7 +173,7 @@ function SignUp() {
           return (
             <button
               key={tab.value}
-              onClick={() => setCurrentTab(tab.value as AuthTabValue)}
+              onClick={() => handleTabChange(tab.value as AuthTabValue)}
               aria-current={isActive ? "page" : undefined}
               className={`flex justify-center items-center py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-8px
                 ${
@@ -258,7 +267,7 @@ function SignUp() {
                   <>
                     Vous avez déjà un compte?{" "}
                     <button
-                      onClick={() => setCurrentTab(AuthTabValue.SIGNIN)}
+                      onClick={() => handleTabChange(AuthTabValue.SIGNIN)}
                       className="underline"
                     >
                       Se connecter
@@ -268,7 +277,7 @@ function SignUp() {
                   <>
                     Vous n'avez pas de compte?{" "}
                     <button
-                      onClick={() => setCurrentTab(AuthTabValue.SIGNUP)}
+                      onClick={() => handleTabChange(AuthTabValue.SIGNUP)}
                       className="underline"
                     >
                       S'inscrire
