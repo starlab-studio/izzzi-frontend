@@ -64,7 +64,7 @@ httpClientPrivate.interceptors.response.use(
         !currentPath.startsWith("/unauthorized") &&
         currentPath !== "/"
       ) {
-        window.location.href = "/auth/signin";
+        window.location.href = "/auth/authenticate";
       }
     };
 

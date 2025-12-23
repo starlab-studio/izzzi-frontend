@@ -1,7 +1,5 @@
-import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { handleApiError } from "@/utils/handleApiError.utils";
 import { SubjectService } from "@/services/subject.service";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { Subject } from "@/types/subject";
@@ -19,7 +17,6 @@ export const useBulkCreateSubjects = (
         onSuccess?: (data: BulkCreateSubjectsResponse, variables: Subject[]) => void;
     }
 ) => {
-    const t = useTranslations();
     const queryClient = useQueryClient();
     const { currentOrganizationId } = useCurrentOrganization();
 
@@ -46,7 +43,7 @@ export const useBulkCreateSubjects = (
             options?.onSuccess?.(data, variables);
         },
         onError: (error) => {
-            handleApiError(error, t);
-        },
+      console.error("Error:", error);
+    },
     });
 };

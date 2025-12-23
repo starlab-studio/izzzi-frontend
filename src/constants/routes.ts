@@ -1,6 +1,7 @@
 const ApiRoutes = {
   // Auth
   ADMIN_SIGNUP: "/auth/signup",
+  LEARNING_MANAGER_SIGNUP: "/auth/signup-from-invitation",
   CONTACT_SUCCESS: "/contact/success",
   ADMIN_SIGNIN: "/auth/signin",
   EMAIL_VERIFICATION: "/auth/confirm-email",
@@ -8,6 +9,10 @@ const ApiRoutes = {
   FORGOT_PASSWORD: "/auth/password/forgot",
   RESET_PASSWORD: "/auth/password/reset",
   CHANGE_PASSWORD: "/auth/password/change",
+  INVITATION_VALIDATE: "/organizations/invitations/validate",
+  INVITATION_SEND: (organizationId: string) =>
+    `/organizations/${organizationId}/invitations`,
+  INVITATION_ACCEPT: "/invitations/accept",
 
   // Profile
   PROFILE: "/profile",
@@ -72,20 +77,27 @@ const ApiRoutes = {
   DASHBOARD_TRIAL_INFO: "/dashboard/trial-info",
 
   // Quiz Templates
-  QUIZ_TEMPLATE_PAIRS: (organizationId: string) => `/organizations/${organizationId}/quiz-templates/pairs`,
-  QUIZ_TEMPLATE_BY_ID: (organizationId: string, id: string) => `/organizations/${organizationId}/quiz-templates/${id}`,
-  QUIZ_TEMPLATE_CREATE: (organizationId: string) => `/organizations/${organizationId}/quiz-templates`,
-  
+  QUIZ_TEMPLATE_PAIRS: (organizationId: string) =>
+    `/organizations/${organizationId}/quiz-templates/pairs`,
+  QUIZ_TEMPLATE_BY_ID: (organizationId: string, id: string) =>
+    `/organizations/${organizationId}/quiz-templates/${id}`,
+  QUIZ_TEMPLATE_CREATE: (organizationId: string) =>
+    `/organizations/${organizationId}/quiz-templates`,
+
   // Subscription
   PRICING_PLANS: "/subscription/pricing-plans",
   PRICING_TIERS: (planId: string) => `/subscription/pricing-tiers/${planId}`,
 
   // Quiz
   QUIZ_BY_SLUG: (slug: string) => `/quizzes/slug/${slug}`,
-  QUIZ_BY_ACCESS_TOKEN: (accessToken: string) => `/public/quizzes/${accessToken}`,
-  QUIZ_BY_SUBJECT: (subjectId: number, classId: number) => `/quizzes/subject/${subjectId}/class/${classId}`,
-  QUIZ_ASSIGN_TO_SUBJECT: (subjectId: string) => `/subjects/${subjectId}/quizzes/assign`,
-  QUIZ_REASSIGN_TO_SUBJECT: (subjectId: string) => `/subjects/${subjectId}/quizzes/reassign`,
+  QUIZ_BY_ACCESS_TOKEN: (accessToken: string) =>
+    `/public/quizzes/${accessToken}`,
+  QUIZ_BY_SUBJECT: (subjectId: number, classId: number) =>
+    `/quizzes/subject/${subjectId}/class/${classId}`,
+  QUIZ_ASSIGN_TO_SUBJECT: (subjectId: string) =>
+    `/subjects/${subjectId}/quizzes/assign`,
+  QUIZ_REASSIGN_TO_SUBJECT: (subjectId: string) =>
+    `/subjects/${subjectId}/quizzes/reassign`,
   QUIZ_BY_SUBJECT_NEW: (subjectId: string) => `/subjects/${subjectId}/quizzes`,
   QUIZ_BY_ID: (quizId: string) => `/quizzes/${quizId}`,
   QUIZ_LINK: (quizId: string) => `/quizzes/${quizId}/link`,
@@ -96,7 +108,8 @@ const ApiRoutes = {
   QUIZ_UPDATE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_DELETE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_SUBMIT: (quizId: string | number) => `/quizzes/${quizId}/submit`,
-  QUIZ_RESPONSE_STATUS: (quizId: string | number) => `/quizzes/${quizId}/response-status`,
+  QUIZ_RESPONSE_STATUS: (quizId: string | number) =>
+    `/quizzes/${quizId}/response-status`,
 };
 
 export default ApiRoutes;

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 
 import images from "@/constants/images";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
@@ -19,6 +20,7 @@ const ForgotPassword = () => {
 
   const forgotPasswordMutation = useForgotPassword({
     onSuccess: () => {
+      toast.success("Email de réinitialisation envoyé avec succès");
       setFromForgotPassword(true);
       router.push("/auth/reset-password-sent");
     },
@@ -53,12 +55,12 @@ const ForgotPassword = () => {
               title="Erreur"
               message={
                 forgotPasswordMutation.error
-                  ? getErrorMessage(forgotPasswordMutation.error)
+                  ? getErrorMessage(forgotPasswordMutation.error, () => "")
                   : null
               }
               errors={
                 forgotPasswordMutation.error
-                  ? getDetailedErrors(forgotPasswordMutation.error)
+                  ? getDetailedErrors(forgotPasswordMutation.error, () => "")
                   : null
               }
             />
