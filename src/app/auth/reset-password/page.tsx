@@ -4,6 +4,7 @@ import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import toast from "react-hot-toast";
 
 import images from "@/constants/images";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
@@ -18,7 +19,10 @@ const ResetPasswordContent = () => {
   const token = params.get("token") as string;
 
   const resetPasswordMutation = useResetPassword({
-    onSuccess: () => router.replace("/auth/authenticate"),
+    onSuccess: () => {
+      toast.success("Mot de passe réinitialisé avec succès");
+      router.replace("/auth/authenticate");
+    },
   });
 
   useEffect(() => {
@@ -70,12 +74,12 @@ const ResetPasswordContent = () => {
               title="Erreur lors de la réinitialisation du mot de passe"
               message={
                 resetPasswordMutation.error
-                  ? getErrorMessage(resetPasswordMutation.error)
+                  ? getErrorMessage(resetPasswordMutation.error, () => "")
                   : null
               }
               errors={
                 resetPasswordMutation.error
-                  ? getDetailedErrors(resetPasswordMutation.error)
+                  ? getDetailedErrors(resetPasswordMutation.error, () => "")
                   : null
               }
             />

@@ -20,9 +20,15 @@ export interface SigUpFormProps {
   role: Role;
   onSubmit: (data: z.infer<SignUpFormDataType>) => void;
   isLoading: boolean;
+  defaultEmail?: string;
 }
 
-const SignUpForm = ({ role, onSubmit, isLoading }: SigUpFormProps) => {
+const SignUpForm = ({
+  role,
+  onSubmit,
+  isLoading,
+  defaultEmail,
+}: SigUpFormProps) => {
   const schema = role === "ADMIN" ? signUpAdminSchema : signUpBaseSchema;
 
   const form = useForm<SignUpFormDataType>({
@@ -30,7 +36,7 @@ const SignUpForm = ({ role, onSubmit, isLoading }: SigUpFormProps) => {
     defaultValues: {
       firstName: "",
       lastName: "",
-      email: "",
+      email: defaultEmail || "",
       password: "",
       ...(role === "ADMIN" && { organization: "" }),
     },
@@ -80,6 +86,7 @@ const SignUpForm = ({ role, onSubmit, isLoading }: SigUpFormProps) => {
                 aria-invalid={fieldState.invalid}
                 placeholder="Entrez votre email"
                 autoComplete="email"
+                disabled={!!defaultEmail}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>

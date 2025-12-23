@@ -1,13 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { QuizService } from "@/services/quiz.service";
-import { useTranslations } from "next-intl";
-import { handleApiError } from "@/utils/handleApiError.utils";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export const useRemindQuiz = (options?: {
   onSuccess?: (data: { remindedCount: number; newStudentsSentCount: number; alreadyRespondedCount: number; message?: string }) => void;
 }) => {
-  const t = useTranslations();
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
@@ -25,7 +22,7 @@ export const useRemindQuiz = (options?: {
     },
     onError: (error) => {
       console.error("Error reminding students:", error);
-      return handleApiError(error, t);
+      console.error("Error:", error);
     },
   });
 };

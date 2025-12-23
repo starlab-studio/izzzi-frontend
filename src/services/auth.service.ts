@@ -1,5 +1,6 @@
 import { httpClientPrivate, httpClientPublic } from "@/lib/axios/clients";
 import ApiRoutes from "@/constants/routes";
+import { email } from "zod";
 
 export type IAdminSignUpData = {
   firstName: string;
@@ -8,6 +9,11 @@ export type IAdminSignUpData = {
   password: string;
   organization: string;
 };
+
+export type ILearningManagerSignUpData = Omit<
+  IAdminSignUpData,
+  "organization"
+> & { token: string };
 
 export type AdminSignUpResponseType = {
   firstName: string;
@@ -37,10 +43,25 @@ export type IResetPasswordPayload = {
   token: string;
 };
 
+export type InvitationValidateResponse = {
+  userExists: boolean;
+  invitationEmail: string;
+};
+
+export type InvitationAcceptPayload = {
+  token: string;
+};
+
 export const AuthService = {
   signup: async (data: IAdminSignUpData): Promise<AdminSignUpResponseType> => {
     const response = await httpClientPublic.post(ApiRoutes.ADMIN_SIGNUP, data);
     return response.data;
+  },
+
+  signupFromInvitation: async (
+    data: ILearningManagerSignUpData
+  ): Promise<void> => {
+    await httpClientPublic.post(ApiRoutes.LEARNING_MANAGER_SIGNUP, data);
   },
 
   signin: async (
@@ -69,14 +90,14 @@ export const AuthService = {
         email,
       }
     );
-    return response.data;
+    return response.data.data;
   },
 
   forgotPassword: async (email: string): Promise<boolean> => {
     const response = await httpClientPublic.post(ApiRoutes.FORGOT_PASSWORD, {
       email,
     });
-    return response.data;
+    return response.data.data;
   },
 
   resetPassword: async (data: IResetPasswordPayload): Promise<boolean> => {
@@ -84,6 +105,36 @@ export const AuthService = {
       ApiRoutes.RESET_PASSWORD,
       data
     );
-    return response.data;
+    return response.data.data;
+  },
+
+  validateInvitation: async (
+    token: string
+  ): Promise<InvitationValidateResponse> => {
+    const response = await httpClientPublic.get(
+      `${ApiRoutes.INVITATION_VALIDATE}?token=${token}`
+    );
+    return response.data.data;
+  },
+
+  acceptInvitation: async (token: string): Promise<boolean> => {
+    const response = await httpClientPrivate.post(ApiRoutes.INVITATION_ACCEPT, {
+      token,
+    });
+    return response.data.data;
+  },
+
+  sendInvitation: async (data: {
+    email: string;
+    role: string;
+    organizationId: string;
+  }): Promise<void> => {
+    await httpClientPrivate.post(
+      ApiRoutes.INVITATION_SEND(data.organizationId),
+      {
+        email: data.email,
+        role: data.role,
+      }
+    );
   },
 };

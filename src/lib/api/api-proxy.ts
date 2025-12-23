@@ -19,7 +19,7 @@ export async function proxyToBackend({
   try {
     const cookies = request.headers.get("cookie");
 
-    if (endpoint === "/auth/refresh" || endpoint === "/auth/login") {
+    if (endpoint === "/auth/refresh-token" || endpoint === "/auth/login") {
       console.log(`[BFF Proxy] ${endpoint} request`, {
         hasCookies: !!cookies,
         cookieKeys: cookies
@@ -64,7 +64,7 @@ export async function proxyToBackend({
         data = { message: await response.text() };
       }
 
-      if (endpoint === "/auth/refresh" || endpoint === "/auth/login") {
+      if (endpoint === "/auth/refresh-token" || endpoint === "/auth/login") {
         if (response.status === 200) {
           console.log(`[BFF Proxy] ${endpoint} successful`, {
             status: response.status,
@@ -117,7 +117,7 @@ export async function proxyToBackend({
           nextResponse.headers.append("Set-Cookie", cookie);
         });
       } else if (setCookieHeaders && setCookieHeaders.length > 0) {
-        if (endpoint === "/auth/refresh" || endpoint === "/auth/login") {
+        if (endpoint === "/auth/refresh-token" || endpoint === "/auth/login") {
           console.log(`[BFF Proxy] Setting new cookies after ${endpoint}`, {
             cookieCount: setCookieHeaders.length,
             cookies: setCookieHeaders.map((c) => {
@@ -141,7 +141,7 @@ export async function proxyToBackend({
             "[BFF Proxy] All response headers:",
             allHeaders.map(([k, v]) => [k, v.substring(0, 50)])
           );
-        } else if (endpoint === "/auth/refresh") {
+        } else if (endpoint === "/auth/refresh-token") {
         }
       }
     } catch (cookieError) {
