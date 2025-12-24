@@ -28,7 +28,7 @@ export default function ProfilePage() {
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
   const logoutMutation = useLogout();
-  
+
   const profileInitialData = React.useMemo(() => ({
     firstName: currentUser?.firstName || "",
     lastName: currentUser?.lastName || "",
@@ -42,7 +42,6 @@ export default function ProfilePage() {
 
   const handleLogout = () => {
     logoutMutation.mutate();
-    router.push("/");
   };
 
   const handleEditProfile = () => {

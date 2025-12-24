@@ -45,13 +45,15 @@ export function ProfileForm({
     });
   }, [showOrganization]);
 
-  const form = useForm<ProfileFormData>({
+  type FormData = z.infer<typeof formSchema>;
+
+  const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       firstName: initialData?.firstName || "",
       lastName: initialData?.lastName || "",
       email: initialData?.email || "",
-      organization: showOrganization ? (initialData?.organization || "") : "",
+      organization: showOrganization ? (initialData?.organization || "") : undefined,
     },
   });
 
@@ -66,8 +68,14 @@ export function ProfileForm({
     }
   }, [initialData, form]);
 
-  const handleSubmit = (data: ProfileFormData) => {
-    onSubmit(data);
+  const handleSubmit = (data: FormData) => {
+    // Convert to ProfileFormData format (organization is always string in onSubmit)
+    onSubmit({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      organization: data.organization || "",
+    });
   };
 
   if (!isEditing) {
@@ -106,15 +114,15 @@ export function ProfileForm({
             />
           </Field>
           {showOrganization && (
-            <Field>
-              <FieldLabel className="text-sm">Établissement</FieldLabel>
-              <Input
-                value={form.watch("organization")}
-                disabled
-                placeholder="Entrez le nom de l'établissement"
-                className="px-5 py-[19px]"
-              />
-            </Field>
+          <Field>
+            <FieldLabel className="text-sm">Établissement</FieldLabel>
+            <Input
+              value={form.watch("organization")}
+              disabled
+              placeholder="Entrez le nom de l'établissement"
+              className="px-5 py-[19px]"
+            />
+          </Field>
           )}
         </FieldGroup>
         <CustomButton
@@ -130,7 +138,7 @@ export function ProfileForm({
 
   return (
     <form
-      onSubmit={form.handleSubmit(handleSubmit)}
+      onSubmit={form.handleSubmit((data) => handleSubmit(data))}
       className="bg-white border border-input-normal rounded-[8px] p-14 flex flex-col gap-[38px] items-start w-full"
     >
       <p className="font-title text-[18px] text-content">
@@ -193,24 +201,24 @@ export function ProfileForm({
           )}
         />
         {showOrganization && (
-          <Controller
-            name="organization"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel className="text-sm">Établissement</FieldLabel>
-                <Input
-                  {...field}
-                  placeholder="Entrez le nom de l'établissement"
-                  className="px-5 py-[19px]"
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
-          />
+        <Controller
+          name="organization"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel className="text-sm">Établissement</FieldLabel>
+              <Input
+                {...field}
+                placeholder="Entrez le nom de l'établissement"
+                className="px-5 py-[19px]"
+                aria-invalid={fieldState.invalid}
+              />
+              {fieldState.invalid && (
+                <FieldError errors={[fieldState.error]} />
+              )}
+            </Field>
+          )}
+        />
         )}
       </FieldGroup>
       <div className="flex gap-4">

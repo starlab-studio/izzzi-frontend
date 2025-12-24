@@ -51,7 +51,6 @@ export default function AdminProfilePage() {
 
   const handleLogout = () => {
     logoutMutation.mutate();
-    router.push("/");
   };
 
   const handleEditProfile = () => {

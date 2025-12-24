@@ -236,7 +236,7 @@ export default function AdminDashboardPage() {
               className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm px-4 py-2 h-auto flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              Inviter
+              Inviter un membre
             </CustomButton>
           </div>
 
