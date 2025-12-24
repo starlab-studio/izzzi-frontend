@@ -21,13 +21,14 @@ export interface ProfileFormProps {
     firstName: string;
     lastName: string;
     email: string;
-    organization: string;
+    organization?: string;
   };
   onSubmit: (data: ProfileFormData) => void;
   onCancel?: () => void;
   isLoading?: boolean;
   isEditing?: boolean;
   onEdit?: () => void;
+  showOrganization?: boolean;
 }
 
 export function ProfileForm({
@@ -37,6 +38,7 @@ export function ProfileForm({
   isLoading = false,
   isEditing = false,
   onEdit,
+  showOrganization = true,
 }: ProfileFormProps) {
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -44,7 +46,9 @@ export function ProfileForm({
       firstName: initialData?.firstName || "",
       lastName: initialData?.lastName || "",
       email: initialData?.email || "",
-      organization: initialData?.organization || "",
+      organization: showOrganization
+        ? initialData?.organization || ""
+        : undefined,
     },
   });
 
@@ -54,13 +58,17 @@ export function ProfileForm({
         firstName: initialData.firstName,
         lastName: initialData.lastName,
         email: initialData.email,
-        organization: initialData.organization,
+        ...(showOrganization && { organization: initialData.organization }),
       });
     }
-  }, [initialData, form]);
+  }, [initialData, form, showOrganization]);
 
   const handleSubmit = (data: ProfileFormData) => {
-    onSubmit(data);
+    // Si showOrganization est false, ne pas inclure organization dans les données
+    const submitData = showOrganization
+      ? data
+      : { ...data, organization: undefined };
+    onSubmit(submitData);
   };
 
   if (!isEditing) {
@@ -95,15 +103,17 @@ export function ProfileForm({
               className="px-5 py-[19px]"
             />
           </Field>
-          <Field>
-            <FieldLabel className="text-sm">Établissement</FieldLabel>
-            <Input
-              value={form.watch("organization")}
-              disabled
-              placeholder="Entrez le nom de l'établissement"
-              className="px-5 py-[19px]"
-            />
-          </Field>
+          {showOrganization && (
+            <Field>
+              <FieldLabel className="text-sm">Établissement</FieldLabel>
+              <Input
+                value={form.watch("organization")}
+                disabled
+                placeholder="Entrez le nom de l'établissement"
+                className="px-5 py-[19px]"
+              />
+            </Field>
+          )}
         </FieldGroup>
         <CustomButton
           onClick={onEdit}
@@ -171,22 +181,26 @@ export function ProfileForm({
             </Field>
           )}
         />
-        <Controller
-          name="organization"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel className="text-sm">Établissement</FieldLabel>
-              <Input
-                {...field}
-                placeholder="Entrez le nom de l'établissement"
-                className="px-5 py-[19px]"
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+        {showOrganization && (
+          <Controller
+            name="organization"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel className="text-sm">Établissement</FieldLabel>
+                <Input
+                  {...field}
+                  placeholder="Entrez le nom de l'établissement"
+                  className="px-5 py-[19px]"
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        )}
       </FieldGroup>
       <div className="flex justify-between">
         <CustomButton

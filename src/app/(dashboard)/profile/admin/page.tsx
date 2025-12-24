@@ -66,31 +66,44 @@ export default function AdminProfilePage() {
 
   const handleEditProfilePhoto = () => {
     // TODO: Handle edit profile photo
+    console.log("Ouvir la modale d'édition de photo");
   };
 
   const handleEditProfile = () => {
     setIsEditingProfile(true);
   };
 
-  const handleSaveProfile = async (data: ProfileFormData) => {
-    await updateProfileMutation.mutateAsync({
-      firstname: data.firstName,
-      lastname: data.lastName,
-      email: data.email,
-      organizationId: currentOrganization?.id,
-      organizationName: data.organization,
-    });
-    setIsEditingProfile(false);
-    toast.success("Profil mis à jour avec succès");
+  const handleSaveProfile = (data: ProfileFormData) => {
+    updateProfileMutation.mutate(
+      {
+        firstname: data.firstName,
+        lastname: data.lastName,
+        email: data.email,
+        organizationId: currentOrganization?.id,
+        organizationName: data.organization,
+      },
+      {
+        onSuccess: () => {
+          setIsEditingProfile(false);
+          toast.success("Profil mis à jour avec succès");
+        },
+      }
+    );
   };
 
-  const handleSavePassword = async (data: PasswordFormData) => {
-    await updatePasswordMutation.mutateAsync({
-      oldPassword: data.oldPassword,
-      newPassword: data.newPassword,
-    });
-    setIsEditingPassword(false);
-    toast.success("Mot de passe modifié avec succès");
+  const handleSavePassword = (data: PasswordFormData) => {
+    updatePasswordMutation.mutate(
+      {
+        oldPassword: data.oldPassword,
+        newPassword: data.newPassword,
+      },
+      {
+        onSuccess: () => {
+          setIsEditingPassword(false);
+          toast.success("Mot de passe modifié avec succès");
+        },
+      }
+    );
   };
 
   const handleDeleteAccount = () => {
@@ -309,18 +322,19 @@ export default function AdminProfilePage() {
         open={deleteAccountModal.open}
         onOpenChange={deleteAccountModal.onOpenChange}
         isLoading={deleteAccountMutation.isPending}
-        onConfirm={async () => {
-          try {
-            await deleteAccountMutation.mutateAsync();
-            deleteAccountModal.onClose();
-            toast.success("Compte supprimé avec succès");
-          } catch (error) {
-            console.error("Erreur lors de la suppression du compte:", error);
-            const errorMessage = getErrorMessage(error as unknown, () => "");
-            toast.error(
-              errorMessage || "Erreur lors de la suppression du compte"
-            );
-          }
+        onConfirm={() => {
+          deleteAccountMutation.mutate(undefined, {
+            onSuccess: () => {
+              deleteAccountModal.onClose();
+              toast.success("Compte supprimé avec succès");
+            },
+            onError: (error) => {
+              const errorMessage = getErrorMessage(error, () => "");
+              toast.error(
+                errorMessage || "Erreur lors de la suppression du compte"
+              );
+            },
+          });
         }}
         onCancel={deleteAccountModal.onClose}
       />
