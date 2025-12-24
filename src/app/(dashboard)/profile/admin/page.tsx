@@ -7,7 +7,12 @@ import toast from "react-hot-toast";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentUser } from "@/hooks/user/useCurrentUser";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
-import { useUpdateProfile, useUpdatePassword, useDeleteAccount } from "@/hooks/auth";
+import {
+  useUpdateProfile,
+  useUpdatePassword,
+  useDeleteAccount,
+  useLogout,
+} from "@/hooks/auth";
 import CustomButton from "@/components/CustomButton";
 import { DeleteAccountModal } from "@/components/modals";
 import { ProfileForm } from "@/components/forms/profileForm";
@@ -24,29 +29,28 @@ export default function AdminProfilePage() {
 
   const [isEditingProfile, setIsEditingProfile] = React.useState(false);
   const [isEditingPassword, setIsEditingPassword] = React.useState(false);
-  
+
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
   const deleteAccountMutation = useDeleteAccount();
+  const logoutMutation = useLogout();
 
-  const profileInitialData = React.useMemo(() => ({
-    firstName: currentUser?.firstName || "",
-    lastName: currentUser?.lastName || "",
-    email: currentUser?.email || "",
-    organization: currentOrganization?.name || "",
-  }), [currentUser, currentOrganization]);
+  const profileInitialData = React.useMemo(
+    () => ({
+      firstName: currentUser?.firstName || "",
+      lastName: currentUser?.lastName || "",
+      email: currentUser?.email || "",
+      organization: currentOrganization?.name || "",
+    }),
+    [currentUser, currentOrganization]
+  );
 
   const handleBack = () => {
     router.push("/dashboard");
   };
 
   const handleLogout = () => {
-    if (typeof window !== "undefined") {
-      document.cookie = "access_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-      document.cookie = "refresh_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-      localStorage.clear();
-      sessionStorage.clear();
-    }
+    logoutMutation.mutate();
     router.push("/");
   };
 
@@ -113,7 +117,7 @@ export default function AdminProfilePage() {
 
   return (
     <>
-      <RoleGuard allowedRoles={['admin']}>
+      <RoleGuard allowedRoles={["admin"]}>
         <div className="min-h-screen bg-background">
           <div className="flex items-center gap-[13px] mb-[24px]">
             <button
@@ -253,7 +257,7 @@ export default function AdminProfilePage() {
               </div>
             </div>
           </div>
-    </div>
+        </div>
       </RoleGuard>
 
       {/* Modal rendue en dehors du RoleGuard pour éviter les problèmes de rendu */}
@@ -275,4 +279,3 @@ export default function AdminProfilePage() {
     </>
   );
 }
-

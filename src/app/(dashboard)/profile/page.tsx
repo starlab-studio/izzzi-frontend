@@ -8,13 +8,12 @@ import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentUser } from "@/hooks/user/useCurrentUser";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
-import { useUpdateProfile, useUpdatePassword } from "@/hooks/auth";
+import { useUpdateProfile, useUpdatePassword, useLogout } from "@/hooks/auth";
 import CustomButton from "@/components/CustomButton";
 import { ProfileForm } from "@/components/forms/profileForm";
 import { PasswordForm } from "@/components/forms/passwordForm";
 import { ProfileFormData } from "@/components/forms/schemas/profileSchema";
 import { PasswordFormData } from "@/components/forms/schemas/passwordSchema";
-
 export default function ProfilePage() {
   const router = useRouter();
   const { currentOrganization } = useCurrentOrganization();
@@ -28,7 +27,8 @@ export default function ProfilePage() {
   
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
-
+  const logoutMutation = useLogout();
+  
   const profileInitialData = React.useMemo(() => ({
     firstName: currentUser?.firstName || "",
     lastName: currentUser?.lastName || "",
@@ -41,12 +41,7 @@ export default function ProfilePage() {
   };
 
   const handleLogout = () => {
-    if (typeof window !== "undefined") {
-      document.cookie = "access_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-      document.cookie = "refresh_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-      localStorage.clear();
-      sessionStorage.clear();
-    }
+    logoutMutation.mutate();
     router.push("/");
   };
 
