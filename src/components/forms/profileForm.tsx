@@ -23,6 +23,7 @@ export interface ProfileFormProps {
   isLoading?: boolean;
   isEditing?: boolean;
   onEdit?: () => void;
+  showOrganization?: boolean;
 }
 
 export function ProfileForm({
@@ -32,14 +33,25 @@ export function ProfileForm({
   isLoading = false,
   isEditing = false,
   onEdit,
+  showOrganization = true,
 }: ProfileFormProps) {
+  // Create conditional schema - make organization optional if not shown
+  const formSchema = React.useMemo(() => {
+    if (showOrganization) {
+      return profileSchema;
+    }
+    return profileSchema.extend({
+      organization: z.string().optional(),
+    });
+  }, [showOrganization]);
+
   const form = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
+    resolver: zodResolver(formSchema),
     defaultValues: {
       firstName: initialData?.firstName || "",
       lastName: initialData?.lastName || "",
       email: initialData?.email || "",
-      organization: initialData?.organization || "",
+      organization: showOrganization ? (initialData?.organization || "") : "",
     },
   });
 
@@ -93,15 +105,17 @@ export function ProfileForm({
               className="px-5 py-[19px]"
             />
           </Field>
-          <Field>
-            <FieldLabel className="text-sm">Établissement</FieldLabel>
-            <Input
-              value={form.watch("organization")}
-              disabled
-              placeholder="Entrez le nom de l'établissement"
-              className="px-5 py-[19px]"
-            />
-          </Field>
+          {showOrganization && (
+            <Field>
+              <FieldLabel className="text-sm">Établissement</FieldLabel>
+              <Input
+                value={form.watch("organization")}
+                disabled
+                placeholder="Entrez le nom de l'établissement"
+                className="px-5 py-[19px]"
+              />
+            </Field>
+          )}
         </FieldGroup>
         <CustomButton
           onClick={onEdit}
@@ -178,24 +192,26 @@ export function ProfileForm({
             </Field>
           )}
         />
-        <Controller
-          name="organization"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel className="text-sm">Établissement</FieldLabel>
-              <Input
-                {...field}
-                placeholder="Entrez le nom de l'établissement"
-                className="px-5 py-[19px]"
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
-            </Field>
-          )}
-        />
+        {showOrganization && (
+          <Controller
+            name="organization"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel className="text-sm">Établissement</FieldLabel>
+                <Input
+                  {...field}
+                  placeholder="Entrez le nom de l'établissement"
+                  className="px-5 py-[19px]"
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        )}
       </FieldGroup>
       <div className="flex gap-4">
         <CustomButton

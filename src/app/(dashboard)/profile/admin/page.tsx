@@ -47,7 +47,7 @@ export default function AdminProfilePage() {
       localStorage.clear();
       sessionStorage.clear();
     }
-    router.push("/signin");
+    router.push("/");
   };
 
   const handleEditProfile = () => {
@@ -101,9 +101,8 @@ export default function AdminProfilePage() {
     deleteAccountModal.onOpen();
   };
 
-  const handleBillingDashboard = () => {
-    // TODO: Rediriger vers le tableau de bord de facturation
-    console.log("Accéder au tableau de bord de facturation");
+  const handleAdminDashboard = () => {
+    router.push("/dashboard/admin");
   };
 
   const getInitials = () => {
@@ -208,7 +207,7 @@ export default function AdminProfilePage() {
                   </div>
                 </div>
                 <CustomButton
-                  onClick={handleBillingDashboard}
+                  onClick={handleAdminDashboard}
                   variant="outline"
                   className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px] w-full justify-center"
                 >

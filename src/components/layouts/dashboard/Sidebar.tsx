@@ -34,18 +34,13 @@ const adminMenuItems: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
-    label: "Utilisateurs",
-    href: "/dashboard/admin/users",
-    icon: Users,
-  },
-  {
-    label: "Organisations",
-    href: "/dashboard/admin/organizations",
+    label: "Abonnement",
+    href: "/dashboard/admin/subscription",
     icon: Building2,
   },
   {
-    label: "Paramètres",
-    href: "/dashboard/admin/settings",
+    label: "Factures",
+    href: "/dashboard/admin/invoices",
     icon: Settings,
   },
 ];

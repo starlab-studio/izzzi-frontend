@@ -17,7 +17,7 @@ export const useClassById = (classId: string | null) => {
     if (query.error) {
       console.error(`Error fetching class ${classId}:`, query.error);
     }
-  }, [query.error, t, classId]);
+  }, [query.error, classId]);
 
   return query;
 };

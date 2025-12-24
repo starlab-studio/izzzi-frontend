@@ -15,9 +15,9 @@ interface OrganizationSwitcherProps {
 
 export function getRoleLabel(role: string): string {
   const roleMap: Record<string, string> = {
-    super_admin: "Super Administrateur",
-    admin: "Administrateur",
-    learning_manager: "Responsable pédagogique",
+    super_admin: "Super Admin",
+    admin: "Admin",
+    learning_manager: "Editeur",
   };
 
   return roleMap[role] || role;

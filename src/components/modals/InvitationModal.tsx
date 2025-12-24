@@ -36,8 +36,8 @@ interface InvitationModalProps {
 }
 
 const ROLES = [
-  { value: "admin", label: "Administrateur" },
-  { value: "learning_manager", label: "Responsable pédagogique" },
+  { value: "admin", label: "Admin" },
+  { value: "learning_manager", label: "Editeur" },
 ] as const;
 
 export function InvitationModal({
