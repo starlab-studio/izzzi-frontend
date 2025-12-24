@@ -9,8 +9,8 @@ export function useCurrentMembership() {
   const currentMembership = useMemo(() => {
     if (!memberships || !currentOrganizationId) return undefined;
     return memberships.find(
-      (membership) => membership.organizationId === currentOrganizationId
-    );
+    (membership) => membership.organizationId === currentOrganizationId
+  );
   }, [memberships, currentOrganizationId]);
 
   return {

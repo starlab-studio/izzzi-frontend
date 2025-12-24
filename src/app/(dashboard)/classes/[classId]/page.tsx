@@ -472,7 +472,7 @@ export default function ClassDetailPage() {
           <div className="pb-6">
             <ClassPageHeader
               className={classDetails!.name}
-              studentsCount={classDetails!.student_count || classDetails!.studentsCount || 0}
+              studentsCount={classDetails!.student_count}
               onAddSubject={handleAddSubject}
               onSearch={handleSearch}
             />
@@ -502,10 +502,21 @@ export default function ClassDetailPage() {
                   {filteredSubjects.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-4 py-8 text-center">
-                        <p className="text-sm text-muted-foreground font-content">
-                          Aucune matière trouvée. Ajoutez votre première matière
-                          pour commencer.
-                        </p>
+                        {searchQuery.trim().length > 0 ? (
+                          <div>
+                            <p className="text-sm font-title text-content mb-1">
+                              Aucune matière trouvée pour cette recherche
+                            </p>
+                            <p className="text-sm text-muted-foreground font-content">
+                              Essayez avec d'autres mots-clés ou vérifiez l'orthographe.
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground font-content">
+                            Aucune matière trouvée. Ajoutez votre première matière
+                            pour commencer.
+                          </p>
+                        )}
                       </td>
                     </tr>
                   ) : (

@@ -149,7 +149,7 @@ export default function ArchivedClassDetailPage() {
                 {classDetails!.name}
               </h1>
               <p className="font-content text-sm sm:text-base text-content">
-                {classDetails!.student_count || classDetails!.studentsCount || 0} étudiants
+                {classDetails!.student_count} étudiants
               </p>
             </div>
 

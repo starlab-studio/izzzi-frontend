@@ -66,25 +66,8 @@ export default function ClassesPage() {
     },
   });
 
-  const classes: ClassDetails[] = (classesData?.data || []).map((cls) => ({
-    ...cls,
-    studentsCount: cls.student_count,
-    studentEmails: cls.students?.map((s) => s.email) || [],
-    plan: "izzzi" as const,
-    trialEndsAt: null,
-    createdAt: cls.created_at,
-    updatedAt: cls.updated_at,
-  }));
-  
-  const archivedClasses: ClassDetails[] = (archivedClassesData?.data || []).map((cls) => ({
-    ...cls,
-    studentsCount: cls.student_count,
-    studentEmails: cls.students?.map((s) => s.email) || [],
-    plan: "izzzi" as const,
-    trialEndsAt: null,
-    createdAt: cls.created_at,
-    updatedAt: cls.updated_at,
-  }));
+  const classes: ClassDetails[] = classesData?.data || [];
+  const archivedClasses: ClassDetails[] = archivedClassesData?.data || [];
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<ClassDetails | null>(null);
@@ -167,14 +150,24 @@ export default function ClassesPage() {
   const filteredClasses =
     activeTab === "archived"
       ? archivedClasses.filter(
-          (c) =>
-            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.code.toLowerCase().includes(searchQuery.toLowerCase())
+          (c) => {
+            const query = searchQuery.toLowerCase();
+            return (
+              c.name.toLowerCase().includes(query) ||
+              c.code.toLowerCase().includes(query) ||
+              (c.description?.toLowerCase().includes(query) ?? false)
+            );
+          }
         )
       : classes.filter(
-          (c) =>
-            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.code.toLowerCase().includes(searchQuery.toLowerCase())
+          (c) => {
+            const query = searchQuery.toLowerCase();
+            return (
+              c.name.toLowerCase().includes(query) ||
+              c.code.toLowerCase().includes(query) ||
+              (c.description?.toLowerCase().includes(query) ?? false)
+            );
+          }
         );
 
   if (loading || loadingArchived) {
@@ -232,8 +225,11 @@ export default function ClassesPage() {
           {filteredClasses.length === 0 ? (
             <ClassesEmptyState
               activeTab={activeTab}
+              isSearchResult={searchQuery.length > 0}
               onCreateClass={
-                activeTab === "active" ? handleCreateClass : undefined
+                activeTab === "active" && searchQuery.length === 0
+                  ? handleCreateClass
+                  : undefined
               }
             />
           ) : (

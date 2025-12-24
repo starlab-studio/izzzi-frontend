@@ -36,7 +36,7 @@ export function EditClassModal({
     defaultValues: {
       name: classData?.name || "",
       studentsCount: "" as unknown as number,
-      studentEmails: classData?.students?.map((s) => s.email).join("; ") || classData?.studentEmails?.join("; ") || "",
+      studentEmails: classData?.students?.map((s) => s.email).join("; ") || "",
       description: classData?.description || "",
     },
   });
@@ -45,8 +45,8 @@ export function EditClassModal({
     if (classData && open) {
       form.reset({
         name: classData.name || "",
-        studentsCount: (classData.student_count || classData.studentsCount || 0) as unknown as string,
-        studentEmails: classData.students?.map((s) => s.email).join("; ") || classData.studentEmails?.join("; ") || "",
+        studentsCount: classData.student_count.toString(),
+        studentEmails: classData.students?.map((s) => s.email).join("; ") || "",
         description: classData.description || "",
       });
     }
@@ -71,8 +71,8 @@ export function EditClassModal({
     if (classData) {
       form.reset({
         name: classData.name || "",
-        studentsCount: (classData.student_count || classData.studentsCount || 0) as unknown as string,
-        studentEmails: classData.students?.map((s) => s.email).join("; ") || classData.studentEmails?.join("; ") || "",
+        studentsCount: classData.student_count.toString(),
+        studentEmails: classData.students?.map((s) => s.email).join("; ") || "",
         description: classData.description || "",
       });
     }
