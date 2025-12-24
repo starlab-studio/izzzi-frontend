@@ -97,6 +97,9 @@ const ApiRoutes = {
   QUIZ_DELETE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_SUBMIT: (quizId: string | number) => `/quizzes/${quizId}/submit`,
   QUIZ_RESPONSE_STATUS: (quizId: string | number) => `/quizzes/${quizId}/response-status`,
+
+  // FAQ
+  FAQ_TAB: (id: string) => `/faq/tab/${id}`,
 };
 
 export default ApiRoutes;

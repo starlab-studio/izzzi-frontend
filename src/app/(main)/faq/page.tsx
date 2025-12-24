@@ -1,15 +1,11 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { SearchBar } from "@/components/ui/searchbar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import HashtagSection from "@/components/layouts/hashtag";
 import { FAQItem, TabConfig, FAQCategory, FAQAnswer } from "@/types/faq";
-import { 
-  getFAQCategory, 
-  getGeneralFAQCategory, 
-  getTabbedFAQCategories 
-} from "@/data/faqData";
+import { useFAQCategories } from "@/hooks/faq/useFAQCategories";
 
 const renderFAQAnswer = (answer: FAQAnswer) => {
   if (typeof answer === 'string') {
@@ -132,14 +128,14 @@ const TabbedFAQSection = ({
         className="flex flex-col lg:flex-row gap-4 sm:gap-6"
       >
         <div className="flex-1 space-y-5">
-          {currentCategory?.items.filter((_, index) => index % 2 === 0).map((item) => (
+          {(currentCategory?.items || []).filter((_, index) => index % 2 === 0).map((item) => (
             <Accordion key={item.id} type="single" collapsible>
               <FAQAccordionItem item={item} />
             </Accordion>
           ))}
         </div>
         <div className="flex-1 space-y-5">
-          {currentCategory?.items.filter((_, index) => index % 2 === 1).map((item) => (
+          {(currentCategory?.items || []).filter((_, index) => index % 2 === 1).map((item) => (
             <Accordion key={item.id} type="single" collapsible>
               <FAQAccordionItem item={item} />
             </Accordion>
@@ -151,17 +147,50 @@ const TabbedFAQSection = ({
 );
 
 export default function FAQ() {
-  const tabbedCategories = useMemo(() => getTabbedFAQCategories(), []);
-  const [activeTab, setActiveTab] = useState<string>(tabbedCategories[0]?.id || "");
+  const { data: categories = [] } = useFAQCategories();
+  const [activeTab, setActiveTab] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredCategories = useMemo(() => {
+    if (!searchQuery.trim()) return categories;
+    const query = searchQuery.toLowerCase();
+    
+    return categories.map(cat => ({
+      ...cat,
+      items: cat.items.filter(item => {
+        const questionMatch = item.question.toLowerCase().includes(query);
+        const answerMatch = typeof item.answer === 'string'
+          ? item.answer.toLowerCase().includes(query)
+          : (item.answer.paragraph.toLowerCase().includes(query) || item.answer.list.some(l => l.toLowerCase().includes(query)));
+        return questionMatch || answerMatch;
+      })
+    })).filter(cat => cat.items.length > 0);
+  }, [categories, searchQuery]);
+
+  const generalCategory = useMemo(() => filteredCategories.find((c) => c.id === "general"), [filteredCategories]);
+  const tabbedCategories = useMemo(() => filteredCategories.filter((c) => c.id !== "general"), [filteredCategories]);
+  const currentCategory = useMemo(() => filteredCategories.find((c) => c.id === activeTab), [filteredCategories, activeTab]);
+
+  useEffect(() => {
+    if (tabbedCategories.length > 0) {
+      if (!activeTab || !tabbedCategories.find(c => c.id === activeTab)) {
+        setActiveTab(tabbedCategories[0].id);
+      }
+    } else {
+      setActiveTab("");
+    }
+  }, [tabbedCategories, activeTab]);
 
   const handleTabChange = useCallback((tabId: string) => {
     setActiveTab(tabId);
   }, []);
-  const generalCategory = useMemo(() => getGeneralFAQCategory(), []);
-  const currentCategory = useMemo(() => getFAQCategory(activeTab), [activeTab]);
+
+  const onSearchChange = useCallback((query: string) => {
+    setSearchQuery(query);
+  }, []);
 
   return (
-    <main>
+    <main className="pt-16 md:pt-24">
       <header className="py-6 sm:py-8 lg:py-10">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
           <h1 className="font-title text-subtitle leading-tight text-content mb-4 sm:mb-6">
@@ -170,19 +199,23 @@ export default function FAQ() {
           <div className="flex justify-center">
             <SearchBar 
               placeholder="Tapez votre recherche ici"
+              onChange={onSearchChange}
               containerClassName="bg-white w-full max-w-md"
+              height={45}
             />
           </div>
         </div>
       </header>
       <section className="bg-white">
         {generalCategory && <GeneralFAQSection category={generalCategory} />}
-        <TabbedFAQSection 
-          activeTab={activeTab}
-          currentCategory={currentCategory}
-          handleTabChange={handleTabChange}
-          tabbedCategories={tabbedCategories}
-        />
+        {tabbedCategories.length > 0 && (
+          <TabbedFAQSection 
+            activeTab={activeTab}
+            currentCategory={currentCategory}
+            handleTabChange={handleTabChange}
+            tabbedCategories={tabbedCategories}
+          />
+        )}
         <HashtagSection />
       </section>
     </main>
