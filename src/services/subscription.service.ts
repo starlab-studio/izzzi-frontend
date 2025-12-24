@@ -165,7 +165,22 @@ export const SubscriptionService = {
       quantity: number;
       billingPeriod: BillingPeriod;
     }
-  ): Promise<UserSubscription> {
+  ): Promise<{
+    subscription: {
+      id: string;
+      planId: string;
+      planName: string;
+      status: string;
+      quantity: number;
+      totalPriceCents: number;
+      currentPeriodStart: string;
+      currentPeriodEnd: string;
+      trialEnd: string | null;
+    };
+    requiresPayment: boolean;
+    stripeClientSecret?: string;
+    stripeCheckoutUrl?: string;
+  }> {
     const response = await httpClientPrivate.post(
       ApiRoutes.SUBSCRIPTION_CREATE(organizationId),
       data

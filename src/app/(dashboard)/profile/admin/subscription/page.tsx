@@ -9,10 +9,10 @@ import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganizat
 import {
   usePricingPlans,
   useCurrentSubscription,
-  useCreateSubscription,
   useUpdateSubscriptionQuantity,
   useCancelSubscription,
 } from "@/hooks/subscription";
+import { useStripeCheckout } from "@/hooks/subscription/useStripeCheckout";
 import PricingCard from "@/components/subscription/PricingCard";
 import PricingSliderWithAPI from "@/components/subscription/PricingSliderWithAPI";
 import PricingSwitch from "@/components/subscription/PricingSwitch";
@@ -36,7 +36,8 @@ export default function SubscriptionManagementPage() {
     refetch: refetchSubscription,
   } = useCurrentSubscription();
 
-  const createSubscriptionMutation = useCreateSubscription();
+  const { initiateCheckout, isProcessing: isCreatingSubscription } =
+    useStripeCheckout();
   const updateQuantityMutation = useUpdateSubscriptionQuantity();
   const cancelSubscriptionMutation = useCancelSubscription();
 
@@ -65,25 +66,11 @@ export default function SubscriptionManagementPage() {
       return;
     }
 
-    createSubscriptionMutation.mutate(
-      {
-        planId: izzziPlan.id,
-        quantity: 0,
-        billingPeriod: billingPeriod,
-      },
-      {
-        onSuccess: () => {
-          toast.success("Abonnement au plan Izzzi créé avec succès");
-          refetchSubscription();
-        },
-        onError: (error) => {
-          toast.error(
-            getErrorMessage(error, () => "") ||
-              "Erreur lors de la création de l'abonnement"
-          );
-        },
-      }
-    );
+    initiateCheckout({
+      planId: izzziPlan.id,
+      quantity: 0,
+      billingPeriod: billingPeriod,
+    });
   };
 
   const handleSuperIzzziCta = () => {
@@ -119,25 +106,11 @@ export default function SubscriptionManagementPage() {
         return;
       }
 
-      createSubscriptionMutation.mutate(
-        {
-          planId: superIzzziPlan.id,
-          quantity: numberOfClasses,
-          billingPeriod: billingPeriod,
-        },
-        {
-          onSuccess: () => {
-            toast.success("Abonnement au plan Super Izzzi créé avec succès");
-            refetchSubscription();
-          },
-          onError: (error) => {
-            toast.error(
-              getErrorMessage(error, () => "") ||
-                "Erreur lors de la création de l'abonnement"
-            );
-          },
-        }
-      );
+      initiateCheckout({
+        planId: superIzzziPlan.id,
+        quantity: numberOfClasses,
+        billingPeriod: billingPeriod,
+      });
     }
   };
 
@@ -270,7 +243,7 @@ export default function SubscriptionManagementPage() {
                       ctaText={
                         isIzzziPlan
                           ? "Plan actuel"
-                          : createSubscriptionMutation.isPending
+                          : isCreatingSubscription
                           ? "Création..."
                           : izzziPlan.ctaText
                       }
@@ -305,9 +278,9 @@ export default function SubscriptionManagementPage() {
                           ? updateQuantityMutation.isPending
                             ? "Mise à jour..."
                             : "Mettre à jour"
-                          : createSubscriptionMutation.isPending
+                          : isCreatingSubscription
                           ? "Création..."
-                          : superIzzziPlan.ctaText
+                          : "Je choisis ce plan"
                       }
                       onCtaClick={handleSuperIzzziCta}
                       variant="premium"
@@ -318,15 +291,13 @@ export default function SubscriptionManagementPage() {
             </div>
           </div>
 
-          {(createSubscriptionMutation.error ||
-            updateQuantityMutation.error ||
+          {(updateQuantityMutation.error ||
             cancelSubscriptionMutation.error) && (
             <ErrorAlert
               title="Erreur"
               message={
                 getErrorMessage(
-                  createSubscriptionMutation.error ||
-                    updateQuantityMutation.error ||
+                  updateQuantityMutation.error ||
                     cancelSubscriptionMutation.error,
                   () => ""
                 ) || "Une erreur est survenue"

@@ -6,11 +6,11 @@ export async function POST(
   { params }: { params: Promise<{ organizationId: string }> }
 ) {
   const { organizationId } = await params;
-  const body = await request.json();
+  const endpoint = `/subscription/${organizationId}`;
+
   return proxyToBackend({
     method: "POST",
-    endpoint: `/subscription/${organizationId}`,
+    endpoint,
     request,
-    body,
   });
 }
