@@ -1,10 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useOrganizationStore } from "@/store/organization.store";
 import { useMemberships } from "./useMemberships";
 import { Membership } from "@/types";
 
 export function useSwitchOrganization() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { setCurrentOrganization } = useOrganizationStore();
   const { data: memberships } = useMemberships();
 
@@ -16,6 +18,10 @@ export function useSwitchOrganization() {
     if (!hasAccess) {
       throw new Error("Accès non autorisé à cette organisation");
     }
+
+    const newMembership = memberships?.find(
+      (org: Membership) => org.organizationId === organizationId
+    );
 
     setCurrentOrganization(organizationId);
 
@@ -30,6 +36,22 @@ export function useSwitchOrganization() {
         );
       },
     });
+
+    if (newMembership) {
+      const role = newMembership.role;
+
+      let targetRoute = "/dashboard";
+
+      if (role === "super_admin") {
+        targetRoute = "/dashboard/admin";
+      } else if (role === "admin" || role === "learning_manager") {
+        targetRoute = "/dashboard";
+      } else {
+        targetRoute = "/dashboard";
+      }
+
+      router.push(targetRoute);
+    }
   };
 
   return { switchOrganization };

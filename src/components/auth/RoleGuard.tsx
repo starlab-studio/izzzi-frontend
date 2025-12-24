@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, ReactNode } from "react";
+import { useEffect, ReactNode, useMemo } from "react";
 import { useRouter } from "next/navigation";
 
 import { Spinner } from "@/components/ui";
@@ -14,11 +14,25 @@ interface RoleGuardProps {
   redirectTo?: string;
 }
 
+function getDefaultRouteForRole(role: UserRole | null): string {
+  if (!role) return "/dashboard";
+
+  switch (role) {
+    case "super_admin":
+      return "/dashboard/admin";
+    case "admin":
+    case "learning_manager":
+      return "/dashboard";
+    default:
+      return "/dashboard";
+  }
+}
+
 export function RoleGuard({
   allowedRoles,
   children,
   fallback,
-  redirectTo = "/unauthorized",
+  redirectTo,
 }: RoleGuardProps) {
   const router = useRouter();
 
@@ -30,13 +44,19 @@ export function RoleGuard({
     (!currentOrganizationId && !isLoading) ||
     (currentOrganizationId && !currentMembership && !isLoading);
 
+  const targetRedirect = useMemo(() => {
+    if (redirectTo) return redirectTo;
+
+    return getDefaultRouteForRole(currentMembership?.role || null);
+  }, [redirectTo, currentMembership?.role]);
+
   useEffect(() => {
     if (isInitializing) return;
 
     if (currentMembership && !allowedRoles.includes(currentMembership.role)) {
-      router.replace(redirectTo);
+      router.replace(targetRedirect);
     }
-  }, [currentMembership, allowedRoles, redirectTo, router, isInitializing]);
+  }, [currentMembership, allowedRoles, targetRedirect, router, isInitializing]);
 
   if (
     isInitializing ||
