@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQueries } from "@tanstack/react-query";
 
@@ -13,6 +13,7 @@ import { useClassById } from "@/hooks/classes/useClassById";
 import { useSubjectsByClass } from "@/hooks/subjects";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { QuizService } from "@/services/quiz.service";
+import { exportClassToPDF } from "@/lib/pdf/classExport";
 import toast from "react-hot-toast";
 
 export default function ArchivedClassDetailPage() {
@@ -48,6 +49,7 @@ export default function ArchivedClassDetailPage() {
     });
   }, [subjectsMemoized, quizzesQueries]);
 
+  const [isExporting, setIsExporting] = useState(false);
 
   const handleBack = () => {
     router.push("/classes?tab=archived");
@@ -80,9 +82,25 @@ export default function ArchivedClassDetailPage() {
     router.push(`/dashboard/quizzes/${quizId}/statistics`);
   };
 
-  const handleExportClass = () => {
-    // TODO: Implement PDF export
-    alert("Export PDF fonctionnalité à implémenter");
+  const handleExportClass = async () => {
+    if (!classDetails) {
+      toast.error("Impossible d'exporter : données de classe manquantes");
+      return;
+    }
+
+    setIsExporting(true);
+    try {
+      await exportClassToPDF({
+        classDetails,
+        subjects: subjectsWithQuizzes,
+      });
+      toast.success("PDF exporté avec succès !");
+    } catch (error) {
+      console.error("Error exporting class to PDF:", error);
+      toast.error("Erreur lors de l'export du PDF");
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const isLoadingQuizzes = quizzesQueries.some((query) => query.isLoading);
@@ -156,9 +174,10 @@ export default function ArchivedClassDetailPage() {
             <Button
               onClick={handleExportClass}
               variant="outline"
-              className="bg-white border-input-default hover:bg-background text-content font-content text-base px-6 py-4 h-auto rounded-lg flex items-center justify-center gap-3 w-full sm:w-auto"
+              disabled={isExporting}
+              className="bg-white border-input-default hover:bg-background text-content font-content text-base px-6 py-4 h-auto rounded-lg flex items-center justify-center gap-3 w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Exporter la classe (PDF)
+              {isExporting ? "Génération..." : "Exporter la classe (PDF)"}
               <Download className="w-4 h-4" />
             </Button>
           </div>
