@@ -22,7 +22,14 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
       };
     }
 
-    const planId = activeSubscription.planId;
+    const planName =
+      activeSubscription.plan?.name ||
+      (activeSubscription.planId === "izzzi" ||
+      activeSubscription.planId === "super-izzzi"
+        ? activeSubscription.planId === "izzzi"
+          ? "izzzi"
+          : "super-izzzi"
+        : null);
     const isTrial = activeSubscription.status === "trial";
     const trialEndDate = activeSubscription.trialEndDate;
 
@@ -38,7 +45,7 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     const isTrialActive =
       isTrial && daysRemainingInTrial !== null && daysRemainingInTrial > 0;
 
-    if (planId === "izzzi") {
+    if (planName === "izzzi") {
       return {
         maxVisibleResponsesPerSubject: isTrialActive ? null : 5,
         maxClasses: null,
@@ -54,7 +61,7 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
       };
     }
 
-    if (planId === "super-izzzi") {
+    if (planName === "super-izzzi") {
       return {
         maxVisibleResponsesPerSubject: null,
         maxClasses: activeSubscription.numberOfClasses,

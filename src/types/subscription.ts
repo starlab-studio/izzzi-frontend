@@ -5,6 +5,7 @@ export interface PricingFeature {
 
 export interface PricingPlan {
   id: string;
+  name: string;
   title: string;
   badge: string;
   price: string;
@@ -47,65 +48,61 @@ export interface SubscriptionPlan {
   basePriceCents: number;
   trialPeriodDays: number;
   isFree: boolean;
-  variant: 'default' | 'premium';
+  variant: "default" | "premium";
   isActive: boolean;
   displayOrder: number;
   createdAt: string;
   updatedAt: string;
 }
 export interface UserSubscription {
-  id: number;
-  userId: number;
-  organizationId: number | null; // null pour abonnement personnel
-  planId: string; // 'izzzi' | 'super-izzzi'
-  billingPeriod: 'monthly' | 'annual';
-  numberOfClasses: number; // Nombre de classes autorisées
-  status: 'trial' | 'active' | 'cancelled';
+  id: string;
+  userId: string;
+  organizationId: string | null;
+  planId: string;
+  billingPeriod: "monthly" | "annual";
+  numberOfClasses: number;
+  status: "trial" | "active" | "cancelled";
   trialStartDate: string | null;
   trialEndDate: string | null;
   currentPeriodStart: string;
   currentPeriodEnd: string;
   cancelledAt: string | null;
   amountCents: number;
-  currency: string; // 'EUR'
+  currency: string;
   nextBillingDate: string | null;
   stripeSubscriptionId: string | null;
   stripeCustomerId: string | null;
   createdAt: string;
   updatedAt: string;
-  
-  // Relation avec le plan (peut être chargé séparément)
   plan?: SubscriptionPlan;
 }
 
 export interface SubscriptionFeatures {
-  // Limites numériques
-  maxVisibleResponsesPerSubject: number | null; // null = illimité
-  maxClasses: number | null; // null = illimité
-  
+  maxVisibleResponsesPerSubject: number | null;
+  maxClasses: number | null;
+
   canSeeAllResponses: boolean;
   canLiftAnonymity: boolean;
   canAutoSendForms: boolean;
   canCustomBranding: boolean;
   canRemoveLogo: boolean;
   canAutoRespondToAlerts: boolean;
-  
+
   isTrialActive: boolean;
   trialEndDate: string | null;
   daysRemainingInTrial: number | null;
 }
 
-
-export type SubscriptionAlertType = 
-  | 'trial-ending-soon'      // Essai se termine dans 7 jours
-  | 'trial-ended'            // Essai terminé (plan Izzzi gratuit)
-  | 'class-limit-approaching' // Approche de la limite de classes
-  | 'class-limit-reached'    // Limite de classes atteinte
+export type SubscriptionAlertType =
+  | "trial-ending-soon"
+  | "trial-ended"
+  | "class-limit-approaching"
+  | "class-limit-reached"
   | null;
 
 export interface SubscriptionAlert {
   type: SubscriptionAlertType;
-  variant: 'trial-active' | 'trial-ended' | 'warning';
+  variant: "trial-active" | "trial-ended" | "warning";
   message: string | React.ReactNode;
   actionLabel: string;
   actionHref: string;

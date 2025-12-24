@@ -88,6 +88,17 @@ const ApiRoutes = {
   // Subscription
   PRICING_PLANS: "/subscription/pricing-plans",
   PRICING_TIERS: (planId: string) => `/subscription/pricing-tiers/${planId}`,
+  SUBSCRIPTION_CURRENT: (organizationId: string) =>
+    `/subscription/${organizationId}/current`,
+  SUBSCRIPTION_CALCULATE_PRICE: "/subscription/calculate-price",
+  SUBSCRIPTION_CREATE: (organizationId: string) =>
+    `/subscription/${organizationId}`,
+  SUBSCRIPTION_UPDATE_QUANTITY: (
+    organizationId: string,
+    subscriptionId: string
+  ) => `/subscription/${organizationId}/${subscriptionId}/quantity`,
+  SUBSCRIPTION_CANCEL: (organizationId: string, subscriptionId: string) =>
+    `/subscription/${organizationId}/${subscriptionId}/cancel`,
 
   // Quiz
   QUIZ_BY_SLUG: (slug: string) => `/quizzes/slug/${slug}`,
