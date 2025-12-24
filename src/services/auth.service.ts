@@ -137,4 +137,8 @@ export const AuthService = {
       }
     );
   },
+
+  logout: async (): Promise<void> => {
+    await httpClientPrivate.post(ApiRoutes.LOGOUT);
+  },
 };

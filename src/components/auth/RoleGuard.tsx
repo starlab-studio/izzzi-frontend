@@ -33,21 +33,23 @@ export function RoleGuard({
   useEffect(() => {
     if (isInitializing) return;
 
-    if (!currentMembership || !allowedRoles.includes(currentMembership.role)) {
+    if (currentMembership && !allowedRoles.includes(currentMembership.role)) {
       router.replace(redirectTo);
     }
   }, [currentMembership, allowedRoles, redirectTo, router, isInitializing]);
 
-  if (isInitializing) {
+  if (
+    isInitializing ||
+    !currentMembership ||
+    !allowedRoles.includes(currentMembership.role)
+  ) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Spinner message="Vérification des permissions..." />
-      </div>
+      fallback || (
+        <div className="flex items-center justify-center min-h-screen">
+          <Spinner message="Vérification des permissions..." />
+        </div>
+      )
     );
-  }
-
-  if (!currentMembership || !allowedRoles.includes(currentMembership.role)) {
-    return fallback || null;
   }
 
   return <>{children}</>;

@@ -1,12 +1,20 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { AuthService, ISignInCreadentials } from "@/services/auth.service";
+import { OrganizationService } from "@/services/organization.service";
 
 export const useSignIn = (options?: { onSuccess?: () => void }) => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: (credentials: ISignInCreadentials) =>
       AuthService.signin(credentials),
     onSuccess: (data) => {
+      queryClient.prefetchQuery({
+        queryKey: ["user-memberships"],
+        queryFn: () => OrganizationService.getUserMemberships(),
+      });
+
       options?.onSuccess?.();
     },
     onError: (error) => {
