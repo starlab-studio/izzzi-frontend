@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -25,12 +25,12 @@ import { useAuthStore } from "@/store/auth.store";
 import { useState } from "react";
 import { useSignIn } from "@/hooks/auth/useSignIn";
 
-export enum AuthTabValue {
+enum AuthTabValue {
   SIGNUP = "signup",
   SIGNIN = "signin",
 }
 
-export type AuthTab = {
+type AuthTab = {
   label: string;
   value: string;
 };
@@ -293,4 +293,18 @@ function SignUp() {
   );
 }
 
-export default SignUp;
+function AuthenticatePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen max-w-custom-xl bg-background flex items-center justify-center">
+          <div className="text-content">Chargement...</div>
+        </div>
+      }
+    >
+      <SignUp />
+    </Suspense>
+  );
+}
+
+export default AuthenticatePage;
