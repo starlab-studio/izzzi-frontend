@@ -20,17 +20,16 @@ export default function PaymentSuccessPage() {
   } = usePaymentConfirmation();
 
   useEffect(() => {
-    // Si pas de subscription active, rediriger vers la page subscription
     if (!isLoading && error && currentOrganizationId) {
       const errorMessage = getErrorMessage(error, () => "");
       if (errorMessage?.includes("SUBSCRIPTION_NOT_FOUND")) {
-        router.push("/profile/admin/subscription");
+        router.push("/dashboard/admin/subscription");
       }
     }
   }, [isLoading, error, router, currentOrganizationId]);
 
   const handleBack = () => {
-    router.push("/profile/admin/subscription");
+    router.push("/dashboard/admin/subscription");
   };
 
   const handleDownloadInvoice = () => {
@@ -271,4 +270,3 @@ export default function PaymentSuccessPage() {
     </RoleGuard>
   );
 }
-

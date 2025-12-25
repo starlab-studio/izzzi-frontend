@@ -68,7 +68,7 @@ export default function SubscriptionManagementPage() {
 
     initiateCheckout({
       planId: izzziPlan.id,
-      quantity: 0,
+      quantity: 20,
       billingPeriod: billingPeriod,
     });
   };

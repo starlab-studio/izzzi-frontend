@@ -59,13 +59,13 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
           })
         );
 
-        router.push("/profile/admin/checkout");
+        router.push("/dashboard/admin/checkout");
         return response.stripeClientSecret;
       }
 
       if (!response.requiresPayment) {
         toast.success("Abonnement créé avec succès");
-        router.push("/profile/admin/subscription");
+        router.push("/dashboard/admin/subscription");
         return null;
       }
 

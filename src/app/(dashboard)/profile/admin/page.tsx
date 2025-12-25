@@ -26,7 +26,7 @@ import { useModal } from "@/hooks/useModal";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
 import { Spinner } from "@/components/ui";
-import { SubscriptionService } from "@/services/subscription.service";
+import { useBillingPortalLink } from "@/hooks/subscription/useBillingPortalLink";
 
 export default function AdminProfilePage() {
   const t = useTranslations();
@@ -44,6 +44,9 @@ export default function AdminProfilePage() {
   const updatePasswordMutation = useUpdatePassword();
   const deleteAccountMutation = useDeleteAccount();
   const logoutMutation = useLogout();
+
+  const { data: billingPortalLink, isLoading: isLoadingBillingPortalLink } =
+    useBillingPortalLink();
 
   const isLoading = isLoadingUser || isLoadingOrganization;
 
@@ -111,16 +114,11 @@ export default function AdminProfilePage() {
     deleteAccountModal.onOpen();
   };
 
-  const handleBillingDashboard = async () => {
-    try {
-      const result = await SubscriptionService.getBillingPortalLink(
-        currentOrganization?.id || ""
-      );
-      if (result?.url) {
-        window.location.href = result.url;
-      }
-    } catch (error) {
-      toast.error("Erreur lors de l'accès au tableau de bord de facturation");
+  const handleBillingDashboard = () => {
+    if (billingPortalLink?.url) {
+      window.open(billingPortalLink.url, "_blank", "noopener,noreferrer");
+    } else {
+      toast.error("Impossible de générer le lien du portail de facturation.");
     }
   };
 
@@ -239,6 +237,7 @@ export default function AdminProfilePage() {
                 </div>
                 <CustomButton
                   onClick={handleBillingDashboard}
+                  isLoading={isLoadingBillingPortalLink}
                   variant="outline"
                   className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px] w-full justify-center"
                 >

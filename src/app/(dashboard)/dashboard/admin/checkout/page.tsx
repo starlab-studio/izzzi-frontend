@@ -52,7 +52,7 @@ export default function CheckoutPage() {
     const storedSubscriptionData = sessionStorage.getItem("subscriptionData");
 
     if (!storedClientSecret) {
-      router.push("/profile/admin/subscription");
+      router.push("/dashboard/admin/subscription");
       return;
     }
 
@@ -68,7 +68,7 @@ export default function CheckoutPage() {
   const handleSuccess = () => {
     sessionStorage.removeItem("stripeClientSecret");
     sessionStorage.removeItem("subscriptionData");
-    router.push("/profile/admin/checkout/success");
+    router.push("/dashboard/admin/checkout/success");
   };
 
   const handleError = (error: string) => {
