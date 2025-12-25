@@ -117,6 +117,12 @@ export default function CheckoutPage() {
     },
   };
 
+  const isQuantityUpdate = subscriptionData?.isQuantityUpdate === true;
+  const amountDueCents = subscriptionData?.totalPriceCents || 0;
+  const amountDueFormatted = amountDueCents
+    ? `${(amountDueCents / 100).toFixed(2).replace(".", ",")}€`
+    : "0,00€";
+
   const extractPrice = (priceString: string | undefined): number => {
     if (!priceString) return 0;
     const match = priceString.match(/(\d+(?:[.,]\d+)?)/);
@@ -130,10 +136,13 @@ export default function CheckoutPage() {
     annualPricing?.pricePerClassFormatted
   );
 
-  const monthlyTotal = extractPrice(monthlyPricing?.pricePerClassFormatted);
-  const annualMonthlyEquivalent = extractPrice(
-    annualPricing?.pricePerClassFormatted
-  );
+  const monthlyTotal = monthlyPricing?.totalPriceCents
+    ? monthlyPricing.totalPriceCents / 100
+    : extractPrice(monthlyPricing?.pricePerClassFormatted) * numberOfClasses;
+  const annualTotal = annualPricing?.totalPriceCents
+    ? annualPricing.totalPriceCents / 100
+    : extractPrice(annualPricing?.pricePerClassFormatted) * numberOfClasses;
+  const annualMonthlyEquivalent = annualTotal / 12;
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-8">
@@ -151,11 +160,16 @@ export default function CheckoutPage() {
 
       <div className="text-center mb-12">
         <h1 className="font-title text-3xl text-content mb-4">
-          Confirmez votre abonnement
+          {isQuantityUpdate
+            ? "Payer la différence de prix"
+            : "Confirmez votre abonnement"}
         </h1>
         <p className="text-base text-content">
-          Vérifiez les détails de votre commande avant <br /> de procéder au
-          paiement
+          {isQuantityUpdate
+            ? `Mise à jour de ${subscriptionData?.previousQuantity || 0} à ${
+                subscriptionData?.newQuantity || 0
+              } classes`
+            : "Vérifiez les détails de votre commande avant de procéder au paiement"}
         </p>
       </div>
 
@@ -189,75 +203,105 @@ export default function CheckoutPage() {
         </div>
 
         <div className="bg-white rounded-lg p-6 h-fit">
-          <div className="space-y-3 mb-6">
-            <div
-              className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                billingPeriod === "monthly"
-                  ? "border-[#F59E0B] bg-[#FEF3C7]"
-                  : "border-gray-200 bg-white"
-              }`}
-              onClick={() => setBillingPeriod("monthly")}
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  checked={billingPeriod === "monthly"}
-                  onChange={() => setBillingPeriod("monthly")}
-                  className="w-4 h-4 text-[#F59E0B]"
-                />
-                <div className="flex-1">
-                  <div className="font-bold text-sm text-content mb-1">
-                    Payez mensuellement
-                  </div>
-                  <div className="text-sm text-content">
-                    {monthlyPricePerClass}€ par mois/classe
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div
-              className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                billingPeriod === "annual"
-                  ? "border-[#F59E0B] bg-[#FEF3C7]"
-                  : "border-gray-200 bg-white"
-              }`}
-              onClick={() => setBillingPeriod("annual")}
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  checked={billingPeriod === "annual"}
-                  onChange={() => setBillingPeriod("annual")}
-                  className="w-4 h-4 text-[#F59E0B]"
-                />
-                <div className="flex-1 flex items-center justify-between">
-                  <div>
-                    <span className="font-bold text-sm text-content">
-                      Payez annuellement
-                    </span>
-                    <div className="text-sm text-content">
-                      {annualPricePerClass}€ par mois/classe
+          {!isQuantityUpdate && (
+            <>
+              <div className="space-y-3 mb-6">
+                <div
+                  className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                    billingPeriod === "monthly"
+                      ? "border-[#F59E0B] bg-[#FEF3C7]"
+                      : "border-gray-200 bg-white"
+                  }`}
+                  onClick={() => setBillingPeriod("monthly")}
+                >
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      checked={billingPeriod === "monthly"}
+                      onChange={() => setBillingPeriod("monthly")}
+                      className="w-4 h-4 text-[#F59E0B]"
+                    />
+                    <div className="flex-1">
+                      <div className="font-bold text-sm text-content mb-1">
+                        Payez mensuellement
+                      </div>
+                      <div className="text-sm text-content">
+                        {monthlyPricePerClass}€ par mois/classe
+                      </div>
                     </div>
                   </div>
-                  <div className="bg-[#F59E0B] text-white text-xs font-bold px-2 py-0.5 rounded">
-                    -30%
+                </div>
+
+                <div
+                  className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                    billingPeriod === "annual"
+                      ? "border-[#F59E0B] bg-[#FEF3C7]"
+                      : "border-gray-200 bg-white"
+                  }`}
+                  onClick={() => setBillingPeriod("annual")}
+                >
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      checked={billingPeriod === "annual"}
+                      onChange={() => setBillingPeriod("annual")}
+                      className="w-4 h-4 text-[#F59E0B]"
+                    />
+                    <div className="flex-1 flex items-center justify-between">
+                      <div>
+                        <span className="font-bold text-sm text-content">
+                          Payez annuellement
+                        </span>
+                        <div className="text-sm text-content">
+                          {annualPricePerClass}€ par mois/classe
+                        </div>
+                      </div>
+                      <div className="bg-[#F59E0B] text-white text-xs font-bold px-2 py-0.5 rounded">
+                        -30%
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <div className="border-t border-gray-200 pt-4 pb-4 mb-6">
-            <div className="flex justify-between items-center">
-              <span className="font-bold text-base text-content">Total</span>
-              <span className="font-bold text-xl text-content">
-                {billingPeriod === "annual"
-                  ? `${annualMonthlyEquivalent}€/mois TTC`
-                  : `${monthlyTotal}€/mois TTC`}
-              </span>
+              <div className="border-t border-gray-200 pt-4 pb-4 mb-6">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-base text-content">
+                    Total
+                  </span>
+                  <span className="font-bold text-xl text-content">
+                    {billingPeriod === "annual"
+                      ? `${annualMonthlyEquivalent
+                          .toFixed(2)
+                          .replace(".", ",")}€/mois TTC`
+                      : `${monthlyTotal
+                          .toFixed(2)
+                          .replace(".", ",")}€/mois TTC`}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {isQuantityUpdate && (
+            <div className="mb-6">
+              <div className="border-t border-gray-200 pt-4 pb-4">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="font-bold text-base text-content">
+                    Montant à payer
+                  </span>
+                  <span className="font-bold text-xl text-content">
+                    {amountDueFormatted}
+                  </span>
+                </div>
+                <p className="text-sm text-content">
+                  Différence de prix pour la mise à jour de{" "}
+                  {subscriptionData?.previousQuantity || 0} à{" "}
+                  {subscriptionData?.newQuantity || 0} classes
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="mb-6">
             <label className="flex items-start gap-2 cursor-pointer">
@@ -288,14 +332,16 @@ export default function CheckoutPage() {
             >
               {isProcessing
                 ? "Traitement en cours..."
+                : isQuantityUpdate
+                ? `Payer la différence (${amountDueFormatted})`
                 : `Valider et payer ${
                     billingPeriod === "annual"
-                      ? `${annualMonthlyEquivalent * 12}€/an`
-                      : `${monthlyTotal}€/mois`
+                      ? `${annualTotal.toFixed(2).replace(".", ",")}€/an`
+                      : `${monthlyTotal.toFixed(2).replace(".", ",")}€/mois`
                   } (ou ${
                     billingPeriod === "annual"
-                      ? annualMonthlyEquivalent
-                      : monthlyTotal
+                      ? annualMonthlyEquivalent.toFixed(2).replace(".", ",")
+                      : monthlyTotal.toFixed(2).replace(".", ",")
                   }€/mois)`}
             </button>
           </div>

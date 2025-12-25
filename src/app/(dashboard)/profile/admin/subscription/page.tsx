@@ -87,9 +87,11 @@ export default function SubscriptionManagementPage() {
             quantity: numberOfClasses,
           },
           {
-            onSuccess: () => {
-              toast.success("Nombre de classes mis à jour avec succès");
-              refetchSubscription();
+            onSuccess: (data) => {
+              if (!data.requiresPayment) {
+                toast.success("Nombre de classes mis à jour avec succès");
+                refetchSubscription();
+              }
             },
             onError: (error) => {
               toast.error(

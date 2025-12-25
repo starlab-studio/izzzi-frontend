@@ -26,6 +26,7 @@ import { useModal } from "@/hooks/useModal";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
 import { Spinner } from "@/components/ui";
+import { SubscriptionService } from "@/services/subscription.service";
 
 export default function AdminProfilePage() {
   const t = useTranslations();
@@ -110,9 +111,17 @@ export default function AdminProfilePage() {
     deleteAccountModal.onOpen();
   };
 
-  const handleBillingDashboard = () => {
-    // TODO: Rediriger vers le tableau de bord de facturation
-    console.log("Accéder au tableau de bord de facturation");
+  const handleBillingDashboard = async () => {
+    try {
+      const result = await SubscriptionService.getBillingPortalLink(
+        currentOrganization?.id || ""
+      );
+      if (result?.url) {
+        window.location.href = result.url;
+      }
+    } catch (error) {
+      toast.error("Erreur lors de l'accès au tableau de bord de facturation");
+    }
   };
 
   const getInitials = () => {

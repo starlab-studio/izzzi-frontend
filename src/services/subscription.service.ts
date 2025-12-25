@@ -128,10 +128,18 @@ export const SubscriptionService = {
     classCount: number;
     billingPeriod: BillingPeriod;
   }): Promise<{
-    pricePerClass: string;
-    totalPrice: string;
-    pricePerClassFormatted: string;
+    planId: string;
+    planName: string;
+    classCount: number;
+    pricePerClassCents: number;
+    totalPriceCents: number;
     totalPriceFormatted: string;
+    pricePerClassFormatted: string;
+    billingPeriod: "monthly" | "annual";
+    tier: {
+      minClasses: number;
+      maxClasses: number;
+    };
   }> {
     try {
       const response = await httpClientPrivate.get(
@@ -144,14 +152,7 @@ export const SubscriptionService = {
           },
         }
       );
-      const data = response.data?.data || response.data;
-
-      return {
-        pricePerClass: data.pricePerClassFormatted,
-        totalPrice: data.totalPriceFormatted,
-        pricePerClassFormatted: data.pricePerClassFormatted,
-        totalPriceFormatted: data.totalPriceFormatted,
-      };
+      return response.data?.data || response.data;
     } catch (error: any) {
       console.error("Error calculating price:", error);
       throw error;
@@ -192,7 +193,29 @@ export const SubscriptionService = {
     organizationId: string,
     subscriptionId: string,
     quantity: number
-  ): Promise<UserSubscription> {
+  ): Promise<{
+    subscription: {
+      id: string;
+      planId: string;
+      planName: string;
+      status: string;
+      quantity: number;
+      currentPeriodStart: string;
+      currentPeriodEnd: string;
+    };
+    previousQuantity: number;
+    newQuantity: number;
+    previousPriceCents: number;
+    newPriceCents: number;
+    priceDifferenceCents: number;
+    isUpgrade: boolean;
+    effectiveDate: string;
+    prorationApplied: boolean;
+    requiresPayment: boolean;
+    amountDueCents?: number;
+    stripeClientSecret?: string;
+    billingPeriod: "monthly" | "annual";
+  }> {
     const response = await httpClientPrivate.patch(
       ApiRoutes.SUBSCRIPTION_UPDATE_QUANTITY(organizationId, subscriptionId),
       { quantity }
@@ -230,6 +253,15 @@ export const SubscriptionService = {
   }> {
     const response = await httpClientPrivate.get(
       `/subscription/${organizationId}/payment-confirmation`
+    );
+    return response.data?.data || response.data;
+  },
+
+  async getBillingPortalLink(organizationId: string): Promise<{
+    url: string;
+  }> {
+    const response = await httpClientPrivate.get(
+      `/subscription/${organizationId}/billing-portal`
     );
     return response.data?.data || response.data;
   },
