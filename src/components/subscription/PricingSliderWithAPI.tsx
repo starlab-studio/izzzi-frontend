@@ -42,13 +42,11 @@ const PricingSliderWithAPI: React.FC<PricingSliderWithAPIProps> = ({
     onChange?.(newValue);
   };
 
-  const pricePerClass =
-    priceData?.pricePerClass || priceData?.pricePerClassFormatted || "0€";
-  const totalPrice =
-    priceData?.totalPrice || priceData?.totalPriceFormatted || "0€";
+  const pricePerClass = priceData?.pricePerClassFormatted || "0€";
+  const totalPrice = priceData?.totalPriceFormatted || "0€";
 
   return (
-    <div className="flex flex-col gap-8 md:gap-10 w-full">
+    <div className="flex flex-col w-full">
       <div className="relative w-full pb-12">
         <div className="relative h-2 bg-secondary-light rounded-lg">
           <div
@@ -78,7 +76,7 @@ const PricingSliderWithAPI: React.FC<PricingSliderWithAPIProps> = ({
           className="absolute top-0 -translate-x-1/2 -translate-y-full -mt-2"
           style={{ left: `${((value - 1) / 19) * 100}%` }}
         >
-          <div className="bg-primary-dark rounded-[40px] px-3.5 py-1.5 whitespace-nowrap">
+          <div className="bg-primary-dark rounded-[40px] px-3 py-1.5 whitespace-nowrap">
             <p className="font-content text-base md:text-sm font-bold text-secondary-light">
               {value} {value === 1 ? "classe" : "classes"}
             </p>

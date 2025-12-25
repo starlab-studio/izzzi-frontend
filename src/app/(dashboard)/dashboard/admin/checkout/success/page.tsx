@@ -134,7 +134,7 @@ export default function PaymentSuccessPage() {
 
           {/* Title and subtitle */}
           <div className="text-center mb-12">
-            <h1 className="font-title text-[32px] md:text-[48px] text-content font-bold mb-4">
+            <h1 className="font-title text-2xl text-content font-bold mb-4">
               Paiement confirmé !
             </h1>
             <p className="font-content text-base md:text-lg text-content">

@@ -176,7 +176,7 @@ export default function SubscriptionManagementPage() {
 
         <div className="flex flex-col gap-6">
           <div>
-            <h1 className="font-title text-[24px] md:text-[32px] text-content text-center mb-2">
+            <h1 className="font-title text-2xl text-content text-center mb-2">
               Deux plans. Zéro friction.
             </h1>
             <p className="font-content text-base text-content text-center">
@@ -240,7 +240,7 @@ export default function SubscriptionManagementPage() {
                   {izzziPlan && (
                     <PricingCard
                       {...izzziPlan}
-                      badge={isIzzziPlan ? "Plan actuel" : izzziPlan.badge}
+                      badge={izzziPlan.badge}
                       onCtaClick={handleIzzziCta}
                       ctaText={
                         isIzzziPlan
@@ -249,6 +249,7 @@ export default function SubscriptionManagementPage() {
                           ? "Création..."
                           : izzziPlan.ctaText
                       }
+                      active={isIzzziPlan}
                     />
                   )}
 
@@ -260,7 +261,7 @@ export default function SubscriptionManagementPage() {
                       }
                       estimateSection={
                         <div className="flex flex-col gap-8 md:gap-10">
-                          <p className="font-content text-base font-bold text-content">
+                          <p className="font-content text-base font-bold text-content mb-6">
                             Estimez le prix de votre abonnement
                           </p>
                           <PricingSliderWithAPI
@@ -268,7 +269,9 @@ export default function SubscriptionManagementPage() {
                             onChange={setNumberOfClasses}
                             billingPeriod={billingPeriod}
                             initialValue={
-                              currentSubscription?.numberOfClasses || 7
+                              isSuperIzzziPlan
+                                ? currentSubscription?.numberOfClasses || 7
+                                : 7
                             }
                           />
                         </div>
