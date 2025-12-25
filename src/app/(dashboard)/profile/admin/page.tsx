@@ -181,7 +181,7 @@ export default function AdminProfilePage() {
 
               <div className="bg-white border border-input-normal rounded-[8px] p-12 flex flex-col gap-[38px] items-start w-full lg:w-[419px]">
                 <p className="font-title text-[18px] text-content">
-                  Gérer la facturation
+                  Tableau de bord Admin
                 </p>
                 <div className="flex flex-col gap-4">
                   <div className="flex gap-5 items-center">
@@ -259,7 +259,6 @@ export default function AdminProfilePage() {
         </div>
       </RoleGuard>
 
-      {/* Modal rendue en dehors du RoleGuard pour éviter les problèmes de rendu */}
       <DeleteAccountModal
         open={deleteAccountModal.open}
         onOpenChange={deleteAccountModal.onOpenChange}

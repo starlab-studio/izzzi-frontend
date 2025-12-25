@@ -146,85 +146,84 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* KPIs */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <Card className="bg-secondary-dark text-content border-input-normal">
-            <CardContent className="p-6 flex flex-col gap-4">
+            <CardContent className="p-4 md:p-5 flex flex-col gap-3 md:gap-4">
               <div className="flex items-center justify-between">
-                <div className="bg-secondary-light p-2.5 rounded-lg">
-                  <Users className="w-5 h-5 text-content" />
+                <div className="bg-secondary-light p-2 md:p-2.5 rounded-lg">
+                  <Users className="w-4 h-4 md:w-5 md:h-5 text-content" />
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="font-title text-2xl text-content">
+                <p className="font-title text-xl md:text-2xl text-content">
                   {statsLoading ? "..." : stats?.totalUsers || 0}
                 </p>
-                <p className="font-content text-sm text-muted-foreground">Utilisateurs</p>
+                <p className="font-content text-xs md:text-sm text-muted-foreground">Utilisateurs</p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-primary-dark text-white border-input-normal">
-            <CardContent className="p-6 flex flex-col gap-4">
+            <CardContent className="p-4 md:p-5 flex flex-col gap-3 md:gap-4">
               <div className="flex items-center justify-between">
-                <div className="bg-secondary-light p-2.5 rounded-lg">
-                  <GraduationCap className="w-5 h-5 text-content" />
+                <div className="bg-secondary-light p-2 md:p-2.5 rounded-lg">
+                  <GraduationCap className="w-4 h-4 md:w-5 md:h-5 text-content" />
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="font-title text-2xl text-white">
+                <p className="font-title text-xl md:text-2xl text-white">
                   {statsLoading ? "..." : stats?.totalClasses || 0}
                 </p>
-                <p className="font-content text-sm text-white/80">Classes</p>
+                <p className="font-content text-xs md:text-sm text-white/80">Classes</p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-background-muted border border-input-normal text-content">
-            <CardContent className="p-6 flex flex-col gap-4">
+            <CardContent className="p-4 md:p-5 flex flex-col gap-3 md:gap-4">
               <div className="flex items-center justify-between">
-                <div className="bg-secondary-light p-2.5 rounded-lg">
-                  <FileQuestion className="w-5 h-5 text-content" />
+                <div className="bg-secondary-light p-2 md:p-2.5 rounded-lg">
+                  <FileQuestion className="w-4 h-4 md:w-5 md:h-5 text-content" />
                 </div>
               </div>
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline gap-2">
-                  <p className="font-title text-2xl text-content">
+                  <p className="font-title text-xl md:text-2xl text-content">
                     {statsLoading ? "..." : stats?.totalQuizzes || 0}
                   </p>
                   <p className="font-content text-xs text-muted-foreground">
                     ({statsLoading ? "..." : stats?.avgQuizzesPerClass || 0} moy/classe)
                   </p>
                 </div>
-                <p className="font-content text-sm text-muted-foreground">Formulaires</p>
+                <p className="font-content text-xs md:text-sm text-muted-foreground">Formulaires</p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="bg-primary-light text-content border-input-normal">
-            <CardContent className="p-6 flex flex-col gap-4">
+            <CardContent className="p-4 md:p-5 flex flex-col gap-3 md:gap-4">
               <div className="flex items-center justify-between">
-                <div className="bg-secondary-light p-2.5 rounded-lg">
-                  <MessageSquare className="w-5 h-5 text-content" />
+                <div className="bg-secondary-light p-2 md:p-2.5 rounded-lg">
+                  <MessageSquare className="w-4 h-4 md:w-5 md:h-5 text-content" />
                 </div>
               </div>
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline gap-2">
-                  <p className="font-title text-2xl text-content">
+                  <p className="font-title text-xl md:text-2xl text-content">
                     {statsLoading ? "..." : stats?.totalFeedbacks || 0}
                   </p>
                   <p className="font-content text-xs text-muted-foreground">
                     ({statsLoading ? "..." : stats?.avgFeedbacksPerClass || 0} moy/classe)
                   </p>
                 </div>
-                <p className="font-content text-sm text-muted-foreground">Retours</p>
+                <p className="font-content text-xs md:text-sm text-muted-foreground">Retours</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Users List */}
-        <div className="bg-white rounded-lg border border-input-normal p-6">
-          <div className="flex items-center justify-between mb-6">
+        <div className="bg-white rounded-lg border border-input-normal p-4 md:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <div>
               <h2 className="font-title text-lg text-content">Utilisateurs</h2>
               <p className="font-content text-sm text-muted-foreground mt-1">
@@ -233,7 +232,7 @@ export default function AdminDashboardPage() {
             </div>
             <CustomButton
               onClick={invitationModal.onOpen}
-              className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm px-4 py-2 h-auto flex items-center gap-2"
+              className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm px-4 py-2 h-auto flex items-center gap-2 w-fit"
             >
               <Plus className="w-4 h-4" />
               Inviter un membre
@@ -249,89 +248,159 @@ export default function AdminDashboardPage() {
               <p className="text-muted-foreground">Aucun membre pour le moment</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-input-normal">
-                    <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
-                      Utilisateur
-                    </th>
-                    <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
-                      Email
-                    </th>
-                    <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
-                      Rôle
-                    </th>
-                    <th className="text-right py-3 px-4 font-content font-semibold text-sm text-content">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.map((member, index) => {
-                    const isCurrent = isCurrentUser(member);
-                    return (
-                      <tr 
-                        key={member.id} 
-                        className={cn(
-                          "border-b border-input-normal last:border-0",
-                          isCurrent && "bg-secondary-light/30"
-                        )}
-                      >
-                        <td className="py-4 px-4">
-                          <div className="flex items-center gap-3">
-                            {member.user.avatarUrl ? (
-                              <img
-                                src={member.user.avatarUrl}
-                                alt={`${member.user.firstName} ${member.user.lastName}`}
-                                className="w-10 h-10 rounded-full object-cover"
-                              />
-                            ) : (
-                              <div
-                                className={cn(
-                                  "w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold font-content",
-                                  getAvatarColor(index)
-                                )}
-                              >
-                                {getInitials(member.user.firstName, member.user.lastName)}
-                              </div>
-                            )}
-                            <div>
-                              <p className="font-content text-sm font-medium text-content">
-                                {member.user.firstName} {member.user.lastName}
-                                {isCurrent && (
-                                  <span className="ml-2 text-xs text-muted-foreground font-normal">
-                                    (Vous)
-                                  </span>
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                      <td className="py-4 px-4">
-                        <p className="font-content text-sm text-content">
-                          {member.user.email}
-                        </p>
-                      </td>
-                      <td className="py-4 px-4">
-                        <Select
-                          value={member.role}
-                          onValueChange={(value) => handleRoleChange(member, value as UserRole)}
-                          disabled={updateRoleMutation.isPending || isCurrent}
+            <>
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-input-normal">
+                      <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
+                        Utilisateur
+                      </th>
+                      <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
+                        Email
+                      </th>
+                      <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
+                        Rôle
+                      </th>
+                      <th className="text-right py-3 px-4 font-content font-semibold text-sm text-content">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {members.map((member, index) => {
+                      const isCurrent = isCurrentUser(member);
+                      return (
+                        <tr 
+                          key={member.id} 
+                          className={cn(
+                            "border-b border-input-normal last:border-0",
+                            isCurrent && "bg-secondary-light/30"
+                          )}
                         >
-                          <SelectTrigger className="w-[200px] ">
-                            <SelectValue>{getRoleLabel(member.role)}</SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {ROLES.map((role) => (
-                              <SelectItem key={role.value} value={role.value}>
-                                {role.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </td>
-                      <td className="py-4 px-4 text-right">
+                          <td className="py-4 px-4">
+                            <div className="flex items-center gap-3">
+                              {member.user.avatarUrl ? (
+                                <img
+                                  src={member.user.avatarUrl}
+                                  alt={`${member.user.firstName} ${member.user.lastName}`}
+                                  className="w-10 h-10 rounded-full object-cover"
+                                />
+                              ) : (
+                                <div
+                                  className={cn(
+                                    "w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold font-content",
+                                    getAvatarColor(index)
+                                  )}
+                                >
+                                  {getInitials(member.user.firstName, member.user.lastName)}
+                                </div>
+                              )}
+                              <div>
+                                <p className="font-content text-sm font-medium text-content">
+                                  {member.user.firstName} {member.user.lastName}
+                                  {isCurrent && (
+                                    <span className="ml-2 text-xs text-muted-foreground font-normal">
+                                      (Vous)
+                                    </span>
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-4 px-4">
+                            <p className="font-content text-sm text-content">
+                              {member.user.email}
+                            </p>
+                          </td>
+                          <td className="py-4 px-4">
+                            <Select
+                              value={member.role}
+                              onValueChange={(value) => handleRoleChange(member, value as UserRole)}
+                              disabled={updateRoleMutation.isPending || isCurrent}
+                            >
+                              <SelectTrigger className="w-[200px]">
+                                <SelectValue>{getRoleLabel(member.role)}</SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                {ROLES.map((role) => (
+                                  <SelectItem key={role.value} value={role.value}>
+                                    {role.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="py-4 px-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveMemberClick(member)}
+                              disabled={removeMemberMutation.isPending || member.role === "admin" || isCurrent}
+                              className={cn(
+                                "p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors",
+                                (member.role === "admin" || isCurrent) && "opacity-50 cursor-not-allowed",
+                                removeMemberMutation.isPending && "opacity-50"
+                              )}
+                              title={
+                                isCurrent 
+                                  ? "Impossible de supprimer votre propre compte" 
+                                  : member.role === "admin" 
+                                  ? "Impossible de supprimer un administrateur" 
+                                  : "Supprimer le membre"
+                              }
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card View */}
+              <div className="md:hidden flex flex-col gap-4">
+                {members.map((member, index) => {
+                  const isCurrent = isCurrentUser(member);
+                  return (
+                    <div
+                      key={member.id}
+                      className={cn(
+                        "border border-input-normal rounded-lg p-4",
+                        isCurrent && "bg-secondary-light/30"
+                      )}
+                    >
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          {member.user.avatarUrl ? (
+                            <img
+                              src={member.user.avatarUrl}
+                              alt={`${member.user.firstName} ${member.user.lastName}`}
+                              className="w-10 h-10 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div
+                              className={cn(
+                                "w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold font-content",
+                                getAvatarColor(index)
+                              )}
+                            >
+                              {getInitials(member.user.firstName, member.user.lastName)}
+                            </div>
+                          )}
+                          <div>
+                            <p className="font-content text-sm font-medium text-content">
+                              {member.user.firstName} {member.user.lastName}
+                              {isCurrent && (
+                                <span className="ml-2 text-xs text-muted-foreground font-normal">
+                                  (Vous)
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveMemberClick(member)}
@@ -351,13 +420,39 @@ export default function AdminDashboardPage() {
                         >
                           <Trash2 className="w-5 h-5" />
                         </button>
-                      </td>
-                    </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                      </div>
+                      <div className="flex flex-col gap-3">
+                        <div>
+                          <p className="font-content text-xs text-muted-foreground mb-1">Email</p>
+                          <p className="font-content text-sm text-content">
+                            {member.user.email}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="font-content text-xs text-muted-foreground mb-1">Rôle</p>
+                          <Select
+                            value={member.role}
+                            onValueChange={(value) => handleRoleChange(member, value as UserRole)}
+                            disabled={updateRoleMutation.isPending || isCurrent}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue>{getRoleLabel(member.role)}</SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              {ROLES.map((role) => (
+                                <SelectItem key={role.value} value={role.value}>
+                                  {role.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
 
