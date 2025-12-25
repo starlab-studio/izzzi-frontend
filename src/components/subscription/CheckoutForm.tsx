@@ -142,7 +142,7 @@ const CheckoutForm = forwardRef<CheckoutFormRef, CheckoutFormProps>(
         clientSecret,
         {
           payment_method: paymentMethod.id,
-          return_url: `${window.location.origin}/profile/admin/subscription?payment=success`,
+          return_url: `${window.location.origin}/profile/admin/checkout/success`,
         }
       );
 

@@ -214,4 +214,23 @@ export const SubscriptionService = {
     );
     return response.data?.data || response.data;
   },
+
+  async getPaymentConfirmation(organizationId: string): Promise<{
+    planName: string;
+    billingPeriod: "monthly" | "annual";
+    amountPaid: number;
+    amountFormatted: string;
+    paymentMethod: {
+      last4: string;
+      brand: string;
+    };
+    nextPaymentDate: string;
+    invoicePdfUrl: string | null;
+    hostedInvoiceUrl: string | null;
+  }> {
+    const response = await httpClientPrivate.get(
+      `/subscription/${organizationId}/payment-confirmation`
+    );
+    return response.data?.data || response.data;
+  },
 };

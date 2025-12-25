@@ -6,3 +6,4 @@ export * from "./useCalculatePrice";
 export * from "./useCreateSubscription";
 export * from "./useUpdateSubscriptionQuantity";
 export * from "./useCancelSubscription";
+export * from "./usePaymentConfirmation";
