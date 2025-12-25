@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentUser } from "@/hooks/user/useCurrentUser";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
-import { useUpdateProfile, useUpdatePassword } from "@/hooks/auth";
+import { useUpdateProfile, useUpdatePassword, useLogout } from "@/hooks/auth";
 import CustomButton from "@/components/CustomButton";
 import { ProfileForm } from "@/components/forms/profileForm";
 import { PasswordForm } from "@/components/forms/passwordForm";
@@ -21,29 +21,27 @@ export default function ProfilePage() {
 
   const [isEditingProfile, setIsEditingProfile] = React.useState(false);
   const [isEditingPassword, setIsEditingPassword] = React.useState(false);
-  
+
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
+  const logoutMutation = useLogout();
 
-  const profileInitialData = React.useMemo(() => ({
-    firstName: currentUser?.firstName || "",
-    lastName: currentUser?.lastName || "",
-    email: currentUser?.email || "",
-    organization: currentOrganization?.name || "",
-  }), [currentUser, currentOrganization]);
+  const profileInitialData = React.useMemo(
+    () => ({
+      firstName: currentUser?.firstName || "",
+      lastName: currentUser?.lastName || "",
+      email: currentUser?.email || "",
+      organization: currentOrganization?.name || "",
+    }),
+    [currentUser, currentOrganization]
+  );
 
   const handleBack = () => {
     router.push("/dashboard");
   };
 
   const handleLogout = () => {
-    if (typeof window !== "undefined") {
-      document.cookie = "access_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-      document.cookie = "refresh_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-      localStorage.clear();
-      sessionStorage.clear();
-    }
-    router.push("/signin");
+    logoutMutation.mutate();
   };
 
   const handleEditProfile = () => {
@@ -100,7 +98,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <RoleGuard allowedRoles={['learning_manager']}>
+    <RoleGuard allowedRoles={["learning_manager"]}>
       <div className="min-h-screen bg-background">
         <div className="flex items-center gap-[13px] mb-[24px]">
           <button

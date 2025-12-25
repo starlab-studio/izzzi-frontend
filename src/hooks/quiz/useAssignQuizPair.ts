@@ -1,13 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { QuizService, AssignQuizPairRequest, AssignQuizPairResponse } from "@/services/quiz.service";
-import { useTranslations } from "next-intl";
-import { handleApiError } from "@/utils/handleApiError.utils";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export const useAssignQuizPair = (options?: {
   onSuccess?: () => void;
 }) => {
-  const t = useTranslations();
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
@@ -25,7 +22,7 @@ export const useAssignQuizPair = (options?: {
     },
     onError: (error) => {
       console.error("Error assigning quiz pair:", error);
-      return handleApiError(error, t);
+      console.error("Error:", error);
     },
   });
 };

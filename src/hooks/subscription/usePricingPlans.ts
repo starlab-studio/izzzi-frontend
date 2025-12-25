@@ -1,14 +1,9 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-
-import { handleApiError } from "@/utils/handleApiError.utils";
 import { SubscriptionService } from "@/services/subscription.service";
 import { PricingPlan } from "@/types/subscription";
 
 export const usePricingPlans = () => {
-  const t = useTranslations();
-
   const query = useQuery<PricingPlan[]>({
     queryKey: ["pricing-plans"],
     queryFn: () => SubscriptionService.getPricingPlans(),
@@ -17,10 +12,9 @@ export const usePricingPlans = () => {
 
   useEffect(() => {
     if (query.error) {
-      console.error("Error fetching pricing plans:", query.error);
-      handleApiError(query.error, t);
+      console.error("Error:", query.error);
     }
-  }, [query.error, t]);
+  }, [query.error]);
 
   return query;
 };
