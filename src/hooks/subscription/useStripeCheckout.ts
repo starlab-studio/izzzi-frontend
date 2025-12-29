@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { SubscriptionService } from "@/services/subscription.service";
 import { BillingPeriod } from "@/types/subscription";
 import { useCurrentOrganization } from "../organization/useCurrentOrganization";
@@ -23,6 +24,7 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
   const initiateCheckout = async (
@@ -64,6 +66,13 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
       }
 
       if (!response.requiresPayment) {
+        // Invalidate queries to refresh subscription data
+        queryClient.invalidateQueries({
+          queryKey: ["current-subscription", currentOrganizationId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["active-subscription", currentOrganizationId],
+        });
         toast.success("Abonnement créé avec succès");
         router.push("/dashboard/admin/subscription");
         return null;

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { MoveUpLeft, Check, Download } from "lucide-react";
 import { Spinner } from "@/components/ui";
 import { RoleGuard } from "@/components/auth/RoleGuard";
@@ -12,12 +13,25 @@ import { getErrorMessage } from "@/lib/helpers/errorHandler";
 
 export default function PaymentSuccessPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
   const {
     data: paymentConfirmation,
     isLoading,
     error,
   } = usePaymentConfirmation();
+
+  // Invalidate subscription queries when payment confirmation is loaded successfully
+  useEffect(() => {
+    if (paymentConfirmation && currentOrganizationId) {
+      queryClient.invalidateQueries({
+        queryKey: ["current-subscription", currentOrganizationId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["active-subscription", currentOrganizationId],
+      });
+    }
+  }, [paymentConfirmation, currentOrganizationId, queryClient]);
 
   useEffect(() => {
     if (!isLoading && error && currentOrganizationId) {
