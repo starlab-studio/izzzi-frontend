@@ -10,8 +10,8 @@ export async function GET(
   const organizationId = searchParams.get("organizationId");
 
   const endpoint = organizationId
-    ? `/v1/feedback/subjects/${subjectId}/moments/${momentId}?organizationId=${organizationId}`
-    : `/v1/feedback/subjects/${subjectId}/moments/${momentId}`;
+    ? `/feedback/subjects/${subjectId}/moments/${momentId}?organizationId=${organizationId}`
+    : `/feedback/subjects/${subjectId}/moments/${momentId}`;
 
   return proxyToBackend({
     method: "GET",

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   if (sort) queryParams.append("sort", sort);
   if (filter) queryParams.append("filter", filter);
 
-  const endpoint = `/v1/feedback/subjects${
+  const endpoint = `/feedback/subjects${
     queryParams.toString() ? `?${queryParams.toString()}` : ""
   }`;
 
