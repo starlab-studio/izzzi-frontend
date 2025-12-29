@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { QuizService, AssignQuizPairRequest, AssignQuizPairResponse } from "@/services/quiz.service";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import toast from "react-hot-toast";
 
 export const useReassignQuizPair = (options?: {
   onSuccess?: () => void;
+  onError?: (error: Error) => void;
 }) => {
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
@@ -20,9 +22,11 @@ export const useReassignQuizPair = (options?: {
       queryClient.invalidateQueries({ queryKey: ["subjects"] });
       options?.onSuccess?.();
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error("Error reassigning quiz pair:", error);
-      console.error("Error:", error);
+      const errorMessage = error?.response?.data?.message || error?.message || "Erreur lors de la modification du duo de questionnaires";
+      toast.error(errorMessage);
+      options?.onError?.(error);
     },
   });
 };

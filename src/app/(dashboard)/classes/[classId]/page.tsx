@@ -215,15 +215,15 @@ export default function ClassDetailPage() {
   const handleQuizTemplatePairSubmit = (pairId: string) => {
     if (!selectedSubject) return;
 
-    const isNewForm = !selectedSubject.formType;
+    const hasExistingQuizzes = selectedSubject.quizzes && selectedSubject.quizzes.length > 0;
     
-    if (isNewForm) {
-      assignQuizPairMutation.mutate({
+    if (hasExistingQuizzes) {
+      reassignQuizPairMutation.mutate({
         subjectId: selectedSubject.id,
         data: { templatePairId: pairId },
       });
     } else {
-      reassignQuizPairMutation.mutate({
+      assignQuizPairMutation.mutate({
         subjectId: selectedSubject.id,
         data: { templatePairId: pairId },
       });
@@ -597,7 +597,7 @@ export default function ClassDetailPage() {
               quizTemplatePairModal.onClose();
               setSelectedSubject(null);
             }}
-            isModifyMode={!!selectedSubject?.formType}
+            isModifyMode={!!(selectedSubject?.quizzes && selectedSubject.quizzes.length > 0)}
           />
         </div>
       </div>
