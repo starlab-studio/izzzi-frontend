@@ -6,7 +6,12 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowUpRight } from "lucide-react";
 
-import { Field, FieldLabel, FieldGroup, FieldError } from "@/components/ui/field";
+import {
+  Field,
+  FieldLabel,
+  FieldGroup,
+  FieldError,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import CustomButton from "@/components/CustomButton";
 import { profileSchema, ProfileFormData } from "./schemas/profileSchema";
@@ -16,13 +21,14 @@ export interface ProfileFormProps {
     firstName: string;
     lastName: string;
     email: string;
-    organization: string;
+    organization?: string;
   };
   onSubmit: (data: ProfileFormData) => void;
   onCancel?: () => void;
   isLoading?: boolean;
   isEditing?: boolean;
   onEdit?: () => void;
+  showOrganization?: boolean;
 }
 
 export function ProfileForm({
@@ -32,6 +38,7 @@ export function ProfileForm({
   isLoading = false,
   isEditing = false,
   onEdit,
+  showOrganization = true,
 }: ProfileFormProps) {
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -39,7 +46,9 @@ export function ProfileForm({
       firstName: initialData?.firstName || "",
       lastName: initialData?.lastName || "",
       email: initialData?.email || "",
-      organization: initialData?.organization || "",
+      organization: showOrganization
+        ? initialData?.organization || ""
+        : undefined,
     },
   });
 
@@ -49,21 +58,22 @@ export function ProfileForm({
         firstName: initialData.firstName,
         lastName: initialData.lastName,
         email: initialData.email,
-        organization: initialData.organization,
+        ...(showOrganization && { organization: initialData.organization }),
       });
     }
-  }, [initialData, form]);
+  }, [initialData, form, showOrganization]);
 
   const handleSubmit = (data: ProfileFormData) => {
-    onSubmit(data);
+    // Si showOrganization est false, ne pas inclure organization dans les données
+    const submitData = showOrganization
+      ? data
+      : { ...data, organization: undefined };
+    onSubmit(submitData);
   };
 
   if (!isEditing) {
     return (
-      <div className="bg-white border border-input-normal rounded-[8px] p-14 flex flex-col gap-[38px] items-start">
-        <p className="font-title text-[18px] text-content">
-          Modifier mes informations personnelles
-        </p>
+      <div className="w-full flex flex-col gap-[38px]">
         <FieldGroup className="w-full max-w-[342px]">
           <Field>
             <FieldLabel className="text-sm">Prénom</FieldLabel>
@@ -93,19 +103,21 @@ export function ProfileForm({
               className="px-5 py-[19px]"
             />
           </Field>
-          <Field>
-            <FieldLabel className="text-sm">Établissement</FieldLabel>
-            <Input
-              value={form.watch("organization")}
-              disabled
-              placeholder="Entrez le nom de l'établissement"
-              className="px-5 py-[19px]"
-            />
-          </Field>
+          {showOrganization && (
+            <Field>
+              <FieldLabel className="text-sm">Établissement</FieldLabel>
+              <Input
+                value={form.watch("organization")}
+                disabled
+                placeholder="Entrez le nom de l'établissement"
+                className="px-5 py-[19px]"
+              />
+            </Field>
+          )}
         </FieldGroup>
         <CustomButton
           onClick={onEdit}
-          className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px]"
+          className="w-fit bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-8 py-4 h-auto flex items-center gap-[29px]"
         >
           Modifier
           <ArrowUpRight className="w-4 h-4" />
@@ -117,11 +129,8 @@ export function ProfileForm({
   return (
     <form
       onSubmit={form.handleSubmit(handleSubmit)}
-      className="bg-white border border-input-normal rounded-[8px] p-14 flex flex-col gap-[38px] items-start w-full"
+      className="w-full flex flex-col gap-[38px]"
     >
-      <p className="font-title text-[18px] text-content">
-        Modifier mes informations personnelles
-      </p>
       <FieldGroup className="w-full max-w-[342px]">
         <Controller
           name="firstName"
@@ -135,9 +144,7 @@ export function ProfileForm({
                 className="px-5 py-[19px]"
                 aria-invalid={fieldState.invalid}
               />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -153,9 +160,7 @@ export function ProfileForm({
                 className="px-5 py-[19px]"
                 aria-invalid={fieldState.invalid}
               />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -172,36 +177,36 @@ export function ProfileForm({
                 className="px-5 py-[19px]"
                 aria-invalid={fieldState.invalid}
               />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
-        <Controller
-          name="organization"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel className="text-sm">Établissement</FieldLabel>
-              <Input
-                {...field}
-                placeholder="Entrez le nom de l'établissement"
-                className="px-5 py-[19px]"
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
-            </Field>
-          )}
-        />
+        {showOrganization && (
+          <Controller
+            name="organization"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel className="text-sm">Établissement</FieldLabel>
+                <Input
+                  {...field}
+                  placeholder="Entrez le nom de l'établissement"
+                  className="px-5 py-[19px]"
+                  aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        )}
       </FieldGroup>
-      <div className="flex gap-4">
+      <div className="flex justify-between">
         <CustomButton
           type="submit"
           isLoading={isLoading}
-          className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px]"
+          className="w-fit bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-6 py-4 h-auto flex items-center gap-[29px]"
         >
           Enregistrer
           <ArrowUpRight className="w-4 h-4" />
@@ -211,7 +216,7 @@ export function ProfileForm({
             type="button"
             onClick={onCancel}
             variant="outline"
-            className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px]"
+            className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-6 py-4 h-auto flex items-center gap-[29px]"
           >
             Annuler
           </CustomButton>
@@ -220,4 +225,3 @@ export function ProfileForm({
     </form>
   );
 }
-

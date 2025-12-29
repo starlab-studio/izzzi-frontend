@@ -95,6 +95,7 @@
   "EMAIL_COUNT_MISMATCH": "Incohérence du nombre d'emails",
   "UNAUTHORIZED_ROLE": "Rôle non autorisé",
   "UNAUTHORIZED_ACCESS": "Accès non autorisé",
+  "CLASS_LIMIT_REACHED": "Vous avez atteint la limite de classes autorisée par votre abonnement",
 
   "TOKEN_ALREADY_USED": "Ce token a déjà été utilisé"
 }

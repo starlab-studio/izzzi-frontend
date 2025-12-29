@@ -4,9 +4,7 @@ import { ClassService } from "@/services/class.service";
 import { CreateClassResponse } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
-export const useArchiveClass = (options?: {
-  onSuccess?: () => void;
-}) => {
+export const useArchiveClass = (options?: { onSuccess?: () => void }) => {
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
@@ -23,7 +21,6 @@ export const useArchiveClass = (options?: {
     },
     onError: (error) => {
       console.error("Error archiving class:", error);
-      console.error("Error:", error);
     },
   });
 };

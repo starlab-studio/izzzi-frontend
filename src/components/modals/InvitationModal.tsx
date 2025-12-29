@@ -24,6 +24,8 @@ import {
 } from "@/components/forms/schemas/invitationModalSchema";
 import { cn } from "@/lib/utils";
 import { useSendInvitation } from "@/hooks/invitation/useSendInvitation";
+import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { Tooltip } from "@/components/ui/tooltip";
 import toast from "react-hot-toast";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
@@ -33,6 +35,7 @@ interface InvitationModalProps {
   onOpenChange?: (open: boolean) => void;
   onSuccess?: () => void;
   className?: string;
+  hasActiveSubscription?: boolean;
 }
 
 const ROLES = [
@@ -45,8 +48,13 @@ export function InvitationModal({
   onOpenChange,
   onSuccess,
   className,
+  hasActiveSubscription: hasActiveSubscriptionProp,
 }: InvitationModalProps) {
   const t = useTranslations();
+  const { data: activeSubscription } = useActiveSubscription();
+  const hasActiveSubscription =
+    hasActiveSubscriptionProp ?? !!activeSubscription;
+
   const form = useForm<InvitationModalFormData>({
     resolver: zodResolver(invitationModalSchema),
     defaultValues: {
@@ -54,6 +62,10 @@ export function InvitationModal({
       role: "",
     },
   });
+
+  const selectedRole = form.watch("role");
+  const isLearningManagerSelected = selectedRole === "learning_manager";
+  const isSubmitDisabled = !hasActiveSubscription && isLearningManagerSelected;
 
   const {
     mutate: sendInvitation,
@@ -187,15 +199,20 @@ export function InvitationModal({
             <X className="h-4 w-4" />
           </CustomButton>
 
-          <CustomButton
-            type="submit"
-            form="invitation-form"
-            disabled={isPending}
-            className="flex items-center justify-center gap-[29px] px-[26px] bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-base text-content"
+          <Tooltip
+            content="Vous devez souscrire à un abonnement avant de pouvoir inviter un responsable pédagogique."
+            disabled={!isSubmitDisabled}
           >
-            {isPending ? "Envoi..." : "Inviter"}
-            <MoveUpRight className="h-4 w-4" />
-          </CustomButton>
+            <CustomButton
+              type="submit"
+              form="invitation-form"
+              disabled={isPending || isSubmitDisabled}
+              className="flex items-center justify-center gap-[29px] px-[26px] bg-secondary-dark hover:bg-secondary-dark/90 disabled:opacity-50 disabled:cursor-not-allowed h-auto font-content text-base text-content"
+            >
+              {isPending ? "Envoi..." : "Inviter"}
+              <MoveUpRight className="h-4 w-4" />
+            </CustomButton>
+          </Tooltip>
         </DialogFooter>
       </form>
     </Modal>

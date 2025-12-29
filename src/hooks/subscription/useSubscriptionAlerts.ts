@@ -10,9 +10,16 @@ export function useSubscriptionAlerts(): SubscriptionAlert | null {
   return useMemo(() => {
     if (!activeSubscription) return null;
 
-    const planId = activeSubscription.planId;
+    const planName =
+      activeSubscription.plan?.name ||
+      (activeSubscription.planId === "izzzi" ||
+      activeSubscription.planId === "super-izzzi"
+        ? activeSubscription.planId === "izzzi"
+          ? "izzzi"
+          : "super-izzzi"
+        : null);
 
-    if (planId === "izzzi") {
+    if (planName === "izzzi") {
       if (features.isTrialActive && features.daysRemainingInTrial !== null) {
         const daysRemaining = features.daysRemainingInTrial;
 
@@ -41,7 +48,7 @@ export function useSubscriptionAlerts(): SubscriptionAlert | null {
       }
     }
 
-    if (planId === "super-izzzi" && features.maxClasses !== null) {
+    if (planName === "super-izzzi" && features.maxClasses !== null) {
       // TODO: Implémenter la vérification de la limite de classes quand l'API sera disponible
     }
 

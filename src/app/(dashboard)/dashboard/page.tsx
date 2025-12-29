@@ -15,10 +15,13 @@ import { SubscriptionAlertBanner } from "@/components/subscription";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { FeedbackSummaryModal, AlertsModal } from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
-import { feedbackSubjects } from "@/data/feedbackData";
-import { FeedbackSubject, SortOption, FilterOption } from "@/types/feedback";
+import { SortOption, FilterOption } from "@/types/feedback";
 import { cn } from "@/lib/utils";
-import { useFeedbackSummary, useSubjectAlerts } from "@/hooks/feedback";
+import {
+  useFeedbackSummary,
+  useSubjectAlerts,
+  useFeedbackSubjects,
+} from "@/hooks/feedback";
 import {
   useCommentOnAlert,
   useSendMessageForAlert,
@@ -33,7 +36,17 @@ export default function DashboardPage() {
   const [sortBy, setSortBy] = React.useState<SortOption>("plus_recent");
   const [filterBy, setFilterBy] = React.useState<FilterOption>("tous");
   const [showAlertsOnly, setShowAlertsOnly] = React.useState(false);
-  const [subjects] = React.useState<FeedbackSubject[]>(feedbackSubjects);
+
+  const {
+    data: subjectsData,
+    isLoading,
+    error,
+  } = useFeedbackSubjects({
+    tab: activeTab,
+    search: searchQuery,
+    sort: sortBy,
+    filter: filterBy,
+  });
 
   // Modals
   const feedbackSummaryModal = useModal();
@@ -48,40 +61,19 @@ export default function DashboardPage() {
     selectedSubjectId || "",
     !!selectedSubjectId
   );
-  const commentMutation = useCommentOnAlert();
+
   const sendMessageMutation = useSendMessageForAlert();
   const markProcessedMutation = useMarkAlertAsProcessed();
 
   const filteredSubjects = React.useMemo(() => {
-    let filtered = subjects;
-
-    if (searchQuery) {
-      filtered = filtered.filter(
-        (subject) =>
-          subject.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          subject.teacher.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          subject.code.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    if (filterBy === "pendant_cours") {
-      filtered = filtered.filter((subject) => subject.formType === "during");
-    } else if (filterBy === "fin_cours") {
-      filtered = filtered.filter((subject) => subject.formType === "end");
-    }
+    const subjects = subjectsData || [];
 
     if (showAlertsOnly) {
-      filtered = filtered.filter((subject) => subject.alertsCount > 0);
+      return subjects.filter((subject) => subject.alertsCount > 0);
     }
 
-    // Sort
-    if (sortBy === "plus_recent") {
-      // Sort by most recent (reverse order for now)
-      filtered = [...filtered].reverse();
-    }
-
-    return filtered;
-  }, [subjects, searchQuery, filterBy, showAlertsOnly, sortBy]);
+    return subjects;
+  }, [subjectsData, showAlertsOnly]);
 
   const handleViewFeedback = (subjectId: string) => {
     console.log("View feedback:", subjectId);
@@ -135,7 +127,7 @@ export default function DashboardPage() {
   };
 
   const selectedSubject = selectedSubjectId
-    ? subjects.find((s) => s.id === selectedSubjectId)
+    ? filteredSubjects.find((s) => s.id === selectedSubjectId)
     : null;
 
   const handleCreateSubject = () => {
@@ -232,7 +224,17 @@ export default function DashboardPage() {
           </div>
 
           {/* Content */}
-          {filteredSubjects.length === 0 ? (
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <p className="text-content">Chargement...</p>
+            </div>
+          ) : error ? (
+            <div className="flex items-center justify-center py-10">
+              <p className="text-red-500">
+                Erreur lors du chargement des données
+              </p>
+            </div>
+          ) : filteredSubjects.length === 0 ? (
             <EmptyFeedbackState
               onCreateSubject={handleCreateSubject}
               onCreateClass={handleCreateClass}
