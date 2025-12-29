@@ -38,7 +38,7 @@ export default function NewSubjectsPage() {
                     <span aria-hidden="true" className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-content shadow text-lg">
                         <ArrowUpLeft size={12} />
                     </span>
-                    <Link href="/dashboard/classes" className="font-content text-sm text-content hover:text-primary-dark underline underline-offset-4">
+                    <Link href="/classes" className="font-content text-sm text-content hover:text-primary-dark underline underline-offset-4">
                         Retour aux informations de la classe
                     </Link>
                 </div>

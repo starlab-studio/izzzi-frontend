@@ -63,7 +63,7 @@ function SignUp() {
       toast.success("Bienvenue ! Invitation acceptée avec succès");
       setInvitationToken(null);
       setInvitationEmail(null);
-      window.location.href = "/dashboard/classes";
+      window.location.href = "/classes";
     },
   });
 

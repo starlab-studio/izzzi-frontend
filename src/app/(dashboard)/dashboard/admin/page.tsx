@@ -251,114 +251,114 @@ export default function AdminDashboardPage() {
             <>
               {/* Desktop Table View */}
               <div className="hidden md:block overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-input-normal">
-                      <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
-                        Utilisateur
-                      </th>
-                      <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
-                        Email
-                      </th>
-                      <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
-                        Rôle
-                      </th>
-                      <th className="text-right py-3 px-4 font-content font-semibold text-sm text-content">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {members.map((member, index) => {
-                      const isCurrent = isCurrentUser(member);
-                      return (
-                        <tr 
-                          key={member.id} 
-                          className={cn(
-                            "border-b border-input-normal last:border-0",
-                            isCurrent && "bg-secondary-light/30"
-                          )}
-                        >
-                          <td className="py-4 px-4">
-                            <div className="flex items-center gap-3">
-                              {member.user.avatarUrl ? (
-                                <img
-                                  src={member.user.avatarUrl}
-                                  alt={`${member.user.firstName} ${member.user.lastName}`}
-                                  className="w-10 h-10 rounded-full object-cover"
-                                />
-                              ) : (
-                                <div
-                                  className={cn(
-                                    "w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold font-content",
-                                    getAvatarColor(index)
-                                  )}
-                                >
-                                  {getInitials(member.user.firstName, member.user.lastName)}
-                                </div>
-                              )}
-                              <div>
-                                <p className="font-content text-sm font-medium text-content">
-                                  {member.user.firstName} {member.user.lastName}
-                                  {isCurrent && (
-                                    <span className="ml-2 text-xs text-muted-foreground font-normal">
-                                      (Vous)
-                                    </span>
-                                  )}
-                                </p>
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-input-normal">
+                    <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
+                      Utilisateur
+                    </th>
+                    <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
+                      Email
+                    </th>
+                    <th className="text-left py-3 px-4 font-content font-semibold text-sm text-content">
+                      Rôle
+                    </th>
+                    <th className="text-right py-3 px-4 font-content font-semibold text-sm text-content">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.map((member, index) => {
+                    const isCurrent = isCurrentUser(member);
+                    return (
+                      <tr 
+                        key={member.id} 
+                        className={cn(
+                          "border-b border-input-normal last:border-0",
+                          isCurrent && "bg-secondary-light/30"
+                        )}
+                      >
+                        <td className="py-4 px-4">
+                          <div className="flex items-center gap-3">
+                            {member.user.avatarUrl ? (
+                              <img
+                                src={member.user.avatarUrl}
+                                alt={`${member.user.firstName} ${member.user.lastName}`}
+                                className="w-10 h-10 rounded-full object-cover"
+                              />
+                            ) : (
+                              <div
+                                className={cn(
+                                  "w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold font-content",
+                                  getAvatarColor(index)
+                                )}
+                              >
+                                {getInitials(member.user.firstName, member.user.lastName)}
                               </div>
+                            )}
+                            <div>
+                              <p className="font-content text-sm font-medium text-content">
+                                {member.user.firstName} {member.user.lastName}
+                                {isCurrent && (
+                                  <span className="ml-2 text-xs text-muted-foreground font-normal">
+                                    (Vous)
+                                  </span>
+                                )}
+                              </p>
                             </div>
-                          </td>
-                          <td className="py-4 px-4">
-                            <p className="font-content text-sm text-content">
-                              {member.user.email}
-                            </p>
-                          </td>
-                          <td className="py-4 px-4">
-                            <Select
-                              value={member.role}
-                              onValueChange={(value) => handleRoleChange(member, value as UserRole)}
-                              disabled={updateRoleMutation.isPending || isCurrent}
-                            >
+                          </div>
+                        </td>
+                      <td className="py-4 px-4">
+                        <p className="font-content text-sm text-content">
+                          {member.user.email}
+                        </p>
+                      </td>
+                      <td className="py-4 px-4">
+                        <Select
+                          value={member.role}
+                          onValueChange={(value) => handleRoleChange(member, value as UserRole)}
+                          disabled={updateRoleMutation.isPending || isCurrent}
+                        >
                               <SelectTrigger className="w-[200px]">
-                                <SelectValue>{getRoleLabel(member.role)}</SelectValue>
-                              </SelectTrigger>
-                              <SelectContent>
-                                {ROLES.map((role) => (
-                                  <SelectItem key={role.value} value={role.value}>
-                                    {role.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </td>
-                          <td className="py-4 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveMemberClick(member)}
-                              disabled={removeMemberMutation.isPending || member.role === "admin" || isCurrent}
-                              className={cn(
-                                "p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors",
-                                (member.role === "admin" || isCurrent) && "opacity-50 cursor-not-allowed",
-                                removeMemberMutation.isPending && "opacity-50"
-                              )}
-                              title={
-                                isCurrent 
-                                  ? "Impossible de supprimer votre propre compte" 
-                                  : member.role === "admin" 
-                                  ? "Impossible de supprimer un administrateur" 
-                                  : "Supprimer le membre"
-                              }
-                            >
-                              <Trash2 className="w-5 h-5" />
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            <SelectValue>{getRoleLabel(member.role)}</SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ROLES.map((role) => (
+                              <SelectItem key={role.value} value={role.value}>
+                                {role.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </td>
+                      <td className="py-4 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMemberClick(member)}
+                          disabled={removeMemberMutation.isPending || member.role === "admin" || isCurrent}
+                          className={cn(
+                            "p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors",
+                            (member.role === "admin" || isCurrent) && "opacity-50 cursor-not-allowed",
+                            removeMemberMutation.isPending && "opacity-50"
+                          )}
+                          title={
+                            isCurrent 
+                              ? "Impossible de supprimer votre propre compte" 
+                              : member.role === "admin" 
+                              ? "Impossible de supprimer un administrateur" 
+                              : "Supprimer le membre"
+                          }
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </button>
+                      </td>
+                    </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
               {/* Mobile Card View */}
               <div className="md:hidden flex flex-col gap-4">

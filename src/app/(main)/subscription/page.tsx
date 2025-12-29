@@ -91,6 +91,7 @@ const SubscriptionPage = () => {
               {izzziPlan && (
                 <PricingCard
                   {...izzziPlan}
+                  variant="default"
                   onCtaClick={handleIzzziCta}
                   onDetailsClick={() => handleDetailsClick(izzziPlan.id)}
                 />
@@ -99,6 +100,7 @@ const SubscriptionPage = () => {
               {superIzzziPlan && (
                 <PricingCard
                   {...superIzzziPlan}
+                  variant="premium"
                   estimateSection={
                     <div className="flex flex-col gap-8 md:gap-10">
                       <p className="font-content text-base font-bold text-content">
