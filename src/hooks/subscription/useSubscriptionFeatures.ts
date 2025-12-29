@@ -46,9 +46,17 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
       isTrial && daysRemainingInTrial !== null && daysRemainingInTrial > 0;
 
     if (planName === "izzzi") {
+      let maxClasses: number | null = null;
+
+      if (activeSubscription.usage?.classesRemaining !== undefined) {
+        maxClasses = activeSubscription.usage.classesRemaining;
+      } else {
+        maxClasses = isTrialActive ? null : 0;
+      }
+
       return {
         maxVisibleResponsesPerSubject: isTrialActive ? null : 5,
-        maxClasses: null,
+        maxClasses,
         canSeeAllResponses: isTrialActive,
         canLiftAnonymity: false,
         canAutoSendForms: false,

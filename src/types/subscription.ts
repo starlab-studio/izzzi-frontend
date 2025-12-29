@@ -75,6 +75,10 @@ export interface UserSubscription {
   createdAt: string;
   updatedAt: string;
   plan?: SubscriptionPlan;
+  usage?: {
+    classesUsed: number;
+    classesRemaining: number | null;
+  };
 }
 
 export interface SubscriptionFeatures {

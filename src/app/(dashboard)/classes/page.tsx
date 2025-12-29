@@ -205,10 +205,15 @@ export default function ClassesPage() {
   const maxClasses: number | null = subscriptionFeatures.maxClasses;
 
   const hasActiveSubscription = !!activeSubscription;
-  const isLimitReached = maxClasses !== null && classes.length >= maxClasses;
+  console.log("hasActiveSubscription ", hasActiveSubscription);
+  console.log("maxClasses ", maxClasses);
+  console.log("classes.length ", classes.length);
 
-  // Filter role to only admin or learning_manager for the header component
-  // super_admin is treated as admin for class creation purposes
+  const isLimitReached =
+    !hasActiveSubscription ||
+    maxClasses === 0 ||
+    (maxClasses !== null && classes.length >= maxClasses);
+
   const headerRole: "admin" | "learning_manager" | null =
     role === "admin" || role === "super_admin"
       ? "admin"

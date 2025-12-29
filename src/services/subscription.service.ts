@@ -16,7 +16,58 @@ export const SubscriptionService = {
       const response = await httpClientPrivate.get(
         `/subscriptions/active?organizationId=${organizationId}`
       );
-      return response.data;
+      const data = response.data?.data || response.data || null;
+      if (!data) return null;
+
+      return {
+        id: data.subscription.id,
+        userId: data.subscription.userId,
+        organizationId: data.subscription.organizationId || null,
+        planId: data.plan?.id || "",
+        billingPeriod: (data.subscription as any).billingPeriod || "monthly",
+        numberOfClasses: data.subscription.quantity || 0,
+        status: data.subscription.status,
+        trialStartDate: null,
+        trialEndDate: data.subscription.trialEnd
+          ? new Date(data.subscription.trialEnd).toISOString()
+          : null,
+        currentPeriodStart: new Date(
+          data.subscription.currentPeriodStart
+        ).toISOString(),
+        currentPeriodEnd: new Date(
+          data.subscription.currentPeriodEnd
+        ).toISOString(),
+        cancelledAt: null,
+        amountCents: 0,
+        currency: "EUR",
+        nextBillingDate: null,
+        stripeSubscriptionId: null,
+        stripeCustomerId: null,
+        createdAt: new Date(data.subscription.createdAt).toISOString(),
+        updatedAt: new Date(data.subscription.createdAt).toISOString(),
+        plan: data.plan
+          ? {
+              id: data.plan.id,
+              name: data.plan.name,
+              displayPrice: data.plan.displayPrice,
+              priceSubtext: "",
+              basePriceCents: 0,
+              trialPeriodDays: 0,
+              isFree: data.plan.isFree || false,
+              variant: data.plan.variant,
+              isActive: true,
+              displayOrder: 0,
+              createdAt: "",
+              updatedAt: "",
+            }
+          : undefined,
+        usage: data.usage
+          ? {
+              classesUsed: data.usage.classesUsed,
+              classesRemaining: data.usage.classesRemaining,
+            }
+          : undefined,
+      } as UserSubscription;
     } catch (error: any) {
       if (error.response?.status === 404) {
         return null;
