@@ -249,7 +249,7 @@ export default function Page() {
                     className="bg-secondary-dark text-content hover:bg-secondary-light hover:border hover:border-solid hover:border-secondary-dark w-fit h-[56px] rounded-[8px] px-[26px] py-[20px]"
                     asChild
                   >
-                    <Link href="/signup" className="inline-flex items-center justify-between">
+                    <Link href="/auth/authenticate" className="inline-flex items-center justify-between">
                       Essayez gratuitement
                       <MoveUpRight className="ml-2" />
                     </Link>
@@ -558,7 +558,7 @@ export default function Page() {
                   className="bg-secondary-dark text-content hover:bg-secondary-light flex items-center justify-center gap-2 w-[286px] h-[56px] rounded-[8px] pt-[20px] pr-[26px] pb-[20px] pl-[26px] ml-3 md:ml-6"
                   asChild
                 >
-                  <Link href="/signup">
+                  <Link href="/auth/authenticate">
                     Créer une classe gratuitement
                     <MoveUpRight className="ml-2" />
                   </Link>

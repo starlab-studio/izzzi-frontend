@@ -5,13 +5,15 @@ import { UpdateClassRequest } from "@/types/class";
 import { CreateClassResponse } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
-export const useUpdateClass = (options?: {
-  onSuccess?: () => void;
-}) => {
+export const useUpdateClass = (options?: { onSuccess?: () => void }) => {
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
-  return useMutation<CreateClassResponse, Error, { id: string; data: UpdateClassRequest }>({
+  return useMutation<
+    CreateClassResponse,
+    Error,
+    { id: string; data: UpdateClassRequest }
+  >({
     mutationFn: ({ id, data }) => {
       if (!currentOrganizationId) {
         throw new Error("No organization selected");
@@ -25,7 +27,6 @@ export const useUpdateClass = (options?: {
     },
     onError: (error) => {
       console.error("Error updating class:", error);
-      console.error("Error:", error);
     },
   });
 };

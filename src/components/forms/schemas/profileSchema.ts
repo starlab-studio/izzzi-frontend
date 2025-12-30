@@ -25,8 +25,8 @@ export const profileSchema = z.object({
     .regex(
       /^[A-Za-z0-9À-ÖØ-öø-ÿ&'\-\s]+$/,
       "Le nom de l'établissement ne peut contenir que des lettres, des chiffres, des espaces, des tirets (-) et le symbole &."
-    ),
+    )
+    .optional(),
 });
 
 export type ProfileFormData = z.infer<typeof profileSchema>;
-

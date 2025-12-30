@@ -4,6 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { MoveUpLeft, Pen, ArrowUpRight, Check } from "lucide-react";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
+
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentUser } from "@/hooks/user/useCurrentUser";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -13,6 +15,7 @@ import {
   useDeleteAccount,
   useLogout,
 } from "@/hooks/auth";
+
 import CustomButton from "@/components/CustomButton";
 import { DeleteAccountModal } from "@/components/modals";
 import { ProfileForm } from "@/components/forms/profileForm";
@@ -20,20 +23,32 @@ import { PasswordForm } from "@/components/forms/passwordForm";
 import { ProfileFormData } from "@/components/forms/schemas/profileSchema";
 import { PasswordFormData } from "@/components/forms/schemas/passwordSchema";
 import { useModal } from "@/hooks/useModal";
+import ErrorAlert from "@/components/ErrorAlert";
+import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
+import { Spinner } from "@/components/ui";
+import { useBillingPortalLink } from "@/hooks/subscription/useBillingPortalLink";
 
 export default function AdminProfilePage() {
+  const t = useTranslations();
+
   const router = useRouter();
-  const { currentOrganization } = useCurrentOrganization();
-  const { data: currentUser } = useCurrentUser();
+  const { currentOrganization, isLoading: isLoadingOrganization } =
+    useCurrentOrganization();
+  const { data: currentUser, isLoading: isLoadingUser } = useCurrentUser();
   const deleteAccountModal = useModal();
 
-  const [isEditingProfile, setIsEditingProfile] = React.useState(false);
   const [isEditingPassword, setIsEditingPassword] = React.useState(false);
+  const [isEditingProfile, setIsEditingProfile] = React.useState(false);
 
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
   const deleteAccountMutation = useDeleteAccount();
   const logoutMutation = useLogout();
+
+  const { data: billingPortalLink, isLoading: isLoadingBillingPortalLink } =
+    useBillingPortalLink();
+
+  const isLoading = isLoadingUser || isLoadingOrganization;
 
   const profileInitialData = React.useMemo(
     () => ({
@@ -53,59 +68,58 @@ export default function AdminProfilePage() {
     logoutMutation.mutate();
   };
 
+  const handleEditProfilePhoto = () => {
+    // TODO: Handle edit profile photo
+    console.log("Ouvir la modale d'édition de photo");
+  };
+
   const handleEditProfile = () => {
     setIsEditingProfile(true);
   };
 
-  const handleSaveProfile = async (data: ProfileFormData) => {
-    try {
-      await updateProfileMutation.mutateAsync({
+  const handleSaveProfile = (data: ProfileFormData) => {
+    updateProfileMutation.mutate(
+      {
         firstname: data.firstName,
         lastname: data.lastName,
         email: data.email,
         organizationId: currentOrganization?.id,
         organizationName: data.organization,
-      });
-      setIsEditingProfile(false);
-      toast.success("Profil mis à jour avec succès");
-    } catch (error) {
-      console.error("Erreur lors de la sauvegarde du profil:", error);
-      toast.error("Erreur lors de la mise à jour du profil");
-    }
+      },
+      {
+        onSuccess: () => {
+          setIsEditingProfile(false);
+          toast.success("Profil mis à jour avec succès");
+        },
+      }
+    );
   };
 
-  const handleCancelProfile = () => {
-    setIsEditingProfile(false);
-  };
-
-  const handleEditPassword = () => {
-    setIsEditingPassword(true);
-  };
-
-  const handleSavePassword = async (data: PasswordFormData) => {
-    try {
-      await updatePasswordMutation.mutateAsync({
+  const handleSavePassword = (data: PasswordFormData) => {
+    updatePasswordMutation.mutate(
+      {
         oldPassword: data.oldPassword,
         newPassword: data.newPassword,
-      });
-      setIsEditingPassword(false);
-      toast.success("Mot de passe modifié avec succès");
-    } catch (error) {
-      console.error("Erreur lors de la sauvegarde du mot de passe:", error);
-      toast.error("Erreur lors de la modification du mot de passe");
-    }
-  };
-
-  const handleCancelPassword = () => {
-    setIsEditingPassword(false);
+      },
+      {
+        onSuccess: () => {
+          setIsEditingPassword(false);
+          toast.success("Mot de passe modifié avec succès");
+        },
+      }
+    );
   };
 
   const handleDeleteAccount = () => {
     deleteAccountModal.onOpen();
   };
 
-  const handleAdminDashboard = () => {
-    router.push("/dashboard/admin");
+  const handleBillingDashboard = () => {
+    if (billingPortalLink?.url) {
+      window.open(billingPortalLink.url, "_blank", "noopener,noreferrer");
+    } else {
+      toast.error("Impossible de générer le lien du portail de facturation.");
+    }
   };
 
   const getInitials = () => {
@@ -113,6 +127,16 @@ export default function AdminProfilePage() {
     const last = profileInitialData.lastName?.charAt(0) || "";
     return `${first}${last}`.toUpperCase() || "U";
   };
+
+  if (isLoading) {
+    return (
+      <RoleGuard allowedRoles={["admin"]}>
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Spinner message="Chargement du profil..." />
+        </div>
+      </RoleGuard>
+    );
+  }
 
   return (
     <>
@@ -132,9 +156,9 @@ export default function AdminProfilePage() {
             </button>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-6 items-start">
-            <div className="flex flex-col gap-6 w-full lg:w-auto">
-              <div className="bg-white border border-input-normal rounded-[8px] p-12 flex flex-col gap-[38px] items-center w-full lg:w-[419px]">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div className="flex flex-col gap-6">
+              <div className="bg-white border border-input-normal rounded-8px p-12 flex flex-col gap-[38px] items-center w-full">
                 <div className="flex flex-col gap-5 items-center w-[164px]">
                   <div className="relative">
                     <div className="w-[164px] h-[164px] rounded-full bg-background flex items-center justify-center">
@@ -151,7 +175,7 @@ export default function AdminProfilePage() {
                       )}
                     </div>
                     <button
-                      onClick={handleEditProfile}
+                      onClick={handleEditProfilePhoto}
                       className="absolute bottom-0 right-0 bg-secondary-dark rounded-full p-[10px] flex items-center justify-center hover:bg-secondary-dark/90 transition-colors"
                       title="Modifier la photo"
                     >
@@ -172,6 +196,8 @@ export default function AdminProfilePage() {
 
                 <CustomButton
                   onClick={handleLogout}
+                  isLoading={logoutMutation.isPending}
+                  disabled={logoutMutation.isPending}
                   className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px] w-full justify-center"
                 >
                   Déconnexion
@@ -179,7 +205,7 @@ export default function AdminProfilePage() {
                 </CustomButton>
               </div>
 
-              <div className="bg-white border border-input-normal rounded-[8px] p-12 flex flex-col gap-[38px] items-start w-full lg:w-[419px]">
+              <div className="bg-white border border-input-normal rounded-8px p-12 flex flex-col gap-[38px] items-start w-full">
                 <p className="font-title text-[18px] text-content">
                   Gérer la facturation
                 </p>
@@ -210,7 +236,8 @@ export default function AdminProfilePage() {
                   </div>
                 </div>
                 <CustomButton
-                  onClick={handleAdminDashboard}
+                  onClick={handleBillingDashboard}
+                  isLoading={isLoadingBillingPortalLink}
                   variant="outline"
                   className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px] w-full justify-center"
                 >
@@ -220,35 +247,75 @@ export default function AdminProfilePage() {
               </div>
             </div>
 
-            <div className="flex-1 w-full">
+            <div className="bg-white border border-input-normal rounded-[8px] p-14 flex flex-col gap-[38px] items-start">
+              <p className="font-title text-[18px] text-content">
+                Modifier mes informations personnelles
+              </p>
+              <ErrorAlert
+                title="Erreur lors de la mise à jour du profil"
+                message={
+                  updateProfileMutation.error
+                    ? getErrorMessage(updateProfileMutation.error, t)
+                    : null
+                }
+                errors={
+                  updateProfileMutation.error
+                    ? getDetailedErrors(updateProfileMutation.error, t)
+                    : null
+                }
+              />
               <ProfileForm
                 initialData={profileInitialData}
                 onSubmit={handleSaveProfile}
-                onCancel={handleCancelProfile}
+                onCancel={() => setIsEditingProfile(false)}
                 isLoading={updateProfileMutation.isPending}
                 isEditing={isEditingProfile}
                 onEdit={handleEditProfile}
               />
             </div>
 
-            <div className="flex flex-col gap-6 w-full lg:w-auto">
-              <PasswordForm
-                onSubmit={handleSavePassword}
-                onCancel={handleCancelPassword}
-                isLoading={updatePasswordMutation.isPending}
-                isEditing={isEditingPassword}
-                onEdit={handleEditPassword}
-              />
+            <div className="flex flex-col gap-6">
+              <div className="flex-1 bg-white border border-input-normal rounded-[8px] p-14 flex flex-col gap-[38px] items-start">
+                <p className="font-title text-[18px] text-content">
+                  Modifier mon mot de passe
+                </p>
 
-              <div className="bg-white border border-input-normal rounded-[8px] p-12 flex flex-col gap-[38px] items-start w-full lg:w-[454px]">
+                <div className="w-full flex flex-col gap-6">
+                  <ErrorAlert
+                    title="Erreur lors de la modification du mot de passe"
+                    message={
+                      updatePasswordMutation.error
+                        ? getErrorMessage(updatePasswordMutation.error, t)
+                        : null
+                    }
+                    errors={
+                      updatePasswordMutation.error
+                        ? getDetailedErrors(updatePasswordMutation.error, t)
+                        : null
+                    }
+                  />
+
+                  <PasswordForm
+                    onSubmit={handleSavePassword}
+                    onCancel={() => setIsEditingPassword(false)}
+                    isLoading={updatePasswordMutation.isPending}
+                    isEditing={isEditingPassword}
+                    onEdit={() => setIsEditingPassword(true)}
+                  />
+                </div>
+              </div>
+
+              <div className="bg-white border border-input-normal rounded-8px p-12 flex flex-col gap-[38px] items-start w-full">
                 <p className="font-title text-[18px] text-content">
                   Supprimer mon compte et toutes mes données
                 </p>
                 <CustomButton
                   type="button"
                   onClick={handleDeleteAccount}
+                  isLoading={deleteAccountMutation.isPending}
+                  disabled={deleteAccountMutation.isPending}
                   variant="outline"
-                  className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px]"
+                  className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-6 py-4 h-auto flex items-center gap-6"
                 >
                   Je supprime mon compte
                   <ArrowUpRight className="w-4 h-4" />
@@ -259,19 +326,23 @@ export default function AdminProfilePage() {
         </div>
       </RoleGuard>
 
-      {/* Modal rendue en dehors du RoleGuard pour éviter les problèmes de rendu */}
       <DeleteAccountModal
         open={deleteAccountModal.open}
         onOpenChange={deleteAccountModal.onOpenChange}
-        onConfirm={async () => {
-          try {
-            await deleteAccountMutation.mutateAsync();
-            deleteAccountModal.onClose();
-            toast.success("Compte supprimé avec succès");
-          } catch (error) {
-            console.error("Erreur lors de la suppression du compte:", error);
-            toast.error("Erreur lors de la suppression du compte");
-          }
+        isLoading={deleteAccountMutation.isPending}
+        onConfirm={() => {
+          deleteAccountMutation.mutate(undefined, {
+            onSuccess: () => {
+              deleteAccountModal.onClose();
+              toast.success("Compte supprimé avec succès");
+            },
+            onError: (error) => {
+              const errorMessage = getErrorMessage(error, () => "");
+              toast.error(
+                errorMessage || "Erreur lors de la suppression du compte"
+              );
+            },
+          });
         }}
         onCancel={deleteAccountModal.onClose}
       />

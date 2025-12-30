@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FeedbackService } from "@/services/feedback.service";
 import { FeedbackSubject } from "@/types/feedback";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 
 export type UseFeedbackSubjectsParams = {
   tab?: "ongoing" | "finished";
@@ -12,9 +13,17 @@ export type UseFeedbackSubjectsParams = {
 };
 
 export const useFeedbackSubjects = (params?: UseFeedbackSubjectsParams) => {
+  const { currentOrganizationId } = useCurrentOrganization();
+
   const query = useQuery<FeedbackSubject[]>({
-    queryKey: ["feedbackSubjects", params],
-    queryFn: () => FeedbackService.getFeedbackSubjects(params),
+    queryKey: ["feedbackSubjects", params, currentOrganizationId],
+    queryFn: () => {
+      if (!currentOrganizationId) {
+        throw new Error("Organization ID is required");
+      }
+      return FeedbackService.getFeedbackSubjects(params, currentOrganizationId);
+    },
+    enabled: !!currentOrganizationId,
   });
 
   useEffect(() => {

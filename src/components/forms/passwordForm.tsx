@@ -6,7 +6,12 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowUpRight } from "lucide-react";
 
-import { Field, FieldLabel, FieldGroup, FieldError } from "@/components/ui/field";
+import {
+  Field,
+  FieldLabel,
+  FieldGroup,
+  FieldError,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import CustomButton from "@/components/CustomButton";
 import { passwordSchema, PasswordFormData } from "./schemas/passwordSchema";
@@ -37,17 +42,13 @@ export function PasswordForm({
 
   const handleSubmit = (data: PasswordFormData) => {
     onSubmit(data);
-    // Réinitialiser le formulaire après soumission
     form.reset();
   };
 
   if (!isEditing) {
     return (
-      <div className="bg-white border border-input-normal rounded-[8px] p-14 flex flex-col gap-[38px] items-start">
-        <p className="font-title text-[18px] text-content">
-          Modifier mon mot de passe
-        </p>
-        <FieldGroup className="w-full max-w-[342px]">
+      <div className="w-full flex flex-col gap-9">
+        <FieldGroup className="w-full">
           <Field>
             <FieldLabel className="text-sm">Ancien mot de passe</FieldLabel>
             <Input
@@ -66,7 +67,6 @@ export function PasswordForm({
                 placeholder="Entrez votre nouveau mot de passe"
                 className="px-5 py-[19px]"
               />
-              {/* Indicateurs de force du mot de passe */}
               <div className="flex gap-[30px] items-start opacity-30">
                 <div className="flex gap-1 items-center justify-center">
                   <div className="w-[3px] h-[3px] rounded-full bg-content" />
@@ -90,7 +90,9 @@ export function PasswordForm({
             </div>
           </Field>
           <Field>
-            <FieldLabel className="text-sm">Confirmez votre nouveau mot de passe</FieldLabel>
+            <FieldLabel className="text-sm">
+              Confirmez votre nouveau mot de passe
+            </FieldLabel>
             <Input
               type="password"
               disabled
@@ -101,7 +103,7 @@ export function PasswordForm({
         </FieldGroup>
         <CustomButton
           onClick={onEdit}
-          className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px]"
+          className="w-fit bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-base px-8 py-4 h-auto flex items-center gap-[29px]"
         >
           Modifier
           <ArrowUpRight className="w-4 h-4" />
@@ -113,11 +115,8 @@ export function PasswordForm({
   return (
     <form
       onSubmit={form.handleSubmit(handleSubmit)}
-      className="bg-white border border-input-normal rounded-[8px] p-14 flex flex-col gap-[38px] items-start w-full"
+      className="w-full flex flex-col justify-center items-center font-content"
     >
-      <p className="font-title text-[18px] text-content">
-        Modifier mon mot de passe
-      </p>
       <FieldGroup className="w-full max-w-[342px]">
         <Controller
           name="oldPassword"
@@ -132,9 +131,7 @@ export function PasswordForm({
                 className="px-5 py-[19px]"
                 aria-invalid={fieldState.invalid}
               />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -185,7 +182,9 @@ export function PasswordForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel className="text-sm">Confirmez votre nouveau mot de passe</FieldLabel>
+              <FieldLabel className="text-sm">
+                Confirmez votre nouveau mot de passe
+              </FieldLabel>
               <Input
                 {...field}
                 type="password"
@@ -193,9 +192,7 @@ export function PasswordForm({
                 className="px-5 py-[19px]"
                 aria-invalid={fieldState.invalid}
               />
-              {fieldState.invalid && (
-                <FieldError errors={[fieldState.error]} />
-              )}
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
         />
@@ -223,4 +220,3 @@ export function PasswordForm({
     </form>
   );
 }
-

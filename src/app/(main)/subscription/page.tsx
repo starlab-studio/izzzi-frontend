@@ -10,7 +10,9 @@ import HashtagSection from "@/components/layouts/hashtag";
 import { usePricingPlans } from "@/hooks/subscription";
 
 const SubscriptionPage = () => {
-  const [billingPeriod, setBillingPeriod] = useState<"annual" | "monthly">("annual");
+  const [billingPeriod, setBillingPeriod] = useState<"annual" | "monthly">(
+    "annual"
+  );
   const [numberOfClasses, setNumberOfClasses] = useState(7);
   const { data: plans = [], isLoading: loading, error } = usePricingPlans();
 
@@ -39,8 +41,8 @@ const SubscriptionPage = () => {
     window.location.href = "mailto:hello@izzzi.io";
   };
 
-  const izzziPlan = plans.find((plan) => plan.id === "izzzi");
-  const superIzzziPlan = plans.find((plan) => plan.id === "super-izzzi");
+  const izzziPlan = plans.find((plan) => plan.name === "izzzi");
+  const superIzzziPlan = plans.find((plan) => plan.name === "super-izzzi");
 
   if (loading) {
     return (
@@ -62,7 +64,6 @@ const SubscriptionPage = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-
       <div className="relative bg-background pt-16 md:pt-24 pb-20 md:pb-32">
         <div className="max-w-7xl mx-auto px-5 md:px-4">
           <div className="flex flex-col items-start md:items-center gap-[30px] md:gap-8 relative">
@@ -82,10 +83,14 @@ const SubscriptionPage = () => {
             </div>
 
             <p className="font-content text-base text-content text-left md:text-center md:max-w-[380px]">
-              Commencez gratuitement et passez au niveau supérieur quand vous êtes prêts.
+              Commencez gratuitement et passez au niveau supérieur quand vous
+              êtes prêts.
             </p>
 
-            <PricingSwitch selected={billingPeriod} onChange={setBillingPeriod} />
+            <PricingSwitch
+              selected={billingPeriod}
+              onChange={setBillingPeriod}
+            />
 
             <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start mt-[17px] md:mt-8 w-full md:justify-center">
               {izzziPlan && (
@@ -104,13 +109,17 @@ const SubscriptionPage = () => {
                       <p className="font-content text-base font-bold text-content">
                         Estimez le prix de votre abonnement
                       </p>
-                      <PricingSlider 
-                        onChange={setNumberOfClasses} 
+                      <PricingSlider
+                        onChange={setNumberOfClasses}
                         billingPeriod={billingPeriod}
                       />
                     </div>
                   }
-                  ctaText={numberOfClasses >= 20 ? "Nous contacter" : superIzzziPlan.ctaText}
+                  ctaText={
+                    numberOfClasses >= 20
+                      ? "Nous contacter"
+                      : superIzzziPlan.ctaText
+                  }
                   onCtaClick={handleSuperIzzziCta}
                   onDetailsClick={() => handleDetailsClick(superIzzziPlan.id)}
                 />

@@ -48,24 +48,33 @@ export default function ClassDetailPage() {
   const classId = params.classId as string;
   const { data: activeSubscription } = useActiveSubscription();
 
-  const { data: classResponse, isLoading: loading, error: fetchError } = useClassById(classId);
-  const { data: subjectsData, isLoading: loadingSubjects, refetch: refetchSubjects } = useSubjectsByClass(classId);
+  const {
+    data: classResponse,
+    isLoading: loading,
+    error: fetchError,
+  } = useClassById(classId);
+  const {
+    data: subjectsData,
+    isLoading: loadingSubjects,
+    refetch: refetchSubjects,
+  } = useSubjectsByClass(classId);
   const { currentOrganizationId } = useCurrentOrganization();
-  
+
   const classDetails: ClassDetails | null = classResponse?.data || null;
-  
+
   const subjectsMemoized = useMemo(() => {
     return subjectsData || [];
   }, [subjectsData]);
-  
+
   const quizzesQueries = useQueries({
     queries: subjectsMemoized.map((subject) => ({
       queryKey: ["quizzes", "subject", subject.id, currentOrganizationId],
-      queryFn: () => QuizService.getQuizzesBySubject(subject.id, currentOrganizationId!),
+      queryFn: () =>
+        QuizService.getQuizzesBySubject(subject.id, currentOrganizationId!),
       enabled: !!currentOrganizationId && !!subject.id,
     })),
   });
-  
+
   const subjectsWithQuizzes: ClassSubjectDetails[] = useMemo(() => {
     return subjectsMemoized.map((subject, index) => {
       const quizzesData = quizzesQueries[index]?.data || [];
@@ -75,13 +84,13 @@ export default function ClassDetailPage() {
       };
     });
   }, [subjectsMemoized, quizzesQueries]);
-  
+
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedSubject, setSelectedSubject] =
     useState<ClassSubjectDetails | null>(null);
 
   const currentPlan: "izzzi" | "super-izzzi" =
-    activeSubscription?.planId === "super-izzzi" ? "super-izzzi" : "izzzi";
+    activeSubscription?.plan?.name === "super-izzzi" ? "super-izzzi" : "izzzi";
 
   const addSubjectModal = useModal();
   const editSubjectModal = useModal();
@@ -95,14 +104,14 @@ export default function ClassDetailPage() {
       addSubjectModal.onClose();
     },
   });
-  
+
   const bulkCreateSubjectsMutation = useBulkCreateSubjects(classId, {
     onSuccess: () => {
       addSubjectModal.onClose();
       refetchSubjects();
     },
   });
-  
+
   const updateSubjectMutation = useUpdateSubject({
     onSuccess: () => {
       toast.success("Matière modifiée avec succès !");
@@ -154,7 +163,7 @@ export default function ClassDetailPage() {
 
   const filteredSubjects = useMemo(() => {
     if (!subjectsWithQuizzes || subjectsWithQuizzes.length === 0) return [];
-    
+
     if (!searchQuery.trim()) {
       return subjectsWithQuizzes;
     }
@@ -216,7 +225,7 @@ export default function ClassDetailPage() {
     if (!selectedSubject) return;
 
     const isNewForm = !selectedSubject.formType;
-    
+
     if (isNewForm) {
       assignQuizPairMutation.mutate({
         subjectId: selectedSubject.id,
@@ -254,9 +263,14 @@ export default function ClassDetailPage() {
       if (data.sentCount > 0) {
         toast.success(`Questionnaire envoyé à ${data.sentCount} étudiant(s) !`);
       } else if (data.alreadySentCount > 0) {
-        toast(`Le questionnaire a déjà été envoyé à ${data.alreadySentCount} étudiant(s).`, { icon: "ℹ️" });
+        toast(
+          `Le questionnaire a déjà été envoyé à ${data.alreadySentCount} étudiant(s).`,
+          { icon: "ℹ️" }
+        );
       } else {
-        toast("Aucun étudiant n'a pu recevoir le questionnaire.", { icon: "ℹ️" });
+        toast("Aucun étudiant n'a pu recevoir le questionnaire.", {
+          icon: "ℹ️",
+        });
       }
       refetchSubjects();
     },
@@ -266,12 +280,14 @@ export default function ClassDetailPage() {
     onSuccess: (data) => {
       const messages: string[] = [];
       if (data.newStudentsSentCount > 0) {
-        messages.push(`${data.newStudentsSentCount} nouveau(x) étudiant(s) ont reçu le questionnaire`);
+        messages.push(
+          `${data.newStudentsSentCount} nouveau(x) étudiant(s) ont reçu le questionnaire`
+        );
       }
       if (data.remindedCount > 0) {
         messages.push(`Relance envoyée à ${data.remindedCount} étudiant(s)`);
       }
-      
+
       if (messages.length > 0) {
         toast.success(messages.join(". "));
       } else if (data.message) {
@@ -289,7 +305,10 @@ export default function ClassDetailPage() {
         toast.error("Organization context required");
         return;
       }
-      const linkData = await QuizService.getQuizLink(quizId, currentOrganizationId);
+      const linkData = await QuizService.getQuizLink(
+        quizId,
+        currentOrganizationId
+      );
       if (linkData?.publicUrl) {
         await navigator.clipboard.writeText(linkData.publicUrl);
         toast.success("Lien copié dans le presse-papier !");
@@ -329,7 +348,6 @@ export default function ClassDetailPage() {
       console.error("Error sending reminder:", error);
     }
   };
-
 
   const handleViewFeedback = (subjectId: string, momentId: string) => {
     router.push(`/dashboard/quizzes/${momentId}/statistics`);
@@ -385,30 +403,33 @@ export default function ClassDetailPage() {
     }
   };
 
-  const handleImportCSV = useCallback(async (subjects: Subject[]) => {
-    if (!classId) {
-      toast.error("Classe non trouvée");
-      return;
-    }
+  const handleImportCSV = useCallback(
+    async (subjects: Subject[]) => {
+      if (!classId) {
+        toast.error("Classe non trouvée");
+        return;
+      }
 
-    if (!subjects || subjects.length === 0) {
-      toast.error("Aucune matière à importer");
-      return;
-    }
+      if (!subjects || subjects.length === 0) {
+        toast.error("Aucune matière à importer");
+        return;
+      }
 
-    try {
-      await bulkCreateSubjectsMutation.mutateAsync(subjects);
-    } catch {
-      // Error is already handled by the hook
-    }
-  }, [classId, bulkCreateSubjectsMutation]);
+      try {
+        await bulkCreateSubjectsMutation.mutateAsync(subjects);
+      } catch {
+        // Error is already handled by the hook
+      }
+    },
+    [classId, bulkCreateSubjectsMutation]
+  );
 
   const handleDownloadTemplate = () => {
     downloadCsvTemplate();
   };
 
   const isLoadingQuizzes = quizzesQueries.some((query) => query.isLoading);
-  
+
   if (loading || loadingSubjects || isLoadingQuizzes) {
     return (
       <div className="bg-background min-h-screen">
@@ -472,7 +493,9 @@ export default function ClassDetailPage() {
           <div className="pb-6">
             <ClassPageHeader
               className={classDetails!.name}
-              studentsCount={classDetails!.student_count || classDetails!.studentsCount || 0}
+              studentsCount={
+                classDetails!.student_count || classDetails!.studentsCount || 0
+              }
               onAddSubject={handleAddSubject}
               onSearch={handleSearch}
             />

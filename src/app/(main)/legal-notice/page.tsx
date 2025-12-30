@@ -4,7 +4,7 @@ import HashtagSection from "@/components/layouts/hashtag";
 
 export default function LegalNotice() {
   return (
-    <main>
+    <main className="pt-16 md:pt-24">
       <header className="py-2">
         <div className="max-w-[714px] mx-auto px-4 text-center">
           <h1 className="font-title text-subtitle leading-[100%] text-content mb-6">
