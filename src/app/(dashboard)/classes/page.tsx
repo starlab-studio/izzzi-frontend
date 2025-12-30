@@ -3,10 +3,16 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
-import { ClassDetails, CreateClassRequest, UpdateClassRequest } from "@/types/class";
+import {
+  ClassDetails,
+  CreateClassRequest,
+  UpdateClassRequest,
+} from "@/types/class";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
+import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   ClassesPageTabs,
@@ -36,9 +42,12 @@ export default function ClassesPage() {
     searchParams.get("tab") === "archived" ? "archived" : "active";
   const subscriptionFeatures = useSubscriptionFeatures();
   const { currentOrganizationId } = useCurrentOrganization();
+  const { data: activeSubscription } = useActiveSubscription();
+  const { role } = useRoleAccess();
 
-  const { data: classesData, isLoading: loading } = useClasses(false); // Active classes
-  const { data: archivedClassesData, isLoading: loadingArchived } = useClasses(true); // Archived classes
+  const { data: classesData, isLoading: loading } = useClasses(false);
+  const { data: archivedClassesData, isLoading: loadingArchived } =
+    useClasses(true);
 
   const { mutate: createClass } = useCreateClass({
     onSuccess: (response) => {
@@ -68,6 +77,7 @@ export default function ClassesPage() {
 
   const classes: ClassDetails[] = classesData?.data || [];
   const archivedClasses: ClassDetails[] = archivedClassesData?.data || [];
+
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<ClassDetails | null>(null);
@@ -184,7 +194,21 @@ export default function ClassesPage() {
 
   const displayClasses = activeTab === "archived" ? archivedClasses : classes;
   const displayCount = displayClasses.length;
-  const maxClasses: number | null = subscriptionFeatures.maxClasses; // null = illimité
+  const maxClasses: number | null = subscriptionFeatures.maxClasses;
+
+  const hasActiveSubscription = !!activeSubscription;
+
+  const isLimitReached =
+    !hasActiveSubscription ||
+    maxClasses === 0 ||
+    (maxClasses !== null && classes.length >= maxClasses);
+
+  const headerRole: "admin" | "learning_manager" | null =
+    role === "admin" || role === "super_admin"
+      ? "admin"
+      : role === "learning_manager"
+      ? "learning_manager"
+      : null;
 
   const hasAnyClasses = classes.length > 0 || archivedClasses.length > 0;
 
@@ -200,11 +224,11 @@ export default function ClassesPage() {
     <RoleGuard allowedRoles={["admin", "learning_manager"]}>
       <div>
         <div>
-          <div className="pt-0 pb-6">
-            <div className="h-full">
-              {activeTab === "active" && <SubscriptionAlertBanner />}
+          {activeTab === "active" && (
+            <div className="mb-6">
+              <SubscriptionAlertBanner currentClassesCount={classes.length} />
             </div>
-          </div>
+          )}
 
           <ClassesPageTabs
             activeTab={activeTab}
@@ -220,6 +244,9 @@ export default function ClassesPage() {
             onCreateClass={
               activeTab === "active" ? handleCreateClass : undefined
             }
+            isLimitReached={isLimitReached}
+            hasActiveSubscription={hasActiveSubscription}
+            userRole={headerRole}
           />
 
           {filteredClasses.length === 0 ? (

@@ -14,11 +14,25 @@ interface RoleGuardProps {
   redirectTo?: string;
 }
 
+function getDefaultRouteForRole(role: UserRole | null): string {
+  if (!role) return "/dashboard";
+
+  switch (role) {
+    case "super_admin":
+      return "/dashboard/admin";
+    case "admin":
+    case "learning_manager":
+      return "/dashboard";
+    default:
+      return "/dashboard";
+  }
+}
+
 export function RoleGuard({
   allowedRoles,
   children,
   fallback,
-  redirectTo = "/unauthorized",
+  redirectTo,
 }: RoleGuardProps) {
   const router = useRouter();
 
@@ -37,13 +51,19 @@ export function RoleGuard({
     return false;
   }, [isLoading, currentOrganizationId, currentMembership]);
 
+  const targetRedirect = useMemo(() => {
+    if (redirectTo) return redirectTo;
+
+    return getDefaultRouteForRole(currentMembership?.role || null);
+  }, [redirectTo, currentMembership?.role]);
+
   useEffect(() => {
     if (isInitializing) return;
 
     if (!hasAccess) {
-      router.replace(redirectTo);
+      router.replace(targetRedirect);
     }
-  }, [hasAccess, redirectTo, router, isInitializing]);
+  }, [hasAccess, targetRedirect, router, isInitializing]);
 
   if (isInitializing) {
     return (

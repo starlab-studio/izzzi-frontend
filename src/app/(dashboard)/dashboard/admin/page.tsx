@@ -127,7 +127,7 @@ export default function AdminDashboardPage() {
             onClick={handleBack}
             className="flex items-center gap-3 group w-fit"
           >
-            <div className="w-[43px] h-[43px] bg-white rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
+            <div className="w-[43px] h-[43px] bg-background rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
               <MoveUpLeft className="w-4 h-4 text-content" />
             </div>
             <span className="font-content text-sm text-content underline decoration-1 underline-offset-2">

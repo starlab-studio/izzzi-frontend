@@ -21,4 +21,3 @@ export const useClassById = (classId: string | null) => {
 
   return query;
 };
-

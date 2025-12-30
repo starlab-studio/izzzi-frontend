@@ -88,6 +88,17 @@ const ApiRoutes = {
   // Subscription
   PRICING_PLANS: "/subscription/pricing-plans",
   PRICING_TIERS: (planId: string) => `/subscription/pricing-tiers/${planId}`,
+  SUBSCRIPTION_CURRENT: (organizationId: string) =>
+    `/subscription/${organizationId}/current`,
+  SUBSCRIPTION_CALCULATE_PRICE: "/subscription/calculate-price",
+  SUBSCRIPTION_CREATE: (organizationId: string) =>
+    `/subscription/${organizationId}`,
+  SUBSCRIPTION_UPDATE_QUANTITY: (
+    organizationId: string,
+    subscriptionId: string
+  ) => `/subscription/${organizationId}/${subscriptionId}/quantity`,
+  SUBSCRIPTION_CANCEL: (organizationId: string, subscriptionId: string) =>
+    `/subscription/${organizationId}/${subscriptionId}/cancel`,
 
   // Quiz
   QUIZ_BY_SLUG: (slug: string) => `/quizzes/slug/${slug}`,
@@ -109,8 +120,10 @@ const ApiRoutes = {
   QUIZ_UPDATE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_DELETE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_SUBMIT: (quizId: string | number) => `/quizzes/${quizId}/submit`,
-  QUIZ_RESPONSE_STATUS: (quizId: string | number) =>
-    `/quizzes/${quizId}/response-status`,
+  QUIZ_RESPONSE_STATUS: (quizId: string | number) => `/quizzes/${quizId}/response-status`,
+
+  // FAQ
+  FAQ_TAB: (id: string) => `/faq/tab/${id}`,
 };
 
 export default ApiRoutes;

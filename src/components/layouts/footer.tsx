@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 const Footer = () => {
   return (
     <footer className="relative w-full">
@@ -46,8 +47,8 @@ const Footer = () => {
         <div>
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="flex justify-center lg:justify-end gap-6 lg:gap-10 font-content text-[12px] text-white">
-              <p>Mentions légales</p>
-              <p>FAQ</p>
+              <Link href="/legal-notice">Mentions légales</Link>
+              <Link href="/faq">FAQ</Link>
             </div>
           </div>
         </div>

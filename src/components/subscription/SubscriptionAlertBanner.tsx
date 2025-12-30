@@ -8,15 +8,23 @@ interface SubscriptionAlertBannerProps {
   className?: string;
 }
 
-export function SubscriptionAlertBanner({ className }: SubscriptionAlertBannerProps) {
-  const alert = useSubscriptionAlerts();
+interface SubscriptionAlertBannerProps {
+  className?: string;
+  currentClassesCount?: number;
+}
+
+export function SubscriptionAlertBanner({ 
+  className,
+  currentClassesCount 
+}: SubscriptionAlertBannerProps) {
+  const alert = useSubscriptionAlerts({ currentClassesCount });
 
   if (!alert) return null;
 
   return (
     <div className={cn("mb-6", className)}>
       <AlertBanner
-        variant={alert.variant === 'warning' ? 'trial-active' : alert.variant}
+        variant={alert.variant}
         message={typeof alert.message === 'string' ? alert.message : String(alert.message)}
         actionLabel={alert.actionLabel}
         actionHref={alert.actionHref}
