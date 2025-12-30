@@ -5,13 +5,14 @@ export type FormType = "during" | "end";
 export interface Alert {
   id: string;
   type: AlertType;
-  number: string; // e.g., "1/3"
+  number: string;
   content: string;
   timestamp: string;
 }
 
 export interface FeedbackSubject {
   id: string;
+  subjectId?: string;
   name: string;
   code: string;
   teacher: string;
@@ -27,4 +28,3 @@ export interface FeedbackSubject {
 
 export type SortOption = "plus_recent" | "plus_anciens";
 export type FilterOption = "tous" | "pendant_cours" | "fin_cours";
-

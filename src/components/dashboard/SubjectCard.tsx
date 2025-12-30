@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, Heart, FileText, RotateCcw, MoveUpRight } from "lucide-react";
+import {
+  AlertTriangle,
+  Heart,
+  FileText,
+  RotateCcw,
+  MoveUpRight,
+} from "lucide-react";
 import { FeedbackSubject } from "@/types/feedback";
 import CustomButton from "@/components/CustomButton";
 import { cn } from "@/lib/utils";
@@ -34,10 +40,13 @@ export function SubjectCard({
             <h3 className="font-title text-[18px] text-content leading-normal">
               {subject.name}
             </h3>
-            <div className="flex items-start gap-2">
-              <p className="font-bold text-base text-content">{subject.code}</p>
-              <div className="w-px h-[9px] bg-input-normal rotate-90" />
-              <p className="text-sm font-content text-content">{subject.teacher}</p>
+            <div className="flex items-center gap-2">
+              <p className="font-bold text-sm text-content">{subject.code}</p>
+              {/* <div className="w-px h-[9px] bg-input-normal rotate-90" /> */}
+              <span className="text-border">|</span>
+              <p className="text-sm font-content text-content">
+                {subject.teacher}
+              </p>
             </div>
           </div>
 
@@ -98,7 +107,9 @@ export function SubjectCard({
                         <Heart className="w-4 h-4 text-white" />
                       )}
                     </div>
-                    <p className="font-semibold text-[10px] text-white">Alerte</p>
+                    <p className="font-semibold text-[10px] text-white">
+                      Alerte
+                    </p>
                   </div>
                   <p className="text-[12px] font-content text-white leading-normal">
                     {subject.alerts[0].content}
@@ -123,7 +134,9 @@ export function SubjectCard({
           <div className="flex flex-col gap-3.5">
             <div className="flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-content" />
-              <p className="font-semibold text-[10px] text-content">Synthèse des retours</p>
+              <p className="font-semibold text-[10px] text-content">
+                Synthèse des retours
+              </p>
             </div>
             <p className="text-sm font-content text-content leading-normal">
               {subject.summary}
@@ -143,13 +156,17 @@ export function SubjectCard({
           <div className="bg-secondary-light flex items-center gap-[22px] pl-[18px] pr-3 py-2.5 rounded-[23px]">
             <p className="font-semibold text-[10px] text-content">Retours</p>
             <div className="bg-secondary-dark flex items-center justify-center px-2 py-1.5 rounded-[17px]">
-              <p className="font-semibold text-[10px] text-content">{subject.feedbackCount}</p>
+              <p className="font-semibold text-[10px] text-content">
+                {subject.feedbackCount}
+              </p>
             </div>
           </div>
           <div className="bg-secondary-light flex items-center gap-[22px] pl-[18px] pr-3 py-2.5 rounded-[23px]">
             <p className="font-semibold text-[10px] text-content">Score</p>
             <div className="bg-secondary-dark flex items-center justify-center px-2 py-1.5 rounded-[17px]">
-              <p className="font-semibold text-[10px] text-content">{subject.score.toFixed(1)}</p>
+              <p className="font-semibold text-[10px] text-content">
+                {subject.score.toFixed(1)}
+              </p>
             </div>
           </div>
         </div>
@@ -179,4 +196,3 @@ export function SubjectCard({
     </div>
   );
 }
-

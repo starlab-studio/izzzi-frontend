@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { SubjectCard, EmptyFeedbackState } from "@/components/dashboard";
 import { SearchBar } from "@/components/ui/searchbar";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
@@ -27,8 +29,13 @@ import {
   useSendMessageForAlert,
   useMarkAlertAsProcessed,
 } from "@/hooks/feedback/useFeedbackAlerts";
+import { useRemindQuiz } from "@/hooks/quiz/useRemindQuiz";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { QuizService } from "@/services/quiz.service";
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const { currentOrganizationId } = useCurrentOrganization();
   const [activeTab, setActiveTab] = React.useState<"ongoing" | "finished">(
     "ongoing"
   );
@@ -48,19 +55,12 @@ export default function DashboardPage() {
     filter: filterBy,
   });
 
-  // Modals
   const feedbackSummaryModal = useModal();
   const alertsModal = useModal();
   const [selectedSubjectId, setSelectedSubjectId] = React.useState<
     string | null
   >(null);
   const [showSuccessToast, setShowSuccessToast] = React.useState(false);
-
-  const { data: feedbackSummary } = useFeedbackSummary(selectedSubjectId || "");
-  const { data: alertsData } = useSubjectAlerts(
-    selectedSubjectId || "",
-    !!selectedSubjectId
-  );
 
   const sendMessageMutation = useSendMessageForAlert();
   const markProcessedMutation = useMarkAlertAsProcessed();
@@ -75,12 +75,144 @@ export default function DashboardPage() {
     return subjects;
   }, [subjectsData, showAlertsOnly]);
 
-  const handleViewFeedback = (subjectId: string) => {
-    console.log("View feedback:", subjectId);
+  const getRealSubjectId = React.useCallback(
+    (id: string | null): string => {
+      if (!id) return "";
+      const subject = filteredSubjects.find((s) => s.id === id);
+      if (subject?.subjectId) {
+        return subject.subjectId;
+      }
+      return id.includes("_") ? id.split("_")[0] : id;
+    },
+    [filteredSubjects]
+  );
+
+  const realSelectedSubjectId = getRealSubjectId(selectedSubjectId);
+
+  const { data: feedbackSummary } = useFeedbackSummary(realSelectedSubjectId);
+  const { data: alertsData } = useSubjectAlerts(
+    realSelectedSubjectId,
+    !!selectedSubjectId
+  );
+
+  const remindQuizMutation = useRemindQuiz({
+    onSuccess: (data) => {
+      // Success toast will be handled in handleRemindStudents
+    },
+  });
+
+  const handleViewFeedback = async (subjectId: string) => {
+    if (!currentOrganizationId) {
+      toast.error("Organisation non disponible");
+      return;
+    }
+
+    const subject = filteredSubjects.find((s) => s.id === subjectId);
+    if (!subject) {
+      toast.error("Matière non trouvée");
+      return;
+    }
+
+    const realSubjectId =
+      subject.subjectId ||
+      (subjectId.includes("_") ? subjectId.split("_")[0] : subjectId);
+
+    try {
+      const quizzes = await QuizService.getQuizzesBySubject(
+        realSubjectId,
+        currentOrganizationId
+      );
+
+      if (!quizzes || quizzes.length === 0) {
+        toast.error("Aucun quiz disponible pour cette matière");
+        return;
+      }
+
+      let selectedQuiz: (typeof quizzes)[0] | undefined;
+
+      if (subject.formType === "end") {
+        selectedQuiz = quizzes.find((q) => q.type === "after_course");
+      } else if (subject.formType === "during") {
+        selectedQuiz = quizzes.find((q) => q.type === "during_course");
+      }
+
+      if (!selectedQuiz) {
+        selectedQuiz = quizzes[0];
+      }
+
+      router.push(`/dashboard/quizzes/${selectedQuiz.id}/statistics`);
+    } catch (error) {
+      toast.error("Erreur lors de la récupération des quiz");
+      console.error("Error fetching quizzes:", error);
+    }
   };
 
-  const handleRemindStudents = (subjectId: string) => {
-    console.log("Remind students:", subjectId);
+  const handleRemindStudents = async (subjectId: string) => {
+    if (!currentOrganizationId) {
+      toast.error("Organisation non disponible");
+      return;
+    }
+
+    const subject = filteredSubjects.find((s) => s.id === subjectId);
+    if (!subject) {
+      toast.error("Matière non trouvée");
+      return;
+    }
+
+    const realSubjectId =
+      subject.subjectId ||
+      (subjectId.includes("_") ? subjectId.split("_")[0] : subjectId);
+
+    try {
+      const quizzes = await QuizService.getQuizzesBySubject(
+        realSubjectId,
+        currentOrganizationId
+      );
+
+      if (!quizzes || quizzes.length === 0) {
+        toast.error("Aucun quiz disponible pour cette matière");
+        return;
+      }
+
+      const activeQuizzes = quizzes.filter((q) => q.status === "active");
+
+      if (activeQuizzes.length === 0) {
+        toast.error("Aucun quiz actif pour cette matière");
+        return;
+      }
+
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (const quiz of activeQuizzes) {
+        try {
+          await remindQuizMutation.mutateAsync(quiz.id);
+          successCount++;
+        } catch (error) {
+          errorCount++;
+          console.error(`Error sending reminder for quiz ${quiz.id}:`, error);
+        }
+      }
+
+      if (errorCount === 0) {
+        toast.success(
+          `Rappels envoyés pour ${successCount} quiz${
+            successCount > 1 ? "s" : ""
+          }`
+        );
+      } else if (successCount > 0) {
+        toast.success(
+          `Rappels envoyés pour ${successCount} quiz${
+            successCount > 1 ? "s" : ""
+          }, ${errorCount} erreur${errorCount > 1 ? "s" : ""}`
+        );
+      } else {
+        toast.error("Erreur lors de l'envoi des rappels");
+      }
+    } catch (error) {
+      toast.error("Erreur lors de la récupération des quiz");
+      console.error("Error fetching quizzes:", error);
+    }
   };
 
   const handleViewAllAlerts = (subjectId: string) => {
@@ -101,9 +233,10 @@ export default function DashboardPage() {
 
   const handleSendMessage = async (alertId: string) => {
     if (!selectedSubjectId) return;
+    const realSubjectId = getRealSubjectId(selectedSubjectId);
     try {
       await sendMessageMutation.mutateAsync({
-        subjectId: selectedSubjectId,
+        subjectId: realSubjectId,
         alertId,
       });
       setShowSuccessToast(true);
@@ -115,9 +248,10 @@ export default function DashboardPage() {
 
   const handleMarkAsProcessed = async (alertId: string, processed: boolean) => {
     if (!selectedSubjectId) return;
+    const realSubjectId = getRealSubjectId(selectedSubjectId);
     try {
       await markProcessedMutation.mutateAsync({
-        subjectId: selectedSubjectId,
+        subjectId: realSubjectId,
         alertId,
         processed,
       });

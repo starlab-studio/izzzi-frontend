@@ -24,6 +24,7 @@ export type FeedbackResponse = {
 
 interface FeedbackSubjectResponse {
   id: string;
+  subjectId: string;
   name: string;
   code: string;
   teacher: string;
@@ -82,6 +83,7 @@ function mapBackendSubjectToFrontend(
 ): FeedbackSubject {
   return {
     id: backendSubject.id,
+    subjectId: backendSubject.subjectId, // Mapper le vrai subjectId
     name: backendSubject.name,
     code: backendSubject.code,
     teacher: backendSubject.teacher,
@@ -260,18 +262,9 @@ export const FeedbackService = {
   getFeedbackSummary: async (
     subjectId: string
   ): Promise<{ summary: string; fullSummary?: string }> => {
-    try {
-      // const response = await httpClientPrivate.get(ApiRoutes.FEEDBACK_SUMMARY(subjectId));
-      // return response.data;
-
-      // TODO: Implement in backend - GET /feedback/subjects/:subjectId/summary
-      throw new Error("Backend not implemented yet");
-    } catch (error) {
-      console.error(
-        `Error fetching feedback summary for subject ${subjectId}: ${error}`
-      );
-      throw error;
-    }
+    // TODO: Implement in backend - GET /feedback/subjects/:subjectId/summary
+    // For now, return empty summary as the backend GetFeedbackSubjectsUseCase already returns summary: ""
+    return { summary: "" };
   },
 
   getSubjectAlerts: async (subjectId: string): Promise<{ alerts: any[] }> => {
