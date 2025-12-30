@@ -68,10 +68,10 @@ export default function ProfilePage() {
       },
       {
         onSuccess: () => {
-          setIsEditingProfile(false);
-          toast.success("Profil mis à jour avec succès");
+      setIsEditingProfile(false);
+      toast.success("Profil mis à jour avec succès");
         },
-      }
+    }
     );
   };
 

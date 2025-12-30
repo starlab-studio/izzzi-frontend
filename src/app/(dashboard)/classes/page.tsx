@@ -205,9 +205,6 @@ export default function ClassesPage() {
   const maxClasses: number | null = subscriptionFeatures.maxClasses;
 
   const hasActiveSubscription = !!activeSubscription;
-  console.log("hasActiveSubscription ", hasActiveSubscription);
-  console.log("maxClasses ", maxClasses);
-  console.log("classes.length ", classes.length);
 
   const isLimitReached =
     !hasActiveSubscription ||
@@ -235,11 +232,11 @@ export default function ClassesPage() {
     <RoleGuard allowedRoles={["admin", "learning_manager"]}>
       <div>
         <div>
-          <div className="pt-0 pb-6">
-            <div className="h-full">
-              {activeTab === "active" && <SubscriptionAlertBanner />}
+          {activeTab === "active" && (
+            <div className="mb-6">
+              <SubscriptionAlertBanner currentClassesCount={classes.length} />
             </div>
-          </div>
+          )}
 
           <ClassesPageTabs
             activeTab={activeTab}
