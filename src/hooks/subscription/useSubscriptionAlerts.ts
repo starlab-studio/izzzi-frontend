@@ -5,6 +5,7 @@ import { SubscriptionAlert, SubscriptionAlertType } from "@/types/subscription";
 
 interface UseSubscriptionAlertsOptions {
   currentClassesCount?: number;
+  context?: "classes" | "members";
 }
 
 export function useSubscriptionAlerts(
@@ -12,18 +13,27 @@ export function useSubscriptionAlerts(
 ): SubscriptionAlert | null {
   const { data: currentSubscription } = useCurrentSubscription();
   const features = useSubscriptionFeatures();
-  const { currentClassesCount = 0 } = options || {};
+  const { currentClassesCount = 0, context = "classes" } = options || {};
 
   return useMemo(() => {
-    // Alerte pour pas d'abonnement actif (vérifier en premier)
     if (!currentSubscription || currentSubscription.status === "cancelled") {
+      if (context === "members") {
+        return {
+          type: "members-invitation-limit",
+          variant: "warning",
+          message:
+            "Vous devez souscrire à un abonnement pour inviter des membres.",
+          actionLabel: "Voir les abonnements",
+          actionHref: "/dashboard/admin/subscription",
+        };
+      }
       return {
         type: "class-limit-reached",
         variant: "warning",
         message:
           "Vous devez souscrire à un abonnement pour créer des classes.",
         actionLabel: "Voir les abonnements",
-        actionHref: "/subscription",
+        actionHref: "/dashboard/admin/subscription",
       };
     }
 
@@ -48,7 +58,7 @@ export function useSubscriptionAlerts(
               daysRemaining > 1 ? "s" : ""
             }</strong>. Passez au plan Super Izzzi pour continuer à voir tous vos retours.`,
             actionLabel: "Passer au plan Super Izzzi",
-            actionHref: "/subscription",
+            actionHref: "/dashboard/admin/subscription",
           };
         }
       }
@@ -60,7 +70,7 @@ export function useSubscriptionAlerts(
           message:
             "Votre période d'essai est terminée. Vous pouvez maintenant voir uniquement <strong>5 retours par matière</strong>. Les autres retours sont enregistrés mais masqués.",
           actionLabel: "Passer au plan Super Izzzi",
-          actionHref: "/subscription",
+          actionHref: "/dashboard/admin/subscription",
         };
       }
     }

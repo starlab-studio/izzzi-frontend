@@ -173,14 +173,14 @@ export function Sidebar() {
                     >
                       <Icon className="w-5 h-5" />
                       <span className="font-medium">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </div>
-      </aside>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </aside>
     </>
   );
 }

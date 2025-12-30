@@ -11,7 +11,7 @@ import {
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
-import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
@@ -42,7 +42,7 @@ export default function ClassesPage() {
     searchParams.get("tab") === "archived" ? "archived" : "active";
   const subscriptionFeatures = useSubscriptionFeatures();
   const { currentOrganizationId } = useCurrentOrganization();
-  const { data: activeSubscription } = useActiveSubscription();
+  const { data: currentSubscription } = useCurrentSubscription();
   const { role } = useRoleAccess();
 
   const { data: classesData, isLoading: loading } = useClasses(false);
@@ -196,7 +196,7 @@ export default function ClassesPage() {
   const displayCount = displayClasses.length;
   const maxClasses: number | null = subscriptionFeatures.maxClasses;
 
-  const hasActiveSubscription = !!activeSubscription;
+  const hasActiveSubscription = !!(currentSubscription && currentSubscription.status !== "cancelled");
 
   const isLimitReached =
     !hasActiveSubscription ||

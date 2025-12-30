@@ -26,6 +26,8 @@ import { useCurrentUser } from "@/hooks/user/useCurrentUser";
 import { OrganizationMember } from "@/services/organization.service";
 import { UserRole } from "@/types/user";
 import { cn } from "@/lib/utils";
+import { SubscriptionAlertBanner } from "@/components/subscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 
 const ROLES = [
   { value: "admin", label: "Admin" },
@@ -40,6 +42,7 @@ export default function AdminDashboardPage() {
   const { data: members, isLoading: membersLoading } = useOrganizationMembers(organizationId);
   const { data: stats, isLoading: statsLoading } = useOrganizationStats(organizationId);
   const { data: currentUser } = useCurrentUser();
+  const { data: currentSubscription } = useCurrentSubscription();
   
   const invitationModal = useModal();
   const removeMemberModal = useModal();
@@ -47,6 +50,8 @@ export default function AdminDashboardPage() {
   const removeMemberMutation = useRemoveMember();
   
   const [memberToDelete, setMemberToDelete] = useState<OrganizationMember | null>(null);
+
+  const hasActiveSubscription = !!(currentSubscription && currentSubscription.status !== "cancelled");
 
   const isCurrentUser = (member: OrganizationMember): boolean => {
     return currentUser?.id === member.user.id;
@@ -122,7 +127,7 @@ export default function AdminDashboardPage() {
   return (
     <RoleGuard allowedRoles={['admin']}>
       <div className="flex flex-col gap-6">
-        <div className="flex items-center gap-[13px]">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <button
             onClick={handleBack}
             className="flex items-center gap-3 group w-fit"
@@ -134,6 +139,9 @@ export default function AdminDashboardPage() {
               Retour
             </span>
           </button>
+          <div className="flex-1 lg:max-w-md">
+            <SubscriptionAlertBanner context="members" className="mb-0" />
+          </div>
         </div>
 
         <div>
@@ -232,7 +240,8 @@ export default function AdminDashboardPage() {
             </div>
             <CustomButton
               onClick={invitationModal.onOpen}
-              className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm px-4 py-2 h-auto flex items-center gap-2 w-fit"
+              disabled={!hasActiveSubscription}
+              className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm px-4 py-2 h-auto flex items-center gap-2 w-fit disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Plus className="w-4 h-4" />
               Inviter un membre
@@ -462,6 +471,7 @@ export default function AdminDashboardPage() {
           onSuccess={() => {
             // Refresh members list after successful invitation
           }}
+          hasActiveSubscription={hasActiveSubscription}
         />
 
         <ConfirmRemoveMemberModal

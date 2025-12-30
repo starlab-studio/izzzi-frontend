@@ -6,18 +6,16 @@ import { cn } from '@/lib/utils';
 
 interface SubscriptionAlertBannerProps {
   className?: string;
-}
-
-interface SubscriptionAlertBannerProps {
-  className?: string;
   currentClassesCount?: number;
+  context?: "classes" | "members";
 }
 
 export function SubscriptionAlertBanner({ 
   className,
-  currentClassesCount 
+  currentClassesCount,
+  context = "classes"
 }: SubscriptionAlertBannerProps) {
-  const alert = useSubscriptionAlerts({ currentClassesCount });
+  const alert = useSubscriptionAlerts({ currentClassesCount, context });
 
   if (!alert) return null;
 

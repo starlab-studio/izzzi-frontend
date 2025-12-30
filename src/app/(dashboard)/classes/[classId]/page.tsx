@@ -10,7 +10,7 @@ import { ClassPageHeader, SubjectRow } from "@/components/classes";
 import { useClassById } from "@/hooks/classes/useClassById";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
-import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   AddSubjectModal,
@@ -46,7 +46,7 @@ export default function ClassDetailPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.classId as string;
-  const { data: activeSubscription } = useActiveSubscription();
+  const { data: currentSubscription } = useCurrentSubscription();
 
   const {
     data: classResponse,
@@ -90,7 +90,7 @@ export default function ClassDetailPage() {
     useState<ClassSubjectDetails | null>(null);
 
   const currentPlan: "izzzi" | "super-izzzi" =
-    activeSubscription?.plan?.name === "super-izzzi" ? "super-izzzi" : "izzzi";
+    currentSubscription?.plan?.name === "super-izzzi" ? "super-izzzi" : "izzzi";
 
   const addSubjectModal = useModal();
   const editSubjectModal = useModal();

@@ -24,7 +24,7 @@ import {
 } from "@/components/forms/schemas/invitationModalSchema";
 import { cn } from "@/lib/utils";
 import { useSendInvitation } from "@/hooks/invitation/useSendInvitation";
-import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 import { Tooltip } from "@/components/ui/tooltip";
 import toast from "react-hot-toast";
 import ErrorAlert from "@/components/ErrorAlert";
@@ -51,9 +51,9 @@ export function InvitationModal({
   hasActiveSubscription: hasActiveSubscriptionProp,
 }: InvitationModalProps) {
   const t = useTranslations();
-  const { data: activeSubscription } = useActiveSubscription();
+  const { data: currentSubscription } = useCurrentSubscription();
   const hasActiveSubscription =
-    hasActiveSubscriptionProp ?? !!activeSubscription;
+    hasActiveSubscriptionProp ?? !!(currentSubscription && currentSubscription.status !== "cancelled");
 
   const form = useForm<InvitationModalFormData>({
     resolver: zodResolver(invitationModalSchema),
