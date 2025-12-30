@@ -3,12 +3,20 @@
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight } from "lucide-react";
+import { SubscriptionAlertBanner } from "@/components/subscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 
 export function ClassesEmptyPage() {
   const router = useRouter();
+  const { data: currentSubscription } = useCurrentSubscription();
+
+  const hasActiveSubscription = !!(currentSubscription && currentSubscription.status !== "cancelled");
 
   return (
-    <main className="bg-white min-h-screen flex items-center justify-center border border-input-default rounded">
+    <main className="bg-white min-h-screen flex items-center justify-center border border-input-default rounded relative">
+      <div className="absolute top-4 right-4">
+        <SubscriptionAlertBanner currentClassesCount={0} />
+      </div>
       <div className="container mx-auto flex justify-center items-center py-10">
         <div className="w-full flex flex-col justify-center items-center gap-10">
           <section className="py-0 w-full">
@@ -30,7 +38,8 @@ export function ClassesEmptyPage() {
             <div className="w-full max-w-[400px] mx-auto px-4">
               <Button
                 onClick={() => router.push("/classes/create-class")}
-                className="w-full h-14 py-5 rounded-lg text-base bg-secondary-dark text-black hover:brightness-90 flex items-center justify-center gap-2"
+                disabled={!hasActiveSubscription}
+                className="w-full h-14 py-5 rounded-lg text-base bg-secondary-dark text-black hover:brightness-90 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Je crée une classe
                 <ArrowUpRight className="w-4 h-4" />

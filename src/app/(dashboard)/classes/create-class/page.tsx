@@ -44,7 +44,10 @@ export default function CreateClassPage() {
 
   return (
     <RoleGuard allowedRoles={["admin", "learning_manager"]}>
-      <main className="bg-background pt-28 md:pt-32 pb-8 md:pb-12">
+      <main className="bg-background pt-28 md:pt-32 pb-8 md:pb-12 relative">
+        <div className="absolute top-4 right-4">
+          <SubscriptionAlertBanner />
+        </div>
         <div className="container mx-auto flex justify-center items-center py-10">
           <div className="w-full flex flex-col justify-center items-center gap-10">
             <section className="py-0 w-full">
@@ -68,9 +71,6 @@ export default function CreateClassPage() {
             </section>
             <section className="py-0 w-full">
               <div className="w-full max-w-[400px] mx-auto px-4">
-                <div className="mb-6">
-                  <SubscriptionAlertBanner />
-                </div>
                 <div className="bg-white rounded-lg p-12 shadow-sm">
                     <CreateClassForm 
                       onSubmit={onSubmit} 

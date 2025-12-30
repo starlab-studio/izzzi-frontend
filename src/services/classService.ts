@@ -1,34 +1,34 @@
 import { httpClientPrivate } from "@/lib/axios/clients";
-import { Class } from "@/types/class";
+import { ClassDetails } from "@/types/class";
 
 export const classService = {
-  async getAllClasses(): Promise<Class[]> {
-    const response = await httpClientPrivate.get<Class[]>("/classes");
+  async getAllClasses(): Promise<ClassDetails[]> {
+    const response = await httpClientPrivate.get<ClassDetails[]>("/classes");
     return response.data;
   },
 
-  async getActiveClasses(): Promise<Class[]> {
-    const response = await httpClientPrivate.get<Class[]>("/classes?is_active=true");
+  async getActiveClasses(): Promise<ClassDetails[]> {
+    const response = await httpClientPrivate.get<ClassDetails[]>("/classes?is_active=true");
     return response.data;
   },
 
-  async getArchivedClasses(): Promise<Class[]> {
-    const response = await httpClientPrivate.get<Class[]>("/classes?is_active=false");
+  async getArchivedClasses(): Promise<ClassDetails[]> {
+    const response = await httpClientPrivate.get<ClassDetails[]>("/classes?is_active=false");
     return response.data;
   },
 
-  async getClassById(id: number): Promise<Class> {
-    const response = await httpClientPrivate.get<Class>(`/classes/${id}`);
+  async getClassById(id: number): Promise<ClassDetails> {
+    const response = await httpClientPrivate.get<ClassDetails>(`/classes/${id}`);
     return response.data;
   },
 
-  async createClass(data: Partial<Class>): Promise<Class> {
-    const response = await httpClientPrivate.post<Class>("/classes", data);
+  async createClass(data: Partial<ClassDetails>): Promise<ClassDetails> {
+    const response = await httpClientPrivate.post<ClassDetails>("/classes", data);
     return response.data;
   },
 
-  async updateClass(id: number, data: Partial<Class>): Promise<Class> {
-    const response = await httpClientPrivate.put<Class>(`/classes/${id}`, data);
+  async updateClass(id: number, data: Partial<ClassDetails>): Promise<ClassDetails> {
+    const response = await httpClientPrivate.put<ClassDetails>(`/classes/${id}`, data);
     return response.data;
   },
 
@@ -36,8 +36,8 @@ export const classService = {
     await httpClientPrivate.delete(`/classes/${id}`);
   },
 
-  async archiveClass(id: number): Promise<Class> {
-    const response = await httpClientPrivate.patch<Class>(`/classes/${id}/archive`);
+  async archiveClass(id: number): Promise<ClassDetails> {
+    const response = await httpClientPrivate.patch<ClassDetails>(`/classes/${id}/archive`);
     return response.data;
   },
 };
