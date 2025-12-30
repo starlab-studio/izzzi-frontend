@@ -14,5 +14,14 @@ export function useCurrentUser() {
 export function useUserFullName() {
   const { data: user } = useCurrentUser();
   if (!user) return "";
-  return `${user.firstName} ${user.lastName}`;
+  
+  const capitalizeFirstLetter = (str: string) => {
+    if (!str) return "";
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+  
+  const firstName = capitalizeFirstLetter(user.firstName);
+  const lastName = capitalizeFirstLetter(user.lastName);
+  
+  return `${firstName} ${lastName}`;
 }

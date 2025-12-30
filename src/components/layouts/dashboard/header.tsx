@@ -3,14 +3,14 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bell, User, Menu, X, LayoutDashboard, GraduationCap } from "lucide-react";
+import { Bell, User, Menu, X, LayoutDashboard, GraduationCap, Crown } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import images from "@/constants/images";
 import { Button } from "@/components/ui/button";
 import Switch from "@/components/ui/switch";
 import { OrganizationSwitcher } from "@/components/organization";
-import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 import { useUserFullName } from "@/hooks/user/useCurrentUser";
 import { NotificationsModal } from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 const Header = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { currentMembership } = useCurrentMembership();
-  const { data: activeSubscription } = useActiveSubscription();
+  const { data: currentSubscription } = useCurrentSubscription();
   const notificationsModal = useModal();
   const { data: notificationsData } = useNotifications();
   const markAsReadMutation = useMarkNotificationAsRead();
@@ -41,11 +41,20 @@ const Header = () => {
   const roleName = getRoleLabel(currentMembership?.role || "");
   const unreadCount = notificationsData?.unreadCount || 0;
 
+  const getPlanDisplayName = () => {
+    if (!currentSubscription?.plan) return null;
+    const planName = currentSubscription.plan.name;
+    if (planName === "izzzi") return "Izzzi";
+    if (planName === "super-izzzi") return "Super Izzzi";
+    return planName;
+  };
+
+  const planDisplayName = getPlanDisplayName();
+
   const hasAnyClasses = (classesData?.data?.length ?? 0) > 0;
   const isOnClassesPage = pathname?.startsWith("/classes");
   const shouldMuteClassesTab = isOnClassesPage && !hasAnyClasses;
 
-  // Rediriger vers la bonne page de profil selon le rôle
   const profilePath = currentMembership?.role === "admin" ? "/profile/admin" : "/profile";
 
   const handleMarkAsRead = (notificationId: string, read: boolean) => {
@@ -137,9 +146,17 @@ const Header = () => {
                 </p>
                 <div className="flex flex-col gap-0.5">
                   {organizationName && (
-                    <p className="text-xs font-normal text-content/80 leading-normal">
-                      {organizationName}
-                    </p>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-xs font-normal text-content/80 leading-normal">
+                        {organizationName}
+                      </p>
+                      {planDisplayName && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-primary-dark text-white font-medium text-[10px] leading-tight whitespace-nowrap">
+                          <Crown className="w-2.5 h-2.5" />
+                          {planDisplayName}
+                        </span>
+                      )}
+                    </div>
                   )}
                   <p className="text-xs font-bold text-content leading-normal">
                     {roleName}
@@ -235,9 +252,17 @@ const Header = () => {
               </p>
               <div className="flex flex-col gap-0.5">
                 {organizationName && (
-                  <p className="text-xs font-normal text-content/80 leading-normal">
-                    {organizationName}
-                  </p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="text-xs font-normal text-content/80 leading-normal">
+                      {organizationName}
+                    </p>
+                    {planDisplayName && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-primary-dark text-content font-medium text-[10px] leading-tight whitespace-nowrap">
+                        <Crown className="w-2.5 h-2.5" />
+                        {planDisplayName}
+                      </span>
+                    )}
+                  </div>
                 )}
                 <p className="text-xs font-bold text-content leading-normal">
                   {roleName}
