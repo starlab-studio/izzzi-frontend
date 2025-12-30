@@ -94,8 +94,12 @@ export function useSubscriptionAlerts(
         };
       }
 
-      // Limite approchante (80% ou moins de 3 classes restantes)
-      if (classesRemaining <= 3 && classesRemaining > 0) {
+      // Limite approchante (3 classes ou moins restantes) seulement si l'utilisateur a utilisé au moins 50% de ses classes
+      const usagePercentage = features.maxClasses > 0 
+        ? (currentClassesCount / features.maxClasses) * 100 
+        : 0;
+      
+      if (classesRemaining <= 3 && classesRemaining > 0 && usagePercentage >= 50) {
         return {
           type: "class-limit-approaching",
           variant: "warning",

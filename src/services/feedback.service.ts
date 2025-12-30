@@ -83,7 +83,7 @@ function mapBackendSubjectToFrontend(
   return {
     id: backendSubject.id,
     name: backendSubject.name,
-    code: backendSubject.code,
+    className: backendSubject.code,
     teacher: backendSubject.teacher,
     formType: backendSubject.formType?.id as "during" | "end" | undefined,
     feedbackCount: backendSubject.feedbackCount,

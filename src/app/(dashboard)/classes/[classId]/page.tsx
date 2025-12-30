@@ -8,6 +8,7 @@ import { useQueries } from "@tanstack/react-query";
 import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
 import { useClassById } from "@/hooks/classes/useClassById";
+import { useClasses } from "@/hooks/classes/useClasses";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
@@ -59,6 +60,8 @@ export default function ClassDetailPage() {
     refetch: refetchSubjects,
   } = useSubjectsByClass(classId);
   const { currentOrganizationId } = useCurrentOrganization();
+  const { data: classesData } = useClasses(false);
+  const classes = classesData?.data || [];
 
   const classDetails: ClassDetails | null = classResponse?.data || null;
 
@@ -487,7 +490,7 @@ export default function ClassDetailPage() {
             </button>
 
             <div className="w-full sm:w-auto">
-              <SubscriptionAlertBanner />
+              <SubscriptionAlertBanner currentClassesCount={classes.length} />
             </div>
           </div>
 

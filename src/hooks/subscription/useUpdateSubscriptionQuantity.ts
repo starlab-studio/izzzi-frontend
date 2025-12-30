@@ -61,7 +61,7 @@ export function useUpdateSubscriptionQuantity() {
             newQuantity: data.newQuantity,
           })
         );
-        router.push("/dashboard/admin/checkout");
+        router.push("/dashboard/admin/subscription/checkout");
       } else {
         queryClient.invalidateQueries({
           queryKey: ["current-subscription", currentOrganizationId],
