@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -98,4 +99,18 @@ const EmailVerification = () => {
   );
 };
 
-export default EmailVerification;
+function EmailVerificationPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen max-w-custom-xl bg-background flex items-center justify-center">
+          <div className="text-content">Chargement...</div>
+        </div>
+      }
+    >
+      <EmailVerification />
+    </Suspense>
+  );
+}
+
+export default EmailVerificationPage;

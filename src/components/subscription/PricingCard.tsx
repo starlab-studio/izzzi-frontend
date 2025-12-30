@@ -41,7 +41,8 @@ const PricingCard: React.FC<PricingCardProps> = ({
   onDetailsClick,
   estimateSection,
 }) => {
-  const isPremium = variant === "premium";
+  const detectedVariant = variant || (badge?.toLowerCase().includes("super") || title?.toLowerCase().includes("super") ? "premium" : "default");
+  const isPremium = detectedVariant === "premium";
 
   return (
     <div

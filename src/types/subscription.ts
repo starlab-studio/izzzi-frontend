@@ -102,6 +102,7 @@ export type SubscriptionAlertType =
   | "trial-ended"
   | "class-limit-approaching"
   | "class-limit-reached"
+  | "members-invitation-limit"
   | null;
 
 export interface SubscriptionAlert {

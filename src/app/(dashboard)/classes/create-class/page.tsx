@@ -8,10 +8,13 @@ import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCreateClass } from "@/hooks/classes/useCreateClass";
 import { CreateClassRequest } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { SubscriptionAlertBanner } from "@/components/subscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 
 export default function CreateClassPage() {
   const router = useRouter();
   const { currentOrganizationId } = useCurrentOrganization();
+  const { data: currentSubscription } = useCurrentSubscription();
 
   const { mutate: createClass, isPending } = useCreateClass({
     onSuccess: (response) => {
@@ -21,6 +24,8 @@ export default function CreateClassPage() {
       }
     },
   });
+
+  const hasActiveSubscription = !!(currentSubscription && currentSubscription.status !== "cancelled");
 
   function onSubmit(data: CreateClassFormDataType) {
     if (!currentOrganizationId) {
@@ -63,8 +68,15 @@ export default function CreateClassPage() {
             </section>
             <section className="py-0 w-full">
               <div className="w-full max-w-[400px] mx-auto px-4">
+                <div className="mb-6">
+                  <SubscriptionAlertBanner />
+                </div>
                 <div className="bg-white rounded-lg p-12 shadow-sm">
-                    <CreateClassForm onSubmit={onSubmit} isLoading={isPending} />
+                    <CreateClassForm 
+                      onSubmit={onSubmit} 
+                      isLoading={isPending} 
+                      disabled={!hasActiveSubscription}
+                    />
                 </div>
               </div>
             </section>

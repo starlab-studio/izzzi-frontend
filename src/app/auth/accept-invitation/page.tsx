@@ -30,7 +30,7 @@ const AcceptInvitationContent = () => {
   const acceptInvitationMutation = useAcceptInvitation({
     onSuccess: () => {
       toast.success("Invitation acceptée avec succès");
-      window.location.href = "/dashboard/classes";
+      window.location.href = "/classes";
     },
   });
 

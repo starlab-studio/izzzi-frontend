@@ -13,7 +13,7 @@ export interface Alert {
 export interface FeedbackSubject {
   id: string;
   name: string;
-  code: string;
+  className: string;
   teacher: string;
   formType?: FormType;
   feedbackCount: number;

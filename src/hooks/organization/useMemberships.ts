@@ -14,7 +14,10 @@ export function useMemberships() {
     queryKey: ["user-memberships"],
     queryFn: () => OrganizationService.getUserMemberships(),
     enabled: !!user,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
 
   useEffect(() => {

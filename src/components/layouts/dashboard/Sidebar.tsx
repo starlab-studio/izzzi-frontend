@@ -4,19 +4,22 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   LayoutDashboard,
-  Menu,
-  X,
-  Users,
   Building2,
   Settings,
+  Loader2,
+  Menu,
+  X,
 } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
+import { useBillingPortalLink } from "@/hooks/subscription/useBillingPortalLink";
 
 type NavItem = {
   label: string;
-  href: string;
+  href?: string;
   icon: React.ComponentType<{ className?: string }>;
+  action?: "billing";
 };
 
 const menuItems: NavItem[] = [
@@ -34,19 +37,14 @@ const adminMenuItems: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
-    label: "Utilisateurs",
-    href: "/dashboard/admin/users",
-    icon: Users,
-  },
-  {
-    label: "Organisations",
-    href: "/dashboard/admin/organizations",
+    label: "Abonnement",
+    href: "/dashboard/admin/subscription",
     icon: Building2,
   },
   {
-    label: "Paramètres",
-    href: "/dashboard/admin/settings",
+    label: "Facturation",
     icon: Settings,
+    action: "billing",
   },
 ];
 
@@ -55,6 +53,18 @@ export function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const isAdminPage = pathname?.startsWith("/dashboard/admin");
   const items = isAdminPage ? adminMenuItems : menuItems;
+
+  const { data: billingPortalLink, isLoading: isLoadingBillingPortalLink } =
+    useBillingPortalLink();
+
+  const handleBillingClick = () => {
+    if (billingPortalLink?.url) {
+      window.open(billingPortalLink.url, "_blank", "noopener,noreferrer");
+    } else {
+      toast.error("Impossible de générer le lien du portail de facturation.");
+    }
+    setIsOpen(false);
+  };
 
   return (
     <>
@@ -87,11 +97,72 @@ export function Sidebar() {
             <ul className="space-y-1">
               {items.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+                
+                // Check if this item is active
+                // An item is active if:
+                // 1. Pathname exactly matches the href, OR
+                // 2. Pathname starts with href + "/" AND no other item has a better match (exact or longer prefix)
+                let isActive = false;
+                const itemHref = item.href;
+                if (itemHref) {
+                  const exactMatch = pathname === itemHref;
+                  
+                  if (exactMatch) {
+                    isActive = true;
+                  } else {
+                    // Check if pathname starts with this href + "/"
+                    const prefixMatch = pathname.startsWith(itemHref + "/");
+                    
+                    if (prefixMatch) {
+                      // Check if any other item has a better match (exact match or longer prefix)
+                      const hasBetterMatch = items.some(
+                        (otherItem) => {
+                          if (!otherItem.href || otherItem.href === itemHref) {
+                            return false;
+                          }
+                          // Exact match is always better
+                          if (pathname === otherItem.href) {
+                            return true;
+                          }
+                          // Longer prefix match is better
+                          return (
+                            pathname.startsWith(otherItem.href + "/") &&
+                            otherItem.href.length > itemHref.length
+                          );
+                        }
+                      );
+                      isActive = !hasBetterMatch;
+                    }
+                  }
+                }
+
+                if (item.action === "billing") {
+                  return (
+                    <li key={item.label}>
+                      <button
+                        onClick={handleBillingClick}
+                        disabled={isLoadingBillingPortalLink}
+                        className={cn(
+                          "flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-200 text-sm sm:text-base rounded-md w-full text-left",
+                          "text-gray-700 hover:bg-gray-100",
+                          isLoadingBillingPortalLink && "opacity-50 cursor-wait"
+                        )}
+                      >
+                        {isLoadingBillingPortalLink ? (
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                        ) : (
+                          <Icon className="w-5 h-5" />
+                        )}
+                        <span className="font-medium">{item.label}</span>
+                      </button>
+                    </li>
+                  );
+                }
+
                 return (
                   <li key={item.href}>
                     <Link
-                      href={item.href}
+                      href={item.href!}
                       onClick={() => setIsOpen(false)}
                       className={cn(
                         "flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-200 text-sm sm:text-base rounded-md",
@@ -102,21 +173,14 @@ export function Sidebar() {
                     >
                       <Icon className="w-5 h-5" />
                       <span className="font-medium">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        </div>
-
-        {isOpen && (
-          <div
-            className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-30"
-            onClick={() => setIsOpen(false)}
-          />
-        )}
-      </aside>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </aside>
     </>
   );
 }

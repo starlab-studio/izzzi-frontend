@@ -65,14 +65,6 @@ export interface ClassDetails {
     id: string;
     email: string;
   }>;
-  // Legacy fields for backward compatibility
-  archivedAt?: string | null;
-  studentsCount?: number;
-  studentEmails?: string[];
-  plan?: "izzzi" | "super-izzzi";
-  trialEndsAt?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
 }
 
 export interface ClassAlert {
@@ -114,22 +106,6 @@ export interface CreateClassResponse {
   errors?: { message: string; context?: Record<string, any> }[];
 }
 
-export interface Class {
-  id: string;
-  name: string;
-  code: string;
-  description: string | null;
-  numberOfStudents: number;
-  studentEmails: string[];
-  status: "active" | "archived";
-  archivedAt: string | null;
-  accessToken: string;
-  isActive: boolean;
-  organizationId: string;
-  userId: string;
-  createdAt: string | null;
-  updatedAt: string | null;
-}
 
 export interface ClassStudent {
   id: string;

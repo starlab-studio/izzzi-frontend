@@ -8,9 +8,10 @@ import { useQueries } from "@tanstack/react-query";
 import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { ClassPageHeader, SubjectRow } from "@/components/classes";
 import { useClassById } from "@/hooks/classes/useClassById";
+import { useClasses } from "@/hooks/classes/useClasses";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
-import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   AddSubjectModal,
@@ -46,7 +47,7 @@ export default function ClassDetailPage() {
   const params = useParams();
   const router = useRouter();
   const classId = params.classId as string;
-  const { data: activeSubscription } = useActiveSubscription();
+  const { data: currentSubscription } = useCurrentSubscription();
 
   const {
     data: classResponse,
@@ -59,6 +60,8 @@ export default function ClassDetailPage() {
     refetch: refetchSubjects,
   } = useSubjectsByClass(classId);
   const { currentOrganizationId } = useCurrentOrganization();
+  const { data: classesData } = useClasses(false);
+  const classes = classesData?.data || [];
 
   const classDetails: ClassDetails | null = classResponse?.data || null;
 
@@ -90,7 +93,7 @@ export default function ClassDetailPage() {
     useState<ClassSubjectDetails | null>(null);
 
   const currentPlan: "izzzi" | "super-izzzi" =
-    activeSubscription?.plan?.name === "super-izzzi" ? "super-izzzi" : "izzzi";
+    currentSubscription?.plan?.name === "super-izzzi" ? "super-izzzi" : "izzzi";
 
   const addSubjectModal = useModal();
   const editSubjectModal = useModal();
@@ -224,15 +227,16 @@ export default function ClassDetailPage() {
   const handleQuizTemplatePairSubmit = (pairId: string) => {
     if (!selectedSubject) return;
 
-    const isNewForm = !selectedSubject.formType;
+    const hasExistingQuizzes = selectedSubject.quizzes && selectedSubject.quizzes.length > 0;
+    
+    if (hasExistingQuizzes) {
+      reassignQuizPairMutation.mutate({
 
-    if (isNewForm) {
-      assignQuizPairMutation.mutate({
         subjectId: selectedSubject.id,
         data: { templatePairId: pairId },
       });
     } else {
-      reassignQuizPairMutation.mutate({
+      assignQuizPairMutation.mutate({
         subjectId: selectedSubject.id,
         data: { templatePairId: pairId },
       });
@@ -486,16 +490,14 @@ export default function ClassDetailPage() {
             </button>
 
             <div className="w-full sm:w-auto">
-              <SubscriptionAlertBanner />
+              <SubscriptionAlertBanner currentClassesCount={classes.length} />
             </div>
           </div>
 
           <div className="pb-6">
             <ClassPageHeader
               className={classDetails!.name}
-              studentsCount={
-                classDetails!.student_count || classDetails!.studentsCount || 0
-              }
+              studentsCount={classDetails!.student_count}
               onAddSubject={handleAddSubject}
               onSearch={handleSearch}
             />
@@ -525,10 +527,21 @@ export default function ClassDetailPage() {
                   {filteredSubjects.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-4 py-8 text-center">
-                        <p className="text-sm text-muted-foreground font-content">
-                          Aucune matière trouvée. Ajoutez votre première matière
-                          pour commencer.
-                        </p>
+                        {searchQuery.trim().length > 0 ? (
+                          <div>
+                            <p className="text-sm font-title text-content mb-1">
+                              Aucune matière trouvée pour cette recherche
+                            </p>
+                            <p className="text-sm text-muted-foreground font-content">
+                              Essayez avec d'autres mots-clés ou vérifiez l'orthographe.
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-muted-foreground font-content">
+                            Aucune matière trouvée. Ajoutez votre première matière
+                            pour commencer.
+                          </p>
+                        )}
                       </td>
                     </tr>
                   ) : (
@@ -609,7 +622,7 @@ export default function ClassDetailPage() {
               quizTemplatePairModal.onClose();
               setSelectedSubject(null);
             }}
-            isModifyMode={!!selectedSubject?.formType}
+            isModifyMode={!!(selectedSubject?.quizzes && selectedSubject.quizzes.length > 0)}
           />
         </div>
       </div>

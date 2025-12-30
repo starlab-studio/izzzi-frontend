@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import {  MoveUpLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -16,7 +16,6 @@ import { useStripeCheckout } from "@/hooks/subscription/useStripeCheckout";
 import PricingCard from "@/components/subscription/PricingCard";
 import PricingSliderWithAPI from "@/components/subscription/PricingSliderWithAPI";
 import PricingSwitch from "@/components/subscription/PricingSwitch";
-import CustomButton from "@/components/CustomButton";
 import { Spinner } from "@/components/ui";
 import { BillingPeriod } from "@/types/subscription";
 import ErrorAlert from "@/components/ErrorAlert";
@@ -166,7 +165,7 @@ export default function SubscriptionManagementPage() {
             className="flex items-center gap-3 group w-fit"
           >
             <div className="w-[43px] h-[43px] bg-white rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
-              <ArrowUpRight className="w-4 h-4 text-content" />
+              <MoveUpLeft className="w-4 h-4 text-content" />
             </div>
             <span className="font-content text-sm text-content underline decoration-1 underline-offset-2">
               Retour

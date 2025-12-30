@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { SubjectCard, EmptyFeedbackState } from "@/components/dashboard";
 import { SearchBar } from "@/components/ui/searchbar";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
@@ -29,6 +30,7 @@ import {
 } from "@/hooks/feedback/useFeedbackAlerts";
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = React.useState<"ongoing" | "finished">(
     "ongoing"
   );
@@ -48,7 +50,6 @@ export default function DashboardPage() {
     filter: filterBy,
   });
 
-  // Modals
   const feedbackSummaryModal = useModal();
   const alertsModal = useModal();
   const [selectedSubjectId, setSelectedSubjectId] = React.useState<
@@ -131,11 +132,11 @@ export default function DashboardPage() {
     : null;
 
   const handleCreateSubject = () => {
-    console.log("Create subject");
+    router.push("/classes/subjects/new");
   };
 
   const handleCreateClass = () => {
-    console.log("Create class");
+    router.push("/classes/create-class");
   };
 
   return (
@@ -266,7 +267,7 @@ export default function DashboardPage() {
             open={alertsModal.open}
             onOpenChange={alertsModal.onOpenChange}
             courseName={selectedSubject?.name || ""}
-            courseCode={selectedSubject?.code || ""}
+            courseCode={selectedSubject?.className || ""}
             teacherName={selectedSubject?.teacher || ""}
             alerts={
               alertsData?.alerts?.map((alert: any) => ({

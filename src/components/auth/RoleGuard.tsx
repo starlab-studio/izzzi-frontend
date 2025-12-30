@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, ReactNode, useMemo } from "react";
+import { useMemo, useEffect, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { Spinner } from "@/components/ui";
@@ -39,10 +39,17 @@ export function RoleGuard({
   const { currentMembership, currentOrganizationId, isLoading } =
     useCurrentMembership();
 
-  const isInitializing =
-    isLoading ||
-    (!currentOrganizationId && !isLoading) ||
-    (currentOrganizationId && !currentMembership && !isLoading);
+  const hasAccess = useMemo(() => {
+    if (!currentMembership) return false;
+    return allowedRoles.includes(currentMembership.role);
+  }, [currentMembership, allowedRoles]);
+
+  const isInitializing = useMemo(() => {
+    if (isLoading) return true;
+    if (!currentOrganizationId) return true;
+    if (currentOrganizationId && !currentMembership) return true;
+    return false;
+  }, [isLoading, currentOrganizationId, currentMembership]);
 
   const targetRedirect = useMemo(() => {
     if (redirectTo) return redirectTo;
@@ -53,16 +60,22 @@ export function RoleGuard({
   useEffect(() => {
     if (isInitializing) return;
 
-    if (currentMembership && !allowedRoles.includes(currentMembership.role)) {
+    if (!hasAccess) {
       router.replace(targetRedirect);
     }
-  }, [currentMembership, allowedRoles, targetRedirect, router, isInitializing]);
+  }, [hasAccess, targetRedirect, router, isInitializing]);
 
-  if (
-    isInitializing ||
-    !currentMembership ||
-    !allowedRoles.includes(currentMembership.role)
-  ) {
+  if (isInitializing) {
+    return (
+      fallback || (
+        <div className="flex items-center justify-center min-h-screen">
+          <Spinner message="Vérification des permissions..." />
+        </div>
+      )
+    );
+  }
+
+  if (!hasAccess) {
     return (
       fallback || (
         <div className="flex items-center justify-center min-h-screen">
