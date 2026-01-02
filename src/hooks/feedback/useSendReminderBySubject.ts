@@ -1,23 +1,30 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { FeedbackService, SendReminderResponse } from "@/services/feedback.service";
+import {
+  FeedbackService,
+  SendReminderResponse,
+} from "@/services/feedback.service";
 
 export const useSendReminderBySubject = (options?: {
-  onSuccess?: () => void;
+  onSuccess?: (data: SendReminderResponse) => void;
+  onError?: (error: Error) => void;
 }) => {
   const queryClient = useQueryClient();
 
   return useMutation<SendReminderResponse, Error, string>({
-    mutationFn: (subjectId: string) => FeedbackService.sendReminderBySubject(subjectId),
-    onSuccess: (_, subjectId) => {
+    mutationFn: (subjectId: string) =>
+      FeedbackService.sendReminderBySubject(subjectId),
+    onSuccess: (data, subjectId) => {
       queryClient.invalidateQueries({ queryKey: ["feedback"] });
-      queryClient.invalidateQueries({ queryKey: ["feedbackSubject", subjectId] });
+      queryClient.invalidateQueries({
+        queryKey: ["feedbackSubject", subjectId],
+      });
       queryClient.invalidateQueries({ queryKey: ["feedbackSubjects"] });
-      options?.onSuccess?.();
+      options?.onSuccess?.(data);
     },
     onError: (error) => {
       console.error("Error sending reminder by subject:", error);
-      console.error("Error:", error);
+      options?.onError?.(error);
     },
   });
 };

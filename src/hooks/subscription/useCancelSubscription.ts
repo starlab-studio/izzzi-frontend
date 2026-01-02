@@ -27,6 +27,9 @@ export function useCancelSubscription() {
       queryClient.invalidateQueries({
         queryKey: ["active-subscription", currentOrganizationId],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["billing-portal-link", currentOrganizationId],
+      });
     },
   });
 }

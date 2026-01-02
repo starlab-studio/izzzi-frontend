@@ -19,17 +19,19 @@ import { FeedbackSummaryModal, AlertsModal } from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
 import { SortOption, FilterOption } from "@/types/feedback";
 import { cn } from "@/lib/utils";
+import ErrorAlert from "@/components/ErrorAlert";
+import { getErrorMessage } from "@/lib/helpers/errorHandler";
 import {
   useFeedbackSummary,
   useSubjectAlerts,
   useFeedbackSubjects,
+  useSendReminderBySubject,
 } from "@/hooks/feedback";
 import {
   useCommentOnAlert,
   useSendMessageForAlert,
   useMarkAlertAsProcessed,
 } from "@/hooks/feedback/useFeedbackAlerts";
-import { useRemindQuiz } from "@/hooks/quiz/useRemindQuiz";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { QuizService } from "@/services/quiz.service";
 
@@ -61,9 +63,37 @@ export default function DashboardPage() {
     string | null
   >(null);
   const [showSuccessToast, setShowSuccessToast] = React.useState(false);
+  const [reminderError, setReminderError] = React.useState<string | null>(null);
 
   const sendMessageMutation = useSendMessageForAlert();
   const markProcessedMutation = useMarkAlertAsProcessed();
+
+  const sendReminderBySubjectMutation = useSendReminderBySubject({
+    onSuccess: (data) => {
+      if (data.success) {
+        toast.success(
+          data.message ||
+            `Rappels envoyés pour ${data.totalQuizzes} quiz${
+              data.totalQuizzes > 1 ? "s" : ""
+            }`
+        );
+        setReminderError(null);
+      } else {
+        const errorMessage =
+          data.message || "Erreur lors de l'envoi des rappels";
+        setReminderError(errorMessage);
+        if (data.errors && data.errors.length > 0) {
+          setReminderError(data.errors.join(", "));
+        }
+      }
+    },
+    onError: (error) => {
+      const errorMessage =
+        getErrorMessage(error) || "Erreur lors de l'envoi des rappels";
+      setReminderError(errorMessage);
+      console.error("Error sending reminder by subject:", error);
+    },
+  });
 
   const filteredSubjects = React.useMemo(() => {
     const subjects = subjectsData || [];
@@ -94,12 +124,6 @@ export default function DashboardPage() {
     realSelectedSubjectId,
     !!selectedSubjectId
   );
-
-  const remindQuizMutation = useRemindQuiz({
-    onSuccess: (data) => {
-      // Success toast will be handled in handleRemindStudents
-    },
-  });
 
   const handleViewFeedback = async (subjectId: string) => {
     if (!currentOrganizationId) {
@@ -148,11 +172,6 @@ export default function DashboardPage() {
   };
 
   const handleRemindStudents = async (subjectId: string) => {
-    if (!currentOrganizationId) {
-      toast.error("Organisation non disponible");
-      return;
-    }
-
     const subject = filteredSubjects.find((s) => s.id === subjectId);
     if (!subject) {
       toast.error("Matière non trouvée");
@@ -164,54 +183,10 @@ export default function DashboardPage() {
       (subjectId.includes("_") ? subjectId.split("_")[0] : subjectId);
 
     try {
-      const quizzes = await QuizService.getQuizzesBySubject(
-        realSubjectId,
-        currentOrganizationId
-      );
-
-      if (!quizzes || quizzes.length === 0) {
-        toast.error("Aucun quiz disponible pour cette matière");
-        return;
-      }
-
-      const activeQuizzes = quizzes.filter((q) => q.status === "active");
-
-      if (activeQuizzes.length === 0) {
-        toast.error("Aucun quiz actif pour cette matière");
-        return;
-      }
-
-      let successCount = 0;
-      let errorCount = 0;
-
-      for (const quiz of activeQuizzes) {
-        try {
-          await remindQuizMutation.mutateAsync(quiz.id);
-          successCount++;
-        } catch (error) {
-          errorCount++;
-          console.error(`Error sending reminder for quiz ${quiz.id}:`, error);
-        }
-      }
-
-      if (errorCount === 0) {
-        toast.success(
-          `Rappels envoyés pour ${successCount} quiz${
-            successCount > 1 ? "s" : ""
-          }`
-        );
-      } else if (successCount > 0) {
-        toast.success(
-          `Rappels envoyés pour ${successCount} quiz${
-            successCount > 1 ? "s" : ""
-          }, ${errorCount} erreur${errorCount > 1 ? "s" : ""}`
-        );
-      } else {
-        toast.error("Erreur lors de l'envoi des rappels");
-      }
+      await sendReminderBySubjectMutation.mutateAsync(realSubjectId);
     } catch (error) {
-      toast.error("Erreur lors de la récupération des quiz");
-      console.error("Error fetching quizzes:", error);
+      // Error handling is done in onError callback
+      console.error("Error in handleRemindStudents:", error);
     }
   };
 
@@ -279,6 +254,13 @@ export default function DashboardPage() {
           <div className="pt-0 pb-6">
             <SubscriptionAlertBanner />
           </div>
+
+          {/* Error Alert */}
+          {reminderError && (
+            <div className="mb-6">
+              <ErrorAlert message={reminderError} />
+            </div>
+          )}
 
           {/* Tabs */}
           <div className="flex items-end gap-5 mb-10">

@@ -69,6 +69,9 @@ export function useUpdateSubscriptionQuantity() {
         queryClient.invalidateQueries({
           queryKey: ["active-subscription", currentOrganizationId],
         });
+        queryClient.invalidateQueries({
+          queryKey: ["billing-portal-link", currentOrganizationId],
+        });
       }
     },
   });

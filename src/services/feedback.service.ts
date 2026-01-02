@@ -9,7 +9,12 @@ export type SendReminderRequest = {
 
 export type SendReminderResponse = {
   success: boolean;
-  message?: string;
+  message: string;
+  totalQuizzes: number;
+  remindedCount: number;
+  newStudentsSentCount: number;
+  alreadyRespondedCount: number;
+  errors?: string[];
 };
 
 export type FeedbackResponse = {
@@ -176,13 +181,16 @@ export const FeedbackService = {
     data: SendReminderRequest
   ): Promise<SendReminderResponse> => {
     try {
-      // const response = await httpClientPrivate.post(
-      //   ApiRoutes.FEEDBACK_SEND_REMINDER(data.subjectId, data.momentId)
-      // );
-      // return response.data;
+      const response = await httpClientPrivate.post<{
+        success: boolean;
+        data: SendReminderResponse;
+      }>(ApiRoutes.FEEDBACK_SEND_REMINDER(data.subjectId, data.momentId));
 
-      // TODO: Implement in backend - POST /feedback/subjects/:subjectId/moments/:momentId/remind
-      throw new Error("Backend not implemented yet");
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
+      throw new Error("Failed to send reminder");
     } catch (error) {
       console.error(`Error sending reminder: ${error}`);
       throw error;
@@ -193,11 +201,15 @@ export const FeedbackService = {
     subjectId: string
   ): Promise<FeedbackSubject> => {
     try {
-      // const response = await httpClientPrivate.get(ApiRoutes.FEEDBACK_SUBJECT_BY_ID(subjectId));
-      // return response.data;
+      const response = await httpClientPrivate.get<{
+        success: boolean;
+        data: { subject: FeedbackSubject };
+      }>(ApiRoutes.FEEDBACK_SUBJECT_BY_ID(subjectId));
 
-      // TODO: Implement in backend - GET /feedback/subjects/:subjectId
-      throw new Error("Backend not implemented yet");
+      if (response.data.success && response.data.data) {
+        return response.data.data.subject;
+      }
+      throw new Error("Failed to fetch feedback subject");
     } catch (error) {
       console.error(`Error fetching feedback subject ${subjectId}: ${error}`);
       throw error;
@@ -209,13 +221,16 @@ export const FeedbackService = {
     momentId: string
   ): Promise<{ qrCodeUrl: string }> => {
     try {
-      // const response = await httpClientPrivate.get(
-      //   ApiRoutes.FEEDBACK_QR_CODE(subjectId, momentId)
-      // );
-      // return response.data;
+      const response = await httpClientPrivate.get<{
+        success: boolean;
+        data: { qrCodeUrl: string };
+      }>(ApiRoutes.FEEDBACK_QR_CODE(subjectId, momentId));
 
-      // TODO: Implement in backend - GET /feedback/subjects/:subjectId/moments/:momentId/qr-code
-      throw new Error("Backend not implemented yet");
+      if (response.data.success && response.data.data) {
+        return { qrCodeUrl: response.data.data.qrCodeUrl };
+      }
+
+      throw new Error("Failed to fetch QR code");
     } catch (error) {
       console.error(`Error fetching QR code: ${error}`);
       throw error;
@@ -227,13 +242,16 @@ export const FeedbackService = {
     momentId: string
   ): Promise<{ link: string }> => {
     try {
-      // const response = await httpClientPrivate.get(
-      //   ApiRoutes.FEEDBACK_FORM_LINK(subjectId, momentId)
-      // );
-      // return response.data;
+      const response = await httpClientPrivate.get<{
+        success: boolean;
+        data: { link: string };
+      }>(ApiRoutes.FEEDBACK_FORM_LINK(subjectId, momentId));
 
-      // TODO: Implement in backend - GET /feedback/subjects/:subjectId/moments/:momentId/form-link
-      throw new Error("Backend not implemented yet");
+      if (response.data.success && response.data.data) {
+        return { link: response.data.data.link };
+      }
+
+      throw new Error("Failed to fetch form link");
     } catch (error) {
       console.error(`Error fetching form link: ${error}`);
       throw error;
@@ -244,13 +262,15 @@ export const FeedbackService = {
     subjectId: string
   ): Promise<SendReminderResponse> => {
     try {
-      // const response = await httpClientPrivate.post(
-      //   ApiRoutes.FEEDBACK_SEND_REMINDER_BY_SUBJECT(subjectId)
-      // );
-      // return response.data;
+      const response = await httpClientPrivate.post<{
+        success: boolean;
+        data: SendReminderResponse;
+      }>(ApiRoutes.FEEDBACK_SEND_REMINDER_BY_SUBJECT(subjectId));
 
-      // TODO: Implement in backend - POST /feedback/subjects/:subjectId/remind
-      throw new Error("Backend not implemented yet");
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+      throw new Error("Failed to send reminder by subject");
     } catch (error) {
       console.error(
         `Error sending reminder for subject ${subjectId}: ${error}`
@@ -260,24 +280,65 @@ export const FeedbackService = {
   },
 
   getFeedbackSummary: async (
-    subjectId: string
+    subjectId: string,
+    organizationId?: string
   ): Promise<{ summary: string; fullSummary?: string }> => {
-    // TODO: Implement in backend - GET /feedback/subjects/:subjectId/summary
-    // For now, return empty summary as the backend GetFeedbackSubjectsUseCase already returns summary: ""
-    return { summary: "" };
+    try {
+      const queryParams = new URLSearchParams();
+      if (organizationId) queryParams.append("organizationId", organizationId);
+
+      const response = await httpClientPrivate.get<{
+        success: boolean;
+        data: { summary: string; fullSummary?: string };
+      }>(
+        `${ApiRoutes.FEEDBACK_SUMMARY(subjectId)}${
+          queryParams.toString() ? `?${queryParams.toString()}` : ""
+        }`
+      );
+
+      if (response.data.success && response.data.data) {
+        return {
+          summary: response.data.data.summary,
+          fullSummary: response.data.data.fullSummary,
+        };
+      }
+
+      return { summary: "" };
+    } catch (error) {
+      console.error(
+        `Error fetching feedback summary for subject ${subjectId}: ${error}`
+      );
+      // En cas d'erreur, retourner un résumé vide plutôt que de faire échouer
+      return { summary: "" };
+    }
   },
 
-  getSubjectAlerts: async (subjectId: string): Promise<{ alerts: any[] }> => {
+  getSubjectAlerts: async (
+    subjectId: string,
+    organizationId?: string
+  ): Promise<{ alerts: any[] }> => {
     try {
-      // const response = await httpClientPrivate.get(ApiRoutes.FEEDBACK_ALERTS(subjectId));
-      // return response.data;
+      const queryParams = new URLSearchParams();
+      if (organizationId) queryParams.append("organizationId", organizationId);
 
-      // TODO: Implement in backend - GET /feedback/subjects/:subjectId/alerts
-      console.log("getSubjectAlerts", subjectId);
+      const response = await httpClientPrivate.get<{
+        success: boolean;
+        data: { alerts: any[] };
+      }>(
+        `${ApiRoutes.FEEDBACK_ALERTS(subjectId)}${
+          queryParams.toString() ? `?${queryParams.toString()}` : ""
+        }`
+      );
+
+      if (response.data.success && response.data.data) {
+        return { alerts: response.data.data.alerts };
+      }
+
       return { alerts: [] };
     } catch (error) {
       console.error(`Error fetching alerts for subject ${subjectId}: ${error}`);
-      throw error;
+      // En cas d'erreur, retourner un tableau vide plutôt que de faire échouer
+      return { alerts: [] };
     }
   },
 
@@ -287,14 +348,15 @@ export const FeedbackService = {
     comment: string
   ): Promise<{ success: boolean }> => {
     try {
-      // const response = await httpClientPrivate.post(
-      //   ApiRoutes.FEEDBACK_ALERT_COMMENT(subjectId, alertId),
-      //   { comment }
-      // );
-      // return response.data;
+      const response = await httpClientPrivate.post<{
+        success: boolean;
+        data: { success: boolean };
+      }>(ApiRoutes.FEEDBACK_ALERT_COMMENT(subjectId, alertId), { comment });
 
-      // TODO: Implement in backend - POST /feedback/subjects/:subjectId/alerts/:alertId/comment
-      console.log("commentOnAlert", { subjectId, alertId, comment });
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
       return { success: true };
     } catch (error) {
       console.error(`Error commenting on alert: ${error}`);
@@ -307,13 +369,15 @@ export const FeedbackService = {
     alertId: string
   ): Promise<{ success: boolean; message?: string }> => {
     try {
-      // const response = await httpClientPrivate.post(
-      //   ApiRoutes.FEEDBACK_ALERT_SEND_MESSAGE(subjectId, alertId)
-      // );
-      // return response.data;
+      const response = await httpClientPrivate.post<{
+        success: boolean;
+        data: { success: boolean; message?: string };
+      }>(ApiRoutes.FEEDBACK_ALERT_SEND_MESSAGE(subjectId, alertId));
 
-      // TODO: Implement in backend - POST /feedback/subjects/:subjectId/alerts/:alertId/send-message
-      console.log("sendMessageForAlert", { subjectId, alertId });
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
       return {
         success: true,
         message: "Message envoyé avec succès aux étudiants",
@@ -330,14 +394,17 @@ export const FeedbackService = {
     processed: boolean
   ): Promise<{ success: boolean }> => {
     try {
-      // const response = await httpClientPrivate.patch(
-      //   ApiRoutes.FEEDBACK_ALERT_MARK_PROCESSED(subjectId, alertId),
-      //   { processed }
-      // );
-      // return response.data;
+      const response = await httpClientPrivate.patch<{
+        success: boolean;
+        data: { success: boolean };
+      }>(ApiRoutes.FEEDBACK_ALERT_MARK_PROCESSED(subjectId, alertId), {
+        processed,
+      });
 
-      // TODO: Implement in backend - PATCH /feedback/subjects/:subjectId/alerts/:alertId/mark-processed
-      console.log("markAlertAsProcessed", { subjectId, alertId, processed });
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
       return { success: true };
     } catch (error) {
       console.error(`Error marking alert as processed: ${error}`);

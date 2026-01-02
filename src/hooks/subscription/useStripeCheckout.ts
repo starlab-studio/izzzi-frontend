@@ -66,12 +66,17 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
       }
 
       if (!response.requiresPayment) {
-        // Invalidate queries to refresh subscription data
         queryClient.invalidateQueries({
           queryKey: ["current-subscription", currentOrganizationId],
         });
         queryClient.invalidateQueries({
           queryKey: ["active-subscription", currentOrganizationId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["billing-portal-link", currentOrganizationId],
+        });
+        await queryClient.refetchQueries({
+          queryKey: ["billing-portal-link", currentOrganizationId],
         });
         toast.success("Abonnement créé avec succès");
         router.push("/dashboard/admin/subscription");
