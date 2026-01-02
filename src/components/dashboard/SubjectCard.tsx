@@ -41,7 +41,9 @@ export function SubjectCard({
               {subject.name}
             </h3>
             <div className="flex items-center gap-2">
-              <p className="font-bold text-sm text-content">{subject.code}</p>
+              <p className="font-bold text-sm text-content">
+                {subject.className}
+              </p>
               {/* <div className="w-px h-[9px] bg-input-normal rotate-90" /> */}
               <span className="text-border">|</span>
               <p className="text-sm font-content text-content">

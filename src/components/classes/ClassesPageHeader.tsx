@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/ui/searchbar";
-import { Tooltip } from "@/components/ui/tooltip";
 import { Plus } from "lucide-react";
 
 interface ClassesPageHeaderProps {
@@ -24,24 +23,8 @@ export function ClassesPageHeader({
   onCreateClass,
   isLimitReached = false,
   hasActiveSubscription = true,
-  userRole = null,
 }: ClassesPageHeaderProps) {
   const isButtonDisabled = isLimitReached || !hasActiveSubscription;
-
-  const getTooltipMessage = (): string => {
-    if (!hasActiveSubscription) {
-      return "Vous devez souscrire à un abonnement pour créer des classes.";
-    }
-    if (isLimitReached && userRole === "admin") {
-      return "Vous avez atteint la limite de classes. Mettez à jour votre abonnement pour ajouter plus de classes.";
-    }
-    if (isLimitReached && userRole === "learning_manager") {
-      return "Vous avez atteint la limite de classes. Contactez votre administrateur pour mettre à jour l'abonnement.";
-    }
-    return "";
-  };
-
-  const tooltipMessage = getTooltipMessage();
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-14 mb-10">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-14">
@@ -77,19 +60,14 @@ export function ClassesPageHeader({
       </div>
 
       {activeTab === "active" && onCreateClass && (
-        <Tooltip
-          content={tooltipMessage}
-          disabled={!isButtonDisabled || !tooltipMessage}
+        <Button
+          onClick={onCreateClass}
+          disabled={isButtonDisabled}
+          className="flex items-center gap-[29px] px-[26px] py-4 bg-secondary-dark hover:bg-secondary-dark/90 disabled:opacity-50 disabled:cursor-not-allowed h-auto font-content text-base text-content w-full lg:w-auto"
         >
-          <Button
-            onClick={onCreateClass}
-            disabled={isButtonDisabled}
-            className="flex items-center gap-[29px] px-[26px] py-4 bg-secondary-dark hover:bg-secondary-dark/90 disabled:opacity-50 disabled:cursor-not-allowed h-auto font-content text-base text-content w-full lg:w-auto"
-          >
-            Ajouter une classe
-            <Plus className="w-4 h-4" />
-          </Button>
-        </Tooltip>
+          Ajouter une classe
+          <Plus className="w-4 h-4" />
+        </Button>
       )}
     </div>
   );

@@ -265,11 +265,11 @@ export default function DashboardPage() {
     : null;
 
   const handleCreateSubject = () => {
-    console.log("Create subject");
+    router.push("/classes/subjects/new");
   };
 
   const handleCreateClass = () => {
-    console.log("Create class");
+    router.push("/classes/create-class");
   };
 
   return (
@@ -400,7 +400,7 @@ export default function DashboardPage() {
             open={alertsModal.open}
             onOpenChange={alertsModal.onOpenChange}
             courseName={selectedSubject?.name || ""}
-            courseCode={selectedSubject?.code || ""}
+            courseCode={selectedSubject?.className || ""}
             teacherName={selectedSubject?.teacher || ""}
             alerts={
               alertsData?.alerts?.map((alert: any) => ({

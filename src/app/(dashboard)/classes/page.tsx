@@ -11,7 +11,7 @@ import {
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
-import { useActiveSubscription } from "@/hooks/subscription/useActiveSubscription";
+import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
@@ -42,7 +42,7 @@ export default function ClassesPage() {
     searchParams.get("tab") === "archived" ? "archived" : "active";
   const subscriptionFeatures = useSubscriptionFeatures();
   const { currentOrganizationId } = useCurrentOrganization();
-  const { data: activeSubscription } = useActiveSubscription();
+  const { data: currentSubscription } = useCurrentSubscription();
   const { role } = useRoleAccess();
 
   const { data: classesData, isLoading: loading } = useClasses(false);
@@ -75,27 +75,9 @@ export default function ClassesPage() {
     },
   });
 
-  const classes: ClassDetails[] = (classesData?.data || []).map((cls) => ({
-    ...cls,
-    studentsCount: cls.student_count,
-    studentEmails: cls.students?.map((s) => s.email) || [],
-    plan: "izzzi" as const,
-    trialEndsAt: null,
-    createdAt: cls.created_at,
-    updatedAt: cls.updated_at,
-  }));
+  const classes: ClassDetails[] = classesData?.data || [];
+  const archivedClasses: ClassDetails[] = archivedClassesData?.data || [];
 
-  const archivedClasses: ClassDetails[] = (archivedClassesData?.data || []).map(
-    (cls) => ({
-      ...cls,
-      studentsCount: cls.student_count,
-      studentEmails: cls.students?.map((s) => s.email) || [],
-      plan: "izzzi" as const,
-      trialEndsAt: null,
-      createdAt: cls.created_at,
-      updatedAt: cls.updated_at,
-    })
-  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<ClassDetails | null>(null);
@@ -178,14 +160,24 @@ export default function ClassesPage() {
   const filteredClasses =
     activeTab === "archived"
       ? archivedClasses.filter(
-          (c) =>
-            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.code.toLowerCase().includes(searchQuery.toLowerCase())
+          (c) => {
+            const query = searchQuery.toLowerCase();
+            return (
+              c.name.toLowerCase().includes(query) ||
+              c.code.toLowerCase().includes(query) ||
+              (c.description?.toLowerCase().includes(query) ?? false)
+            );
+          }
         )
       : classes.filter(
-          (c) =>
-            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.code.toLowerCase().includes(searchQuery.toLowerCase())
+          (c) => {
+            const query = searchQuery.toLowerCase();
+            return (
+              c.name.toLowerCase().includes(query) ||
+              c.code.toLowerCase().includes(query) ||
+              (c.description?.toLowerCase().includes(query) ?? false)
+            );
+          }
         );
 
   if (loading || loadingArchived) {
@@ -204,10 +196,7 @@ export default function ClassesPage() {
   const displayCount = displayClasses.length;
   const maxClasses: number | null = subscriptionFeatures.maxClasses;
 
-  const hasActiveSubscription = !!activeSubscription;
-  console.log("hasActiveSubscription ", hasActiveSubscription);
-  console.log("maxClasses ", maxClasses);
-  console.log("classes.length ", classes.length);
+  const hasActiveSubscription = !!(currentSubscription && currentSubscription.status !== "cancelled");
 
   const isLimitReached =
     !hasActiveSubscription ||
@@ -235,11 +224,11 @@ export default function ClassesPage() {
     <RoleGuard allowedRoles={["admin", "learning_manager"]}>
       <div>
         <div>
-          <div className="pt-0 pb-6">
-            <div className="h-full">
-              {activeTab === "active" && <SubscriptionAlertBanner />}
+          {activeTab === "active" && (
+            <div className="mb-6">
+              <SubscriptionAlertBanner currentClassesCount={classes.length} />
             </div>
-          </div>
+          )}
 
           <ClassesPageTabs
             activeTab={activeTab}
@@ -263,8 +252,11 @@ export default function ClassesPage() {
           {filteredClasses.length === 0 ? (
             <ClassesEmptyState
               activeTab={activeTab}
+              isSearchResult={searchQuery.length > 0}
               onCreateClass={
-                activeTab === "active" ? handleCreateClass : undefined
+                activeTab === "active" && searchQuery.length === 0
+                  ? handleCreateClass
+                  : undefined
               }
             />
           ) : (

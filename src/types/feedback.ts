@@ -14,7 +14,7 @@ export interface FeedbackSubject {
   id: string;
   subjectId?: string;
   name: string;
-  code: string;
+  className: string;
   teacher: string;
   formType?: FormType;
   feedbackCount: number;

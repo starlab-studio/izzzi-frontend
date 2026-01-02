@@ -1,12 +1,12 @@
 import { useMemo } from "react";
-import { useActiveSubscription } from "./useActiveSubscription";
+import { useCurrentSubscription } from "./useCurrentSubscription";
 import { SubscriptionFeatures } from "@/types/subscription";
 
 export function useSubscriptionFeatures(): SubscriptionFeatures {
-  const { data: activeSubscription } = useActiveSubscription();
+  const { data: currentSubscription } = useCurrentSubscription();
 
   return useMemo(() => {
-    if (!activeSubscription) {
+    if (!currentSubscription) {
       return {
         maxVisibleResponsesPerSubject: null,
         maxClasses: null,
@@ -23,15 +23,15 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     }
 
     const planName =
-      activeSubscription.plan?.name ||
-      (activeSubscription.planId === "izzzi" ||
-      activeSubscription.planId === "super-izzzi"
-        ? activeSubscription.planId === "izzzi"
+      currentSubscription.plan?.name ||
+      (currentSubscription.planId === "izzzi" ||
+      currentSubscription.planId === "super-izzzi"
+        ? currentSubscription.planId === "izzzi"
           ? "izzzi"
           : "super-izzzi"
         : null);
-    const isTrial = activeSubscription.status === "trial";
-    const trialEndDate = activeSubscription.trialEndDate;
+    const isTrial = currentSubscription.status === "trial";
+    const trialEndDate = currentSubscription.trialEndDate;
 
     let daysRemainingInTrial: number | null = null;
     if (isTrial && trialEndDate) {
@@ -48,8 +48,8 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     if (planName === "izzzi") {
       let maxClasses: number | null = null;
 
-      if (activeSubscription.usage?.classesRemaining !== undefined) {
-        maxClasses = activeSubscription.usage.classesRemaining;
+      if (currentSubscription.usage?.classesRemaining !== undefined) {
+        maxClasses = currentSubscription.usage.classesRemaining;
       } else {
         maxClasses = isTrialActive ? null : 0;
       }
@@ -72,7 +72,7 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
     if (planName === "super-izzzi") {
       return {
         maxVisibleResponsesPerSubject: null,
-        maxClasses: activeSubscription.numberOfClasses,
+        maxClasses: currentSubscription.numberOfClasses,
         canSeeAllResponses: true,
         canLiftAnonymity: true,
         canAutoSendForms: true,
@@ -98,5 +98,5 @@ export function useSubscriptionFeatures(): SubscriptionFeatures {
       trialEndDate: null,
       daysRemainingInTrial: null,
     };
-  }, [activeSubscription]);
+  }, [currentSubscription]);
 }

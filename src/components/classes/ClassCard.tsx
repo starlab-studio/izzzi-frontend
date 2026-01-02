@@ -19,14 +19,14 @@ export function ClassCard({
   onArchiveClass,
 }: ClassCardProps) {
   const isArchived = classItem.status === "archived" || classItem.id.startsWith("archived-");
-  const archivedDate = isArchived && classItem.archivedAt
-    ? new Date(classItem.archivedAt).toLocaleDateString("fr-FR", {
+  const archivedDate = isArchived && classItem.archived_at
+    ? new Date(classItem.archived_at).toLocaleDateString("fr-FR", {
         day: "numeric",
         month: "long",
         year: "numeric",
       })
-    : isArchived && classItem.updatedAt
-    ? new Date(classItem.updatedAt).toLocaleDateString("fr-FR", {
+    : isArchived && classItem.updated_at
+    ? new Date(classItem.updated_at).toLocaleDateString("fr-FR", {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -46,7 +46,7 @@ export function ClassCard({
           {classItem.description || classItem.code || "Description de la classe"}
         </p>
         <p className="font-content font-semibold text-[10px] text-content leading-normal">
-          {classItem.student_count || classItem.studentsCount || 0} étudiants
+          {classItem.student_count} étudiants
         </p>
         {isArchived && archivedDate && (
           <p className="font-content italic text-[10px] text-content leading-normal">

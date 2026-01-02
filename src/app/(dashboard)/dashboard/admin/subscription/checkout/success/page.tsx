@@ -21,7 +21,6 @@ export default function PaymentSuccessPage() {
     error,
   } = usePaymentConfirmation();
 
-  // Invalidate subscription queries when payment confirmation is loaded successfully
   useEffect(() => {
     if (paymentConfirmation && currentOrganizationId) {
       queryClient.invalidateQueries({

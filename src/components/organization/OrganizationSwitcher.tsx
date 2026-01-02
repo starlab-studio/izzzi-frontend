@@ -15,9 +15,9 @@ interface OrganizationSwitcherProps {
 
 export function getRoleLabel(role: string): string {
   const roleMap: Record<string, string> = {
-    super_admin: "Super Administrateur",
-    admin: "Administrateur",
-    learning_manager: "Responsable pédagogique",
+    super_admin: "Super Admin",
+    admin: "Admin",
+    learning_manager: "Editeur",
   };
 
   return roleMap[role] || role;
@@ -153,7 +153,7 @@ export function OrganizationSwitcher({ className }: OrganizationSwitcherProps) {
 
           {/* Menu dropdown */}
           <div
-            className="absolute right-0 top-full mt-2 z-50 w-[280px] rounded-lg border border-input-normal bg-white shadow-lg"
+            className="absolute right-0 top-full mt-2 z-50 w-[280px] max-w-[calc(100vw-2rem)] rounded-lg border border-input-normal bg-white shadow-lg"
             role="menu"
             aria-orientation="vertical"
           >

@@ -18,9 +18,10 @@ import CustomButton from "../CustomButton";
 export interface CreateClassFormProps {
   onSubmit: (data: CreateClassFormDataType) => void;
   isLoading: boolean;
+  disabled?: boolean;
 }
 
-const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
+const CreateClassForm = ({ onSubmit, isLoading, disabled = false }: CreateClassFormProps) => {
   const form = useForm<CreateClassFormInputType, unknown, CreateClassFormDataType>({
     resolver: zodResolver(createClassSchema),
     defaultValues: {
@@ -156,7 +157,8 @@ const CreateClassForm = ({ onSubmit, isLoading }: CreateClassFormProps) => {
           type="submit"
           form="create-class"
           isLoading={isLoading}
-          className="h-14 py-5 px-[26px] rounded-lg text-base bg-secondary-dark text-black hover:brightness-90 "
+          disabled={disabled || isLoading}
+          className="h-14 py-5 px-[26px] rounded-lg text-base bg-secondary-dark text-black hover:brightness-90 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Créer la classe
           <ArrowUpRight className="h-4 w-4 ml-5" />

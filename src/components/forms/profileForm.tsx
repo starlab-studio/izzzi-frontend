@@ -40,15 +40,24 @@ export function ProfileForm({
   onEdit,
   showOrganization = true,
 }: ProfileFormProps) {
-  const form = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
+  const formSchema = React.useMemo(() => {
+    if (showOrganization) {
+      return profileSchema;
+    }
+    return profileSchema.extend({
+      organization: z.string().optional(),
+    });
+  }, [showOrganization]);
+
+  type FormData = z.infer<typeof formSchema>;
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       firstName: initialData?.firstName || "",
       lastName: initialData?.lastName || "",
       email: initialData?.email || "",
-      organization: showOrganization
-        ? initialData?.organization || ""
-        : undefined,
+      organization: showOrganization ? (initialData?.organization || "") : undefined,
     },
   });
 
@@ -63,12 +72,13 @@ export function ProfileForm({
     }
   }, [initialData, form, showOrganization]);
 
-  const handleSubmit = (data: ProfileFormData) => {
-    // Si showOrganization est false, ne pas inclure organization dans les données
-    const submitData = showOrganization
-      ? data
-      : { ...data, organization: undefined };
-    onSubmit(submitData);
+  const handleSubmit = (data: FormData) => {
+    onSubmit({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      organization: data.organization || "",
+    });
   };
 
   if (!isEditing) {

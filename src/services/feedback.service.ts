@@ -85,7 +85,7 @@ function mapBackendSubjectToFrontend(
     id: backendSubject.id,
     subjectId: backendSubject.subjectId, // Mapper le vrai subjectId
     name: backendSubject.name,
-    code: backendSubject.code,
+    className: backendSubject.code,
     teacher: backendSubject.teacher,
     formType: backendSubject.formType?.id as "during" | "end" | undefined,
     feedbackCount: backendSubject.feedbackCount,

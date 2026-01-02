@@ -26,7 +26,6 @@ import { useModal } from "@/hooks/useModal";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
 import { Spinner } from "@/components/ui";
-import { useBillingPortalLink } from "@/hooks/subscription/useBillingPortalLink";
 
 export default function AdminProfilePage() {
   const t = useTranslations();
@@ -44,9 +43,6 @@ export default function AdminProfilePage() {
   const updatePasswordMutation = useUpdatePassword();
   const deleteAccountMutation = useDeleteAccount();
   const logoutMutation = useLogout();
-
-  const { data: billingPortalLink, isLoading: isLoadingBillingPortalLink } =
-    useBillingPortalLink();
 
   const isLoading = isLoadingUser || isLoadingOrganization;
 
@@ -112,14 +108,6 @@ export default function AdminProfilePage() {
 
   const handleDeleteAccount = () => {
     deleteAccountModal.onOpen();
-  };
-
-  const handleBillingDashboard = () => {
-    if (billingPortalLink?.url) {
-      window.open(billingPortalLink.url, "_blank", "noopener,noreferrer");
-    } else {
-      toast.error("Impossible de générer le lien du portail de facturation.");
-    }
   };
 
   const getInitials = () => {
@@ -207,7 +195,7 @@ export default function AdminProfilePage() {
 
               <div className="bg-white border border-input-normal rounded-8px p-12 flex flex-col gap-[38px] items-start w-full">
                 <p className="font-title text-[18px] text-content">
-                  Gérer la facturation
+                  Tableau de bord Admin
                 </p>
                 <div className="flex flex-col gap-4">
                   <div className="flex gap-5 items-center">
@@ -236,8 +224,7 @@ export default function AdminProfilePage() {
                   </div>
                 </div>
                 <CustomButton
-                  onClick={handleBillingDashboard}
-                  isLoading={isLoadingBillingPortalLink}
+                  onClick={() => router.push("/dashboard/admin")}
                   variant="outline"
                   className="bg-white border border-input-normal hover:bg-background text-content font-content text-base px-[26px] py-4 h-auto flex items-center gap-[29px] w-full justify-center"
                 >

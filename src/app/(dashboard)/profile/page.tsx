@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentUser } from "@/hooks/user/useCurrentUser";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
 import { useUpdateProfile, useUpdatePassword, useLogout } from "@/hooks/auth";
 import CustomButton from "@/components/CustomButton";
 import { ProfileForm } from "@/components/forms/profileForm";
@@ -22,28 +23,27 @@ import { Spinner } from "@/components/ui";
 export default function ProfilePage() {
   const t = useTranslations();
   const router = useRouter();
+  const { currentMembership } = useCurrentMembership();
+  
+  const isAdmin = currentMembership?.role === "admin";
   const { currentOrganization, isLoading: isLoadingOrganization } =
     useCurrentOrganization();
   const { data: currentUser, isLoading: isLoadingUser } = useCurrentUser();
 
   const [isEditingProfile, setIsEditingProfile] = React.useState(false);
   const [isEditingPassword, setIsEditingPassword] = React.useState(false);
-
+  
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
   const logoutMutation = useLogout();
 
+  const profileInitialData = React.useMemo(() => ({
+    firstName: currentUser?.firstName || "",
+    lastName: currentUser?.lastName || "",
+    email: currentUser?.email || "",
+    organization: currentOrganization?.name || "",
+  }), [currentUser, currentOrganization]);
   const isLoading = isLoadingUser || isLoadingOrganization;
-
-  const profileInitialData = React.useMemo(
-    () => ({
-      firstName: currentUser?.firstName || "",
-      lastName: currentUser?.lastName || "",
-      email: currentUser?.email || "",
-      organization: currentOrganization?.name || "",
-    }),
-    [currentUser, currentOrganization]
-  );
 
   const handleBack = () => {
     router.push("/dashboard");
@@ -63,13 +63,15 @@ export default function ProfilePage() {
         firstname: data.firstName,
         lastname: data.lastName,
         email: data.email,
+        organizationId: currentOrganization?.id,
+        organizationName: isAdmin ? data.organization : undefined,
       },
       {
         onSuccess: () => {
-          setIsEditingProfile(false);
-          toast.success("Profil mis à jour avec succès");
+      setIsEditingProfile(false);
+      toast.success("Profil mis à jour avec succès");
         },
-      }
+    }
     );
   };
 
@@ -105,7 +107,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["learning_manager"]}>
+    <RoleGuard allowedRoles={['learning_manager']}>
       <div className="min-h-screen bg-background">
         <div className="flex items-center gap-[13px] mb-[24px]">
           <button

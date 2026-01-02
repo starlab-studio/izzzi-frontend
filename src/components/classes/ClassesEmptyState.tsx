@@ -5,13 +5,30 @@ import { MoveUpRight } from "lucide-react";
 
 interface ClassesEmptyStateProps {
   activeTab: "active" | "archived";
+  isSearchResult?: boolean;
   onCreateClass?: () => void;
 }
 
 export function ClassesEmptyState({
   activeTab,
+  isSearchResult = false,
   onCreateClass,
 }: ClassesEmptyStateProps) {
+  if (isSearchResult) {
+    return (
+      <div className="bg-white rounded-lg border border-input-normal p-12 text-center">
+        <div className="max-w-md mx-auto">
+          <h2 className="text-xl font-title text-content mb-2">
+            Aucune classe trouvée pour cette recherche
+          </h2>
+          <p className="text-sm text-muted-foreground font-content">
+            Essayez avec d'autres mots-clés ou vérifiez l'orthographe.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white rounded-lg border border-input-normal p-12 text-center">
       <div className="max-w-md mx-auto">

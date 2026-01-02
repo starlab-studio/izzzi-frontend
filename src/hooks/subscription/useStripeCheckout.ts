@@ -61,7 +61,7 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
           })
         );
 
-        router.push("/dashboard/admin/checkout");
+        router.push("/dashboard/admin/subscription/checkout");
         return response.stripeClientSecret;
       }
 
