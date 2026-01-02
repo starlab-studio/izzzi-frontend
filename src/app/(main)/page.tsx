@@ -6,6 +6,7 @@ import { Eye, MoveUpRight, PencilLine } from "lucide-react";
 import Image from "next/image";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
+import HashtagSection from "@/components/layouts/hashtag";
 
 const featuresData = [
   {
@@ -291,7 +292,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="absolute top-[85px] right-[-120px] rotate-[-15deg] z-40">
+                <div className="absolute top-[85px] right-[-120px] rotate-[-15deg] z-10">
                   <div className="w-[460px] h-[96px] rounded-[24px] border border-yellow-300 shadow-lg bg-gradient-to-r from-yellow-100 via-white to-yellow-100">
                     <div className="flex items-center gap-4 px-6 py-4">
                       <div className="w-10 h-10 rounded-[12px] bg-white shadow-sm flex items-center justify-center">
@@ -305,7 +306,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="absolute top-44 left-24 md:left-40 rotate-[-15deg] z-70">
+                <div className="absolute top-44 left-24 md:left-40 rotate-[-15deg] z-30">
                   <div className="w-[620px] md:w-[700px] rounded-3xl overflow-hidden bg-white shadow-2xl">
                     <Image
                       src="/images/landing-page2.jpg"
@@ -318,7 +319,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="absolute bottom-[-160px] right-[-220px] md:bottom-[-125px] md:right-[-300px] rotate-[-15deg] z-60 pointer-events-none">
+                <div className="absolute bottom-[-160px] right-[-220px] md:bottom-[-125px] md:right-[-300px] rotate-[-15deg] z-20 pointer-events-none">
                   <div className="flex flex-col items-start">
                     <div
                       className="w-[474px] h-[172px] rounded-[75px] overflow-hidden shadow-md bg-no-repeat"
@@ -339,7 +340,7 @@ export default function Page() {
                   </div>
                 </div>
 
-                <div className="absolute top-[440px] -left-10 rotate-[-15deg] z-50">
+                <div className="absolute top-[440px] -left-10 rotate-[-15deg] z-10">
                   <div className="absolute -top-20 -left-8 z-0 pointer-events-none">
                     <div className="flex flex-col items-start">
                       <div
@@ -396,7 +397,7 @@ export default function Page() {
           </div>
         </div>
 
-        <div className="relative z-[60] -mt-12 pointer-events-none">
+        <div className="relative z-30 -mt-12 pointer-events-none">
           <div className="rotate-[3deg] bg-primary-dark shadow-lg">
             <div className="px-4 py-3 md:py-4 overflow-x-hidden">
               <div className="marquee">
@@ -591,6 +592,8 @@ export default function Page() {
             </div>
           </div>
         </section>
+
+        <HashtagSection />
       </main>
     </div>
   );
