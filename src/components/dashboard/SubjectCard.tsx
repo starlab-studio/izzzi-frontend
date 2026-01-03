@@ -33,6 +33,7 @@ export function SubjectCard({
 }: SubjectCardProps) {
   const subscriptionFeatures = useSubscriptionFeatures();
   const trialInfo = getTrialInfo(subscriptionFeatures);
+  const isGenerateDisabled = subject.feedbackCount < 5;
 
   return (
     <div className="bg-white rounded-lg p-[30px] flex flex-col lg:flex-row gap-8 relative min-h-[373px]">
@@ -158,7 +159,8 @@ export function SubjectCard({
                     subject.formType
                   )
                 }
-                className="bg-primary-light hover:bg-primary-light/90 font-content text-sm px-4 py-2 h-auto flex items-center gap-2 w-fit"
+                disabled={isGenerateDisabled}
+                className="bg-primary-light hover:bg-primary-light/90 font-content text-sm px-4 py-2 h-auto flex items-center gap-2 w-fit disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Générer un rapport
                 <FileText className="w-4 h-4" />
@@ -183,7 +185,8 @@ export function SubjectCard({
                           subject.formType
                         )
                       }
-                      className="text-[12px] font-content text-primary underline hover:no-underline text-left w-fit flex items-center gap-1"
+                      disabled={isGenerateDisabled}
+                      className="text-[12px] font-content text-primary underline hover:no-underline text-left w-fit flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline"
                     >
                       <RotateCcw className="w-3 h-3" />
                       Régénérer

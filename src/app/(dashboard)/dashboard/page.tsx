@@ -121,7 +121,21 @@ export default function DashboardPage() {
 
   const realSelectedSubjectId = getRealSubjectId(selectedSubjectId);
 
-  const { data: feedbackSummary } = useFeedbackSummary(realSelectedSubjectId);
+  const selectedSubject = selectedSubjectId
+    ? filteredSubjects.find((s) => s.id === selectedSubjectId)
+    : null;
+
+  const formTypeForApi =
+    selectedSubject?.formType === "during"
+      ? "during"
+      : selectedSubject?.formType === "end"
+      ? "end"
+      : undefined;
+
+  const { data: feedbackSummary } = useFeedbackSummary(
+    realSelectedSubjectId,
+    formTypeForApi
+  );
   const { data: alertsData } = useSubjectAlerts(
     realSelectedSubjectId,
     !!selectedSubjectId
@@ -255,10 +269,6 @@ export default function DashboardPage() {
       console.error("Error marking alert as processed:", error);
     }
   };
-
-  const selectedSubject = selectedSubjectId
-    ? filteredSubjects.find((s) => s.id === selectedSubjectId)
-    : null;
 
   const handleCreateSubject = () => {
     router.push("/classes/subjects/new");
@@ -396,7 +406,13 @@ export default function DashboardPage() {
           <FeedbackSummaryModal
             open={feedbackSummaryModal.open}
             onOpenChange={feedbackSummaryModal.onOpenChange}
-            summary={feedbackSummary?.summary || selectedSubject?.summary || ""}
+            summary={
+              feedbackSummary?.fullSummary ||
+              feedbackSummary?.summary ||
+              selectedSubject?.fullSummary ||
+              selectedSubject?.summary ||
+              ""
+            }
             onClose={feedbackSummaryModal.onClose}
           />
 

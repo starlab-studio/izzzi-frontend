@@ -290,11 +290,15 @@ export const FeedbackService = {
 
   getFeedbackSummary: async (
     subjectId: string,
-    organizationId?: string
+    organizationId?: string,
+    formType?: "during" | "end",
+    periodDays?: number
   ): Promise<{ summary: string; fullSummary?: string }> => {
     try {
       const queryParams = new URLSearchParams();
       if (organizationId) queryParams.append("organizationId", organizationId);
+      if (formType) queryParams.append("formType", formType);
+      if (periodDays) queryParams.append("periodDays", periodDays.toString());
 
       const response = await httpClientPrivate.get<{
         success: boolean;
