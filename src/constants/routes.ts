@@ -1,7 +1,10 @@
 const ApiRoutes = {
   // Auth
   ADMIN_SIGNUP: "/auth/signup",
+  SIGNUP_PAGE: "/auth/authenticate?tab=signup",
+  SIGNIN_PAGE: "/auth/authenticate?tab=signin",
   LEARNING_MANAGER_SIGNUP: "/auth/signup-from-invitation",
+  CONTACT_PAGE: "/contact",
   CONTACT_SUCCESS: "/contact/success",
   ADMIN_SIGNIN: "/auth/signin",
   LOGOUT: "/auth/logout",
@@ -86,6 +89,7 @@ const ApiRoutes = {
     `/organizations/${organizationId}/quiz-templates`,
 
   // Subscription
+  SUBSCRIPTION_PAGE: "/subscription",
   PRICING_PLANS: "/subscription/pricing-plans",
   PRICING_TIERS: (planId: string) => `/subscription/pricing-tiers/${planId}`,
   SUBSCRIPTION_CURRENT: (organizationId: string) =>

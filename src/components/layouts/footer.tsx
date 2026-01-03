@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import ApiRoutes from "@/constants/routes";
+
 const Footer = () => {
   return (
     <footer className="relative w-full">
@@ -25,9 +27,9 @@ const Footer = () => {
                 Plan du site
               </h3>
               <div className="flex flex-col gap-4 font-content text-base text-white">
-                <p>Nos tarifs</p>
-                <p className="text-white">S'inscrire</p>
-                <p className="text-white">Se connecter</p>
+                <Link href={ApiRoutes.SUBSCRIPTION_PAGE}>Nos tarifs</Link>
+                <Link href={ApiRoutes.SIGNUP_PAGE}>S'inscrire</Link>
+                <Link href={ApiRoutes.SIGNIN_PAGE}>Se connecter</Link>
               </div>
             </div>
 
@@ -35,11 +37,14 @@ const Footer = () => {
               <h3 className="font-title text-[18px] text-white mb-6 lg:mb-10">
                 Nous contacter
               </h3>
-              <div className="inline-flex border border-white rounded-lg px-6 lg:px-10 py-5 items-center justify-center w-auto">
+              <Link
+                href={ApiRoutes.CONTACT_PAGE}
+                className="inline-flex border border-white rounded-lg px-6 lg:px-10 py-5 items-center justify-center w-auto"
+              >
                 <p className="font-content text-base text-white">
                   hello@izzzi.io
                 </p>
-              </div>
+              </Link>
             </div>
           </div>
         </div>

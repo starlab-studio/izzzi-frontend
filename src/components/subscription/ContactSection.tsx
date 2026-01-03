@@ -1,8 +1,10 @@
 "use client";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { MoveUpRight } from "lucide-react";
+import ApiRoutes from "@/constants/routes";
 
 interface ContactSectionProps {
   onContactClick?: () => void;
@@ -44,11 +46,15 @@ const ContactSection: React.FC<ContactSectionProps> = ({ onContactClick }) => {
         </div>
         
         <Button
+          asChild
           className="bg-secondary-dark hover:bg-secondary-dark/90 text-content px-6 sm:px-[26px] py-4 sm:py-5 rounded-lg w-full sm:w-auto"
-          onClick={onContactClick}
         >
-          <span className="font-content text-sm sm:text-base">Nous contacter</span>
-          <MoveUpRight className="w-4 h-4" />
+          <Link href={ApiRoutes.CONTACT_PAGE}>
+            <span className="font-content text-sm sm:text-base">
+              Nous contacter
+            </span>
+            <MoveUpRight className="w-4 h-4" />
+          </Link>
         </Button>
       </div>
     </div>
