@@ -46,10 +46,53 @@ export function AlertsModal({
   const [activeTab, setActiveTab] = React.useState<"unprocessed" | "processed">(
     "unprocessed"
   );
+  const [localAlerts, setLocalAlerts] = React.useState<Alert[]>(alerts);
 
-  const filteredAlerts = alerts.filter((alert) =>
+  // Synchroniser localAlerts avec les props alerts quand elles changent
+  React.useEffect(() => {
+    setLocalAlerts(alerts);
+  }, [alerts]);
+
+  // Calculer le number côté frontend en fonction de l'état traité/non traité
+  const processedAlerts = localAlerts.filter((a) => a.isProcessed);
+  const unprocessedAlerts = localAlerts.filter((a) => !a.isProcessed);
+
+  const alertsWithNumbers = localAlerts.map((alert) => {
+    if (alert.isProcessed) {
+      const index = processedAlerts.findIndex((a) => a.id === alert.id);
+      return {
+        ...alert,
+        number: `Alerte ${index + 1}/${processedAlerts.length}`,
+      };
+    } else {
+      const index = unprocessedAlerts.findIndex((a) => a.id === alert.id);
+      return {
+        ...alert,
+        number: `Alerte ${index + 1}/${unprocessedAlerts.length}`,
+      };
+    }
+  });
+
+  const filteredAlerts = alertsWithNumbers.filter((alert) =>
     activeTab === "unprocessed" ? !alert.isProcessed : alert.isProcessed
   );
+
+  const handleMarkAsProcessed = (alertId: string, processed: boolean) => {
+    // Mise à jour optimiste de l'état local
+    setLocalAlerts((prevAlerts) =>
+      prevAlerts.map((alert) =>
+        alert.id === alertId ? { ...alert, isProcessed: processed } : alert
+      )
+    );
+
+    // Basculer automatiquement vers l'onglet "traitées" si on marque comme traitée
+    if (processed && activeTab === "unprocessed") {
+      setActiveTab("processed");
+    }
+
+    // Appeler le callback parent
+    onMarkAsProcessed?.(alertId, processed);
+  };
 
   return (
     <Modal
@@ -135,9 +178,14 @@ export function AlertsModal({
                     {alert.number}
                   </span>
                 </div>
-                <div className="px-4 py-1 bg-primary-dark rounded-full">
+                <div
+                  className={cn(
+                    "px-4 py-1 rounded-full",
+                    alert.isProcessed ? "bg-tertiary" : "bg-primary-dark"
+                  )}
+                >
                   <span className="text-[14px] font-bold font-content text-white">
-                    à traiter
+                    {alert.isProcessed ? "traitée" : "à traiter"}
                   </span>
                 </div>
               </div>
@@ -171,12 +219,12 @@ export function AlertsModal({
 
               <button
                 onClick={() =>
-                  onMarkAsProcessed?.(alert.id, !alert.isProcessed)
+                  handleMarkAsProcessed(alert.id, !alert.isProcessed)
                 }
                 className="absolute right-6 top-6 flex items-center gap-2"
               >
                 <span className="text-[14px] font-content text-content">
-                  Marquée comme traitée
+                  Marqué comme traitée
                 </span>
                 <div
                   className={cn(

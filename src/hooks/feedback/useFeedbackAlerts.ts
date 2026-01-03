@@ -28,6 +28,10 @@ export const useCommentOnAlert = () => {
       queryClient.invalidateQueries({
         queryKey: ["subjectAlerts", variables.subjectId],
       });
+      // Invalider la query des feedback subjects pour rafraîchir toutes les données
+      queryClient.invalidateQueries({
+        queryKey: ["feedbackSubjects"],
+      });
     },
   });
 };
@@ -49,6 +53,10 @@ export const useSendMessageForAlert = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ["subjectAlerts", variables.subjectId],
+      });
+      // Invalider la query des feedback subjects pour rafraîchir toutes les données
+      queryClient.invalidateQueries({
+        queryKey: ["feedbackSubjects"],
       });
     },
   });
@@ -76,8 +84,13 @@ export const useMarkAlertAsProcessed = () => {
         processed
       ),
     onSuccess: (_, variables) => {
+      // Invalider les queries des alertes spécifiques au sujet
       queryClient.invalidateQueries({
         queryKey: ["subjectAlerts", variables.subjectId],
+      });
+      // Invalider la query des feedback subjects pour rafraîchir toutes les données
+      queryClient.invalidateQueries({
+        queryKey: ["feedbackSubjects"],
       });
     },
   });

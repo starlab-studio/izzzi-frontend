@@ -283,8 +283,14 @@ export default function DashboardPage() {
         alertId,
         processed,
       });
+      toast.success(
+        processed
+          ? "Alerte marquée comme traitée"
+          : "Alerte marquée comme non traitée"
+      );
     } catch (error) {
       console.error("Error marking alert as processed:", error);
+      toast.error("Erreur lors de la mise à jour de l'alerte");
     }
   };
 
