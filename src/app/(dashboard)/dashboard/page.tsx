@@ -15,15 +15,17 @@ import {
 } from "@/components/ui/select";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { RoleGuard } from "@/components/auth/RoleGuard";
-import { FeedbackSummaryModal, AlertsModal } from "@/components/modals";
+import {
+  FeedbackSummaryModal,
+  AlertsModal,
+  CommentModal,
+} from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
 import { SortOption, FilterOption } from "@/types/feedback";
 import { cn } from "@/lib/utils";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage } from "@/lib/helpers/errorHandler";
 import {
-  useFeedbackSummary,
-  useSubjectAlerts,
   useFeedbackSubjects,
   useSendReminderBySubject,
 } from "@/hooks/feedback";
@@ -60,14 +62,19 @@ export default function DashboardPage() {
 
   const feedbackSummaryModal = useModal();
   const alertsModal = useModal();
+  const commentModal = useModal();
   const [selectedSubjectId, setSelectedSubjectId] = React.useState<
     string | null
   >(null);
+  const [selectedAlertId, setSelectedAlertId] = React.useState<string | null>(
+    null
+  );
   const [showSuccessToast, setShowSuccessToast] = React.useState(false);
   const [reminderError, setReminderError] = React.useState<string | null>(null);
 
   const sendMessageMutation = useSendMessageForAlert();
   const markProcessedMutation = useMarkAlertAsProcessed();
+  const commentMutation = useCommentOnAlert();
   const generateSummaryMutation = useGenerateSummary();
 
   const sendReminderBySubjectMutation = useSendReminderBySubject({
@@ -107,39 +114,9 @@ export default function DashboardPage() {
     return subjects;
   }, [subjectsData, showAlertsOnly]);
 
-  const getRealSubjectId = React.useCallback(
-    (id: string | null): string => {
-      if (!id) return "";
-      const subject = filteredSubjects.find((s) => s.id === id);
-      if (subject?.subjectId) {
-        return subject.subjectId;
-      }
-      return id.includes("_") ? id.split("_")[0] : id;
-    },
-    [filteredSubjects]
-  );
-
-  const realSelectedSubjectId = getRealSubjectId(selectedSubjectId);
-
   const selectedSubject = selectedSubjectId
     ? filteredSubjects.find((s) => s.id === selectedSubjectId)
     : null;
-
-  const formTypeForApi =
-    selectedSubject?.formType === "during"
-      ? "during"
-      : selectedSubject?.formType === "end"
-      ? "end"
-      : undefined;
-
-  const { data: feedbackSummary } = useFeedbackSummary(
-    realSelectedSubjectId,
-    formTypeForApi
-  );
-  const { data: alertsData } = useSubjectAlerts(
-    realSelectedSubjectId,
-    !!selectedSubjectId
-  );
 
   const handleViewFeedback = async (subjectId: string) => {
     if (!currentOrganizationId) {
@@ -237,15 +214,50 @@ export default function DashboardPage() {
 
   const handleComment = (alertId: string) => {
     if (!selectedSubjectId) return;
-    // TODO: Ouvrir un modal de commentaire ou implémenter la logique
-    console.log("Comment on alert:", alertId);
+    setSelectedAlertId(alertId);
+    commentModal.onOpen();
+  };
+
+  const handleCommentSubmit = async (comment: string) => {
+    if (
+      !selectedSubjectId ||
+      !selectedAlertId ||
+      !selectedSubject ||
+      !currentOrganizationId
+    )
+      return;
+    const realSubjectId =
+      selectedSubject.subjectId ||
+      (selectedSubjectId.includes("_")
+        ? selectedSubjectId.split("_")[0]
+        : selectedSubjectId);
+    try {
+      await commentMutation.mutateAsync({
+        organizationId: currentOrganizationId,
+        subjectId: realSubjectId,
+        alertId: selectedAlertId,
+        comment,
+      });
+      toast.success("Commentaire ajouté avec succès");
+      commentModal.onClose();
+      setSelectedAlertId(null);
+    } catch (error) {
+      console.error("Error commenting on alert:", error);
+      toast.error("Erreur lors de l'ajout du commentaire");
+    }
   };
 
   const handleSendMessage = async (alertId: string) => {
-    if (!selectedSubjectId) return;
-    const realSubjectId = getRealSubjectId(selectedSubjectId);
+    if (!selectedSubjectId || !selectedSubject || !currentOrganizationId)
+      return;
+    const realSubjectId =
+      selectedSubject.subjectId ||
+      (selectedSubjectId.includes("_")
+        ? selectedSubjectId.split("_")[0]
+        : selectedSubjectId);
     try {
       await sendMessageMutation.mutateAsync({
+        organizationId: currentOrganizationId,
         subjectId: realSubjectId,
         alertId,
       });
@@ -257,10 +269,16 @@ export default function DashboardPage() {
   };
 
   const handleMarkAsProcessed = async (alertId: string, processed: boolean) => {
-    if (!selectedSubjectId) return;
-    const realSubjectId = getRealSubjectId(selectedSubjectId);
+    if (!selectedSubjectId || !selectedSubject || !currentOrganizationId)
+      return;
+    const realSubjectId =
+      selectedSubject.subjectId ||
+      (selectedSubjectId.includes("_")
+        ? selectedSubjectId.split("_")[0]
+        : selectedSubjectId);
     try {
       await markProcessedMutation.mutateAsync({
+        organizationId: currentOrganizationId,
         subjectId: realSubjectId,
         alertId,
         processed,
@@ -407,11 +425,7 @@ export default function DashboardPage() {
             open={feedbackSummaryModal.open}
             onOpenChange={feedbackSummaryModal.onOpenChange}
             summary={
-              feedbackSummary?.fullSummary ||
-              feedbackSummary?.summary ||
-              selectedSubject?.fullSummary ||
-              selectedSubject?.summary ||
-              ""
+              selectedSubject?.fullSummary || selectedSubject?.summary || ""
             }
             onClose={feedbackSummaryModal.onClose}
           />
@@ -423,26 +437,25 @@ export default function DashboardPage() {
             courseCode={selectedSubject?.className || ""}
             teacherName={selectedSubject?.teacher || ""}
             alerts={
-              alertsData?.alerts?.map((alert: any) => ({
-                id: alert.id || String(Math.random()),
-                number: alert.number || "1/1",
-                content: alert.content || alert.text || "",
-                timestamp: alert.timestamp || "Il y a quelques instants",
-                isProcessed: alert.isProcessed || false,
-              })) ||
               selectedSubject?.alerts?.map((alert) => ({
                 id: alert.id,
                 number: alert.number,
                 content: alert.content,
                 timestamp: alert.timestamp,
-                isProcessed: false,
-              })) ||
-              []
+                isProcessed: alert.isProcessed || false,
+              })) || []
             }
             showSuccessToast={showSuccessToast}
             onComment={handleComment}
             onSendMessage={handleSendMessage}
             onMarkAsProcessed={handleMarkAsProcessed}
+          />
+
+          <CommentModal
+            open={commentModal.open}
+            onOpenChange={commentModal.onOpenChange}
+            onComment={handleCommentSubmit}
+            isLoading={commentMutation.isPending}
           />
         </div>
       </div>

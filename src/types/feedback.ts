@@ -8,6 +8,7 @@ export interface Alert {
   number: string;
   content: string;
   timestamp: string;
+  isProcessed: boolean;
 }
 
 export interface FeedbackSubject {

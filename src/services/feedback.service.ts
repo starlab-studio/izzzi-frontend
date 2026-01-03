@@ -46,6 +46,7 @@ interface FeedbackSubjectResponse {
     number: string;
     content: string;
     timestamp: string;
+    isProcessed: boolean;
   }>;
   alertsCount: number;
   summary: string;
@@ -404,6 +405,7 @@ export const FeedbackService = {
   },
 
   commentOnAlert: async (
+    organizationId: string,
     subjectId: string,
     alertId: string,
     comment: string
@@ -412,7 +414,9 @@ export const FeedbackService = {
       const response = await httpClientPrivate.post<{
         success: boolean;
         data: { success: boolean };
-      }>(ApiRoutes.FEEDBACK_ALERT_COMMENT(subjectId, alertId), { comment });
+      }>(ApiRoutes.FEEDBACK_ALERT_COMMENT(organizationId, subjectId, alertId), {
+        comment,
+      });
 
       if (response.data.success && response.data.data) {
         return response.data.data;
@@ -426,6 +430,7 @@ export const FeedbackService = {
   },
 
   sendMessageForAlert: async (
+    organizationId: string,
     subjectId: string,
     alertId: string
   ): Promise<{ success: boolean; message?: string }> => {
@@ -433,7 +438,13 @@ export const FeedbackService = {
       const response = await httpClientPrivate.post<{
         success: boolean;
         data: { success: boolean; message?: string };
-      }>(ApiRoutes.FEEDBACK_ALERT_SEND_MESSAGE(subjectId, alertId));
+      }>(
+        ApiRoutes.FEEDBACK_ALERT_SEND_MESSAGE(
+          organizationId,
+          subjectId,
+          alertId
+        )
+      );
 
       if (response.data.success && response.data.data) {
         return response.data.data;
@@ -450,6 +461,7 @@ export const FeedbackService = {
   },
 
   markAlertAsProcessed: async (
+    organizationId: string,
     subjectId: string,
     alertId: string,
     processed: boolean
@@ -458,9 +470,16 @@ export const FeedbackService = {
       const response = await httpClientPrivate.patch<{
         success: boolean;
         data: { success: boolean };
-      }>(ApiRoutes.FEEDBACK_ALERT_MARK_PROCESSED(subjectId, alertId), {
-        processed,
-      });
+      }>(
+        ApiRoutes.FEEDBACK_ALERT_MARK_PROCESSED(
+          organizationId,
+          subjectId,
+          alertId
+        ),
+        {
+          processed,
+        }
+      );
 
       if (response.data.success && response.data.data) {
         return response.data.data;

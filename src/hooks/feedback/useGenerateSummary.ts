@@ -25,10 +25,10 @@ export const useGenerateSummary = () => {
     },
     onSuccess: () => {
       toast.success("Résumé généré avec succès");
-      // Invalidate avec le bon queryKey (même que useFeedbackSubjects)
-      queryClient.invalidateQueries({ queryKey: ["feedbackSubjects"] });
-      // Forcer le refetch immédiat
-      queryClient.refetchQueries({ queryKey: ["feedbackSubjects"] });
+      queryClient.invalidateQueries({
+        queryKey: ["feedbackSubjects"],
+        exact: false,
+      });
     },
     onError: (error: any) => {
       console.error("Error generating summary:", error);

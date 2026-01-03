@@ -62,12 +62,24 @@ const ApiRoutes = {
     `/feedback/subjects/${subjectId}/summary/generate`,
   FEEDBACK_ALERTS: (subjectId: string) =>
     `/feedback/subjects/${subjectId}/alerts`,
-  FEEDBACK_ALERT_COMMENT: (subjectId: string, alertId: string) =>
-    `/feedback/subjects/${subjectId}/alerts/${alertId}/comment`,
-  FEEDBACK_ALERT_SEND_MESSAGE: (subjectId: string, alertId: string) =>
-    `/feedback/subjects/${subjectId}/alerts/${alertId}/send-message`,
-  FEEDBACK_ALERT_MARK_PROCESSED: (subjectId: string, alertId: string) =>
-    `/feedback/subjects/${subjectId}/alerts/${alertId}/mark-processed`,
+  FEEDBACK_ALERT_COMMENT: (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ) =>
+    `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/comment`,
+  FEEDBACK_ALERT_SEND_MESSAGE: (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ) =>
+    `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/send-message`,
+  FEEDBACK_ALERT_MARK_PROCESSED: (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ) =>
+    `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/mark-processed`,
 
   // Notifications
   NOTIFICATIONS: "/notifications",
