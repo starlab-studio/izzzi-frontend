@@ -6,6 +6,7 @@ export { CgvModal } from "./CgvModal";
 export { FeedbackSummaryModal } from "./FeedbackSummaryModal";
 export { DeleteAccountModal } from "./DeleteAccountModal";
 export { LoaderModal } from "./LoaderModal";
+export { AvatarUploadModal } from "./AvatarUploadModal";
 
 // Classes modals
 export { AddClassModal, EditClassModal, ArchiveClassModal } from "./classes";

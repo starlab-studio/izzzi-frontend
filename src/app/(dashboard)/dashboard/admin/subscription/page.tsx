@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {  MoveUpLeft } from "lucide-react";
 import toast from "react-hot-toast";
@@ -27,6 +27,7 @@ export default function SubscriptionManagementPage() {
     useCurrentOrganization();
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
   const [numberOfClasses, setNumberOfClasses] = useState(7);
+  const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
 
   const { data: plans = [], isLoading: isLoadingPlans } = usePricingPlans();
   const {
@@ -50,6 +51,12 @@ export default function SubscriptionManagementPage() {
   const isIzzziPlan = currentPlanId === izzziPlan?.id;
   const isSuperIzzziPlan = currentPlanId === superIzzziPlan?.id;
 
+  useEffect(() => {
+    if (!isCreatingSubscription && creatingPlanId !== null) {
+      setCreatingPlanId(null);
+    }
+  }, [isCreatingSubscription, creatingPlanId]);
+
   const handleBack = () => {
     router.push("/profile/admin");
   };
@@ -65,6 +72,7 @@ export default function SubscriptionManagementPage() {
       return;
     }
 
+    setCreatingPlanId(izzziPlan.id);
     initiateCheckout({
       planId: izzziPlan.id,
       quantity: 20,
@@ -107,6 +115,7 @@ export default function SubscriptionManagementPage() {
         return;
       }
 
+      setCreatingPlanId(superIzzziPlan.id);
       initiateCheckout({
         planId: superIzzziPlan.id,
         quantity: numberOfClasses,
@@ -244,7 +253,7 @@ export default function SubscriptionManagementPage() {
                       ctaText={
                         isIzzziPlan
                           ? "Plan actuel"
-                          : isCreatingSubscription
+                          : creatingPlanId === izzziPlan.id
                           ? "Création..."
                           : izzziPlan.ctaText
                       }
@@ -282,7 +291,7 @@ export default function SubscriptionManagementPage() {
                           ? updateQuantityMutation.isPending
                             ? "Mise à jour..."
                             : "Mettre à jour"
-                          : isCreatingSubscription
+                          : creatingPlanId === superIzzziPlan.id
                           ? "Création..."
                           : "Je choisis ce plan"
                       }
