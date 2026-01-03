@@ -30,13 +30,15 @@ export type MarkAsReadResponse = {
 export const NotificationsService = {
   getNotifications: async (): Promise<GetNotificationsResponse> => {
     try {
-      // const response = await httpClientPrivate.get(ApiRoutes.NOTIFICATIONS);
-      // return response.data;
-      
-      // TODO: Implement in backend - GET /notifications
-      console.log("getNotifications");
-      
-      // Mock data for now
+      const response = await httpClientPrivate.get<{
+        success: boolean;
+        data: GetNotificationsResponse;
+      }>(ApiRoutes.NOTIFICATIONS);
+
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
       return {
         notifications: [],
         unreadCount: 0,
@@ -49,14 +51,17 @@ export const NotificationsService = {
 
   markAsRead: async (data: MarkAsReadRequest): Promise<MarkAsReadResponse> => {
     try {
-      // const response = await httpClientPrivate.patch(
-      //   ApiRoutes.NOTIFICATION_MARK_READ(data.notificationId),
-      //   { read: data.read }
-      // );
-      // return response.data;
-      
-      // TODO: Implement in backend - PATCH /notifications/:notificationId/mark-read
-      console.log("markAsRead", data);
+      const response = await httpClientPrivate.patch<{
+        success: boolean;
+        data: MarkAsReadResponse;
+      }>(ApiRoutes.NOTIFICATION_MARK_READ(data.notificationId), {
+        read: data.read,
+      });
+
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
       return { success: true };
     } catch (error) {
       console.error(`Error marking notification as read: ${error}`);
@@ -66,11 +71,15 @@ export const NotificationsService = {
 
   markAllAsRead: async (): Promise<MarkAsReadResponse> => {
     try {
-      // const response = await httpClientPrivate.post(ApiRoutes.NOTIFICATIONS_MARK_ALL_READ);
-      // return response.data;
-      
-      // TODO: Implement in backend - POST /notifications/mark-all-read
-      console.log("markAllAsRead");
+      const response = await httpClientPrivate.post<{
+        success: boolean;
+        data: MarkAsReadResponse;
+      }>(ApiRoutes.NOTIFICATIONS_MARK_ALL_READ);
+
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
       return { success: true };
     } catch (error) {
       console.error(`Error marking all notifications as read: ${error}`);
@@ -78,4 +87,3 @@ export const NotificationsService = {
     }
   },
 };
-

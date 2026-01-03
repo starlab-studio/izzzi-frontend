@@ -32,6 +32,7 @@ import {
   useSendMessageForAlert,
   useMarkAlertAsProcessed,
 } from "@/hooks/feedback/useFeedbackAlerts";
+import { useGenerateSummary } from "@/hooks/feedback/useGenerateSummary";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { QuizService } from "@/services/quiz.service";
 
@@ -67,6 +68,7 @@ export default function DashboardPage() {
 
   const sendMessageMutation = useSendMessageForAlert();
   const markProcessedMutation = useMarkAlertAsProcessed();
+  const generateSummaryMutation = useGenerateSummary();
 
   const sendReminderBySubjectMutation = useSendReminderBySubject({
     onSuccess: (data) => {
@@ -198,6 +200,25 @@ export default function DashboardPage() {
   const handleViewMore = (subjectId: string) => {
     setSelectedSubjectId(subjectId);
     feedbackSummaryModal.onOpen();
+  };
+
+  const handleGenerateSummary = async (
+    subjectIdOrFullId: string,
+    formType?: string
+  ) => {
+    try {
+      let subjectId = subjectIdOrFullId;
+      if (subjectIdOrFullId.includes("_")) {
+        subjectId = subjectIdOrFullId.split("_")[0];
+      }
+
+      await generateSummaryMutation.mutateAsync({
+        subjectId,
+        formType: formType as "during" | "end" | undefined,
+      });
+    } catch (error) {
+      console.error("Error in handleGenerateSummary:", error);
+    }
   };
 
   const handleComment = (alertId: string) => {
@@ -365,6 +386,7 @@ export default function DashboardPage() {
                   onRemindStudents={handleRemindStudents}
                   onViewAllAlerts={handleViewAllAlerts}
                   onViewMore={handleViewMore}
+                  onGenerateSummary={handleGenerateSummary}
                 />
               ))}
             </div>

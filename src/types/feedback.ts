@@ -22,6 +22,13 @@ export interface FeedbackSubject {
   alerts: Alert[];
   alertsCount: number;
   summary: string;
+  fullSummary?: string;
+  summaryMetadata?: {
+    hasSummary: boolean;
+    isStale: boolean;
+    generatedAt: string | null;
+    feedbackCountAtGeneration: number | null;
+  };
   trialInfo: string;
   hasVisibleRetours: boolean;
 }

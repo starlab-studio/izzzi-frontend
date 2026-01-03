@@ -49,6 +49,13 @@ interface FeedbackSubjectResponse {
   }>;
   alertsCount: number;
   summary: string;
+  fullSummary?: string;
+  summaryMetadata?: {
+    hasSummary: boolean;
+    isStale: boolean;
+    generatedAt: string | null;
+    feedbackCountAtGeneration: number | null;
+  };
   hasVisibleRetours: boolean;
 }
 
@@ -98,6 +105,8 @@ function mapBackendSubjectToFrontend(
     alerts: backendSubject.alerts || [],
     alertsCount: backendSubject.alertsCount,
     summary: backendSubject.summary || "",
+    fullSummary: backendSubject.fullSummary,
+    summaryMetadata: backendSubject.summaryMetadata,
     trialInfo: "", // TODO: Calculer depuis subscription si disponible
     hasVisibleRetours: backendSubject.hasVisibleRetours,
   };
@@ -339,6 +348,54 @@ export const FeedbackService = {
       console.error(`Error fetching alerts for subject ${subjectId}: ${error}`);
       // En cas d'erreur, retourner un tableau vide plutôt que de faire échouer
       return { alerts: [] };
+    }
+  },
+
+  generateSubjectSummary: async (
+    subjectId: string,
+    params?: {
+      organizationId?: string;
+      formType?: "during" | "end";
+      periodDays?: number;
+    }
+  ): Promise<{
+    summary: string;
+    fullSummary?: string;
+    generatedAt: string;
+    feedbackCountAtGeneration: number;
+  }> => {
+    try {
+      const queryParams = new URLSearchParams();
+      if (params?.organizationId)
+        queryParams.append("organizationId", params.organizationId);
+      if (params?.formType) queryParams.append("formType", params.formType);
+      if (params?.periodDays)
+        queryParams.append("periodDays", params.periodDays.toString());
+
+      const response = await httpClientPrivate.post<{
+        success: boolean;
+        data: {
+          summary: string;
+          fullSummary?: string;
+          generatedAt: string;
+          feedbackCountAtGeneration: number;
+        };
+      }>(
+        `${ApiRoutes.FEEDBACK_GENERATE_SUMMARY(subjectId)}${
+          queryParams.toString() ? `?${queryParams.toString()}` : ""
+        }`
+      );
+
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
+      throw new Error("Failed to generate summary");
+    } catch (error) {
+      console.error(
+        `Error generating summary for subject ${subjectId}: ${error}`
+      );
+      throw error;
     }
   },
 

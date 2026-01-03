@@ -58,6 +58,8 @@ const ApiRoutes = {
     `/feedback/subjects/${subjectId}/moments/${momentId}/form-link`,
   FEEDBACK_SUMMARY: (subjectId: string) =>
     `/feedback/subjects/${subjectId}/summary`,
+  FEEDBACK_GENERATE_SUMMARY: (subjectId: string) =>
+    `/feedback/subjects/${subjectId}/summary/generate`,
   FEEDBACK_ALERTS: (subjectId: string) =>
     `/feedback/subjects/${subjectId}/alerts`,
   FEEDBACK_ALERT_COMMENT: (subjectId: string, alertId: string) =>
@@ -120,7 +122,8 @@ const ApiRoutes = {
   QUIZ_UPDATE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_DELETE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_SUBMIT: (quizId: string | number) => `/quizzes/${quizId}/submit`,
-  QUIZ_RESPONSE_STATUS: (quizId: string | number) => `/quizzes/${quizId}/response-status`,
+  QUIZ_RESPONSE_STATUS: (quizId: string | number) =>
+    `/quizzes/${quizId}/response-status`,
 
   // FAQ
   FAQ_TAB: (id: string) => `/faq/tab/${id}`,
