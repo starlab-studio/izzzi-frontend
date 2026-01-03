@@ -55,7 +55,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const fieldVariants = cva(
-  "group/field data-[invalid=true]:text-destructive flex w-full gap-1",
+  "group/field data-[invalid=true]:text-primary-dark flex w-full gap-1",
   {
     variants: {
       orientation: {
@@ -222,7 +222,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-destructive text-sm font-normal", className)}
+      className={cn("text-primary-dark text-sm font-normal", className)}
       {...props}
     >
       {content}

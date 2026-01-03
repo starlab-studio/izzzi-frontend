@@ -40,7 +40,7 @@ export const signUpBaseSchema = z.object({
 export const signUpAdminSchema = signUpBaseSchema.extend({
   organization: z
     .string()
-    .min(1, "Le nom de l'établissement doit contenir au moins 1 caractères")
+    .min(1, "Le nom de l'établissement doit contenir au moins 1 caractère")
     .max(50, "Le nom de l'établissement doit contenir au plus 50 caractères")
     .regex(
       /^[A-Za-z0-9À-ÖØ-öø-ÿ&'\-\s]+$/,
