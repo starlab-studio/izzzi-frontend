@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import Switch from "@/components/ui/switch";
 import { OrganizationSwitcher } from "@/components/organization";
 import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
-import { useUserFullName } from "@/hooks/user/useCurrentUser";
+import { useUserFullName, useCurrentUser } from "@/hooks/user/useCurrentUser";
 import { NotificationsModal } from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
 import {
@@ -37,6 +37,7 @@ const Header = () => {
   const { data: classesData } = useClasses();
 
   const userName = useUserFullName();
+  const { data: currentUser } = useCurrentUser();
   const organizationName = currentMembership?.organization.name || "";
   const roleName = getRoleLabel(currentMembership?.role || "");
   const unreadCount = notificationsData?.unreadCount || 0;
@@ -138,7 +139,15 @@ const Header = () => {
               className="flex items-center gap-[10px] cursor-pointer"
             >
               <div className="relative size-[51px] rounded-full bg-content text-background flex items-center justify-center overflow-hidden shrink-0">
-                <User className="size-6" />
+                {currentUser?.avatarUrl ? (
+                  <img
+                    src={currentUser.avatarUrl}
+                    alt={userName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User className="size-6" />
+                )}
               </div>
               <div className="flex flex-col gap-0.5 items-start justify-center">
                 <p className="text-base font-normal text-content leading-normal whitespace-nowrap">
@@ -243,8 +252,16 @@ const Header = () => {
             onClick={closeSidebar}
             className="flex items-center gap-3"
           >
-            <div className="size-12 rounded-full bg-content text-background flex items-center justify-center shrink-0">
-              <User className="size-5" />
+            <div className="size-12 rounded-full bg-content text-background flex items-center justify-center overflow-hidden shrink-0">
+              {currentUser?.avatarUrl ? (
+                <img
+                  src={currentUser.avatarUrl}
+                  alt={userName}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <User className="size-5" />
+              )}
             </div>
             <div className="flex flex-col gap-0.5">
               <p className="text-base font-medium text-content leading-normal">

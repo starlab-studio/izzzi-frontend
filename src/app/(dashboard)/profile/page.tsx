@@ -12,7 +12,10 @@ import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganizat
 import { useCurrentMembership } from "@/hooks/organization/useCurrentMembership";
 import { useUpdateProfile, useUpdatePassword, useLogout } from "@/hooks/auth";
 import CustomButton from "@/components/CustomButton";
+import { AvatarUploadModal } from "@/components/modals";
 import { ProfileForm } from "@/components/forms/profileForm";
+import { useModal } from "@/hooks/useModal";
+import { useAvatarUpload } from "@/hooks/storage";
 import { PasswordForm } from "@/components/forms/passwordForm";
 import { ProfileFormData } from "@/components/forms/schemas/profileSchema";
 import { PasswordFormData } from "@/components/forms/schemas/passwordSchema";
@@ -32,6 +35,23 @@ export default function ProfilePage() {
 
   const [isEditingProfile, setIsEditingProfile] = React.useState(false);
   const [isEditingPassword, setIsEditingPassword] = React.useState(false);
+  const avatarUploadModal = useModal();
+
+  const {
+    uploadAvatar,
+    isUploading: isUploadingAvatar,
+    uploadProgress,
+    error: avatarUploadError,
+    reset: resetAvatarUpload,
+  } = useAvatarUpload({
+    onSuccess: () => {
+      avatarUploadModal.onClose();
+      toast.success("Photo de profil mise à jour avec succès");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erreur lors de l'upload de la photo");
+    },
+  });
   
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
@@ -55,6 +75,11 @@ export default function ProfilePage() {
 
   const handleEditProfile = () => {
     setIsEditingProfile(true);
+  };
+
+  const handleEditProfilePhoto = () => {
+    resetAvatarUpload();
+    avatarUploadModal.onOpen();
   };
 
   const handleSaveProfile = (data: ProfileFormData) => {
@@ -141,7 +166,7 @@ export default function ProfilePage() {
                   )}
                 </div>
                 <button
-                  onClick={handleEditProfile}
+                  onClick={handleEditProfilePhoto}
                   className="absolute bottom-0 right-0 bg-secondary-dark rounded-full p-[10px] flex items-center justify-center hover:bg-secondary-dark/90 transition-colors"
                   title="Modifier la photo"
                 >
@@ -226,6 +251,19 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      <AvatarUploadModal
+        open={avatarUploadModal.open}
+        onOpenChange={avatarUploadModal.onOpenChange}
+        onUpload={uploadAvatar}
+        onCancel={() => {
+          resetAvatarUpload();
+          avatarUploadModal.onClose();
+        }}
+        isLoading={isUploadingAvatar}
+        uploadProgress={uploadProgress}
+        error={avatarUploadError}
+      />
     </RoleGuard>
   );
 }

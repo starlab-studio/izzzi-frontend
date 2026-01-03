@@ -17,7 +17,8 @@ import {
 } from "@/hooks/auth";
 
 import CustomButton from "@/components/CustomButton";
-import { DeleteAccountModal } from "@/components/modals";
+import { DeleteAccountModal, AvatarUploadModal } from "@/components/modals";
+import { useAvatarUpload } from "@/hooks/storage";
 import { ProfileForm } from "@/components/forms/profileForm";
 import { PasswordForm } from "@/components/forms/passwordForm";
 import { ProfileFormData } from "@/components/forms/schemas/profileSchema";
@@ -35,9 +36,26 @@ export default function AdminProfilePage() {
     useCurrentOrganization();
   const { data: currentUser, isLoading: isLoadingUser } = useCurrentUser();
   const deleteAccountModal = useModal();
+  const avatarUploadModal = useModal();
 
   const [isEditingPassword, setIsEditingPassword] = React.useState(false);
   const [isEditingProfile, setIsEditingProfile] = React.useState(false);
+
+  const {
+    uploadAvatar,
+    isUploading: isUploadingAvatar,
+    uploadProgress,
+    error: avatarUploadError,
+    reset: resetAvatarUpload,
+  } = useAvatarUpload({
+    onSuccess: () => {
+      avatarUploadModal.onClose();
+      toast.success("Photo de profil mise à jour avec succès");
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erreur lors de l'upload de la photo");
+    },
+  });
 
   const updateProfileMutation = useUpdateProfile();
   const updatePasswordMutation = useUpdatePassword();
@@ -65,8 +83,8 @@ export default function AdminProfilePage() {
   };
 
   const handleEditProfilePhoto = () => {
-    // TODO: Handle edit profile photo
-    console.log("Ouvir la modale d'édition de photo");
+    resetAvatarUpload();
+    avatarUploadModal.onOpen();
   };
 
   const handleEditProfile = () => {
@@ -332,6 +350,19 @@ export default function AdminProfilePage() {
           });
         }}
         onCancel={deleteAccountModal.onClose}
+      />
+
+      <AvatarUploadModal
+        open={avatarUploadModal.open}
+        onOpenChange={avatarUploadModal.onOpenChange}
+        onUpload={uploadAvatar}
+        onCancel={() => {
+          resetAvatarUpload();
+          avatarUploadModal.onClose();
+        }}
+        isLoading={isUploadingAvatar}
+        uploadProgress={uploadProgress}
+        error={avatarUploadError}
       />
     </>
   );
