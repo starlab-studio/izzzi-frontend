@@ -3,6 +3,7 @@ import axios from "axios";
 import AppConfig from "@/constants/config";
 import { AuthService } from "@/services/auth.service";
 import { useUserStore } from "@/store/user.store";
+import { isPublicPage } from "@/utils/route.utils";
 
 const httpClientPublic = axios.create({
   baseURL: AppConfig.backend.api_base_url,
@@ -69,17 +70,31 @@ httpClientPrivate.interceptors.response.use(
     };
 
     if (status === 401 && !originalRequest._retry) {
+      const currentPath =
+        typeof window !== "undefined" ? window.location.pathname : "";
+      const isOnPublicPage = isPublicPage(currentPath);
+
       console.log("[Axios Interceptor] 401 error detected", {
         url,
         code,
         isRefreshCall,
         isSignInCall,
+        isOnPublicPage,
         responseData: error.response?.data,
       });
 
       if (isRefreshCall || isSignInCall) {
         console.log(
           "[Axios Interceptor] Refresh/signin call failed, redirecting to login"
+        );
+        redirectToLogin();
+        return Promise.reject(error);
+      }
+
+      // Skip refresh token attempt if we're on a public page
+      if (isOnPublicPage) {
+        console.log(
+          "[Axios Interceptor] On public page, skipping refresh token attempt"
         );
         redirectToLogin();
         return Promise.reject(error);
