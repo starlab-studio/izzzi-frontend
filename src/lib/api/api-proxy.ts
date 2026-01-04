@@ -8,6 +8,8 @@ type ProxyOptions = {
   endpoint: string;
   request: NextRequest;
   body?: any;
+  params?: Record<string, string>;
+  requireAuth?: boolean;
 };
 
 export async function proxyToBackend({
@@ -15,9 +17,18 @@ export async function proxyToBackend({
   endpoint,
   request,
   body,
+  params,
+  requireAuth = true,
 }: ProxyOptions) {
   try {
     const cookies = request.headers.get("cookie");
+    
+    // Build URL with query params if provided
+    let url = `${API_URL}${endpoint}`;
+    if (params && Object.keys(params).length > 0) {
+      const searchParams = new URLSearchParams(params);
+      url = `${url}?${searchParams.toString()}`;
+    }
 
     if (endpoint === "/auth/refresh-token" || endpoint === "/auth/login") {
       console.log(`[BFF Proxy] ${endpoint} request`, {
@@ -45,14 +56,14 @@ export async function proxyToBackend({
       }
     }
 
-    const response = await fetch(`${API_URL}${endpoint}`, {
+    const response = await fetch(url, {
       method,
       headers: {
         "Content-Type": "application/json",
-        ...(cookies && { Cookie: cookies }),
+        ...(requireAuth && cookies && { Cookie: cookies }),
       },
       ...(requestBody && { body: JSON.stringify(requestBody) }),
-      credentials: "include",
+      credentials: requireAuth ? "include" : "omit",
     });
 
     let data;

@@ -9,7 +9,7 @@ function ContactPage() {
         <div className="min-h-screen bg-background">
             <div className="container mx-auto flex flex-col items-center gap-10 pt-24 pb-10 px-4">
                 <div className="text-center space-y-3 mb-4">
-                    <h1 className="font-title text-headline md:text-subtitle leading-tight text-content">
+                    <h1 className="font-title text-headline md:text-subtitle leading-tight text-content mt-16">
                         Votre établissement dépasse nos <br className="hidden md:block" />
                         formules standards ?
                     </h1>

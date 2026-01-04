@@ -10,6 +10,9 @@ export const useSignIn = (options?: { onSuccess?: () => void }) => {
     mutationFn: (credentials: ISignInCreadentials) =>
       AuthService.signin(credentials),
     onSuccess: (data) => {
+      // Invalidate user cache to fetch fresh user data
+      queryClient.invalidateQueries({ queryKey: ["current-user"] });
+      
       queryClient.prefetchQuery({
         queryKey: ["user-memberships"],
         queryFn: () => OrganizationService.getUserMemberships(),
