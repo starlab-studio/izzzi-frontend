@@ -48,12 +48,10 @@ export function AlertsModal({
   );
   const [localAlerts, setLocalAlerts] = React.useState<Alert[]>(alerts);
 
-  // Synchroniser localAlerts avec les props alerts quand elles changent
   React.useEffect(() => {
     setLocalAlerts(alerts);
   }, [alerts]);
 
-  // Calculer le number côté frontend en fonction de l'état traité/non traité
   const processedAlerts = localAlerts.filter((a) => a.isProcessed);
   const unprocessedAlerts = localAlerts.filter((a) => !a.isProcessed);
 

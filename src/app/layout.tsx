@@ -5,6 +5,7 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { NextIntlClientProvider } from "next-intl";
 import { TanstackProvider } from "@/lib/tanstack/provider";
+import { SocketProvider } from "@/contexts/SocketContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,7 +33,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <TanstackProvider>
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          <SocketProvider>
+            <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          </SocketProvider>
         </TanstackProvider>
         <Toaster />
       </body>

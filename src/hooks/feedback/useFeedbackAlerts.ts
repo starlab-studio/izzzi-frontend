@@ -28,7 +28,6 @@ export const useCommentOnAlert = () => {
       queryClient.invalidateQueries({
         queryKey: ["subjectAlerts", variables.subjectId],
       });
-      // Invalider la query des feedback subjects pour rafraîchir toutes les données
       queryClient.invalidateQueries({
         queryKey: ["feedbackSubjects"],
       });
