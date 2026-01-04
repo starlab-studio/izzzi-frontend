@@ -82,7 +82,7 @@ export default function SubscriptionManagementPage() {
 
   const handleSuperIzzziCta = () => {
     if (numberOfClasses >= 20) {
-      router.push("/contact");
+      router.push("/dashboard/admin/subscription/contact");
       return;
     }
 

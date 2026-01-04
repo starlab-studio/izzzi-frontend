@@ -78,7 +78,7 @@ export function SuperAdminSidebar() {
         )}
       >
         <div className="flex flex-col h-full">
-          <div className="h-20 flex items-center gap-3 px-6 border-b border-input-normal">
+          <div className="h-16 flex items-center gap-3 px-6 border-b border-input-normal shrink-0">
             <Link href="/super-admin" className="flex items-center gap-3">
               <Image
                 src={images.LogoHeader}
