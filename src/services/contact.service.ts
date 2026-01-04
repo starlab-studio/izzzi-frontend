@@ -1,59 +1,18 @@
 import { httpClientPublic, httpClientPrivate } from "@/lib/axios/clients";
-
-export enum ContactRequestStatus {
-  PENDING = "pending",
-  IN_PROGRESS = "in_progress",
-  RESOLVED = "resolved",
-  ARCHIVED = "archived",
-}
-
-export interface ContactRequest {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string | null;
-  organizationName: string | null;
-  numberOfClasses: number | null;
-  message: string;
-  status: ContactRequestStatus;
-  notes: string | null;
-  processedBy: string | null;
-  processedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateContactRequestInput {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone?: string;
-  organizationName?: string;
-  numberOfClasses?: number;
-  message: string;
-}
-
-export interface UpdateContactRequestInput {
-  status?: ContactRequestStatus;
-  notes?: string;
-}
-
-export interface ContactRequestsResponse {
-  data: ContactRequest[];
-  total: number;
-  limit: number;
-  offset: number;
-}
+import type {
+  ContactRequestStatus,
+  ContactRequest,
+  CreateContactRequestInput,
+  UpdateContactRequestInput,
+  ContactRequestsResponse,
+} from "@/types/contact";
 
 export const ContactService = {
-  // Public endpoint - no auth required
   async submitContactRequest(data: CreateContactRequestInput): Promise<{ id: string }> {
     const response = await httpClientPublic.post("/contact", data);
     return response.data.data;
   },
 
-  // Super admin endpoints
   async getContactRequests(params?: {
     status?: ContactRequestStatus;
     limit?: number;

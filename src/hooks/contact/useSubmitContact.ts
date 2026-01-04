@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { ContactService, CreateContactRequestInput } from "@/services/contact.service";
+import { ContactService } from "@/services/contact.service";
+import type { CreateContactRequestInput } from "@/types/contact";
 import toast from "react-hot-toast";
 
 export const useSubmitContact = () => {

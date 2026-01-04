@@ -3,12 +3,13 @@ import { proxyToBackend } from "@/lib/api/api-proxy";
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const body = await request.json();
   return proxyToBackend({
     method: "POST",
-    endpoint: `/contact/${params.id}/reply`,
+    endpoint: `/contact/${id}/reply`,
     request,
     body,
   });

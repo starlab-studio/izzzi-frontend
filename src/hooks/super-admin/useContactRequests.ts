@@ -1,9 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  ContactService,
-  ContactRequestStatus,
-  UpdateContactRequestInput,
-} from "@/services/contact.service";
+import { ContactService } from "@/services/contact.service";
+import type { ContactRequestStatus, UpdateContactRequestInput } from "@/types/contact";
 import toast from "react-hot-toast";
 
 export const useContactRequests = (params?: {

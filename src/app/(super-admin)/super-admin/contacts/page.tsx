@@ -32,7 +32,7 @@ import {
   useUpdateContactRequest,
   useDeleteContactRequest,
 } from "@/hooks/super-admin";
-import { ContactRequestStatus } from "@/services/contact.service";
+import { ContactRequestStatus } from "@/types/contact";
 import { Spinner } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ReplyContactModal } from "@/components/modals/ReplyContactModal";
