@@ -61,18 +61,20 @@ export function AlertBanner({
           dangerouslySetInnerHTML={{ __html: message }}
         />
       </div>
-      <button
-        onClick={handleClick}
-        className={cn(
-          "inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:w-auto sm:text-sm",
-          isActive
-            ? "text-primary-light hover:bg-primary-light/10"
-            : "text-primary-dark hover:bg-primary-dark/10"
-        )}
-      >
-        {actionLabel}
-        <MoveUpRight className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-      </button>
+      {actionLabel && (
+        <button
+          onClick={handleClick}
+          className={cn(
+            "inline-flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition sm:w-auto sm:text-sm",
+            isActive
+              ? "text-primary-light hover:bg-primary-light/10"
+              : "text-primary-dark hover:bg-primary-dark/10"
+          )}
+        >
+          {actionLabel}
+          <MoveUpRight className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+        </button>
+      )}
     </div>
   );
 }
