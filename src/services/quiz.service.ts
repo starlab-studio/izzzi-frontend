@@ -316,4 +316,42 @@ export const QuizService = {
       throw error;
     }
   },
+
+  async exportQuizStatistics(quizId: string, organizationId: string, format: "csv" | "xlsx" = "csv"): Promise<void> {
+    try {
+      const response = await httpClientPrivate.get(
+        `/quizzes/${quizId}/export?organizationId=${organizationId}&format=${format}`,
+        {
+          responseType: "blob",
+        }
+      );
+
+      const contentType = format === "xlsx" 
+        ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        : "text/csv;charset=utf-8;";
+      const blob = new Blob([response.data], { type: contentType });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+
+      const contentDisposition = response.headers["content-disposition"];
+      const defaultExtension = format === "xlsx" ? "xlsx" : "csv";
+      let filename = `retours_quiz_${quizId}.${defaultExtension}`;
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = decodeURIComponent(filenameMatch[1].replace(/['"]/g, ""));
+        }
+      }
+
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(`Error exporting statistics for quiz ${quizId}:`, error);
+      throw error;
+    }
+  },
 };
