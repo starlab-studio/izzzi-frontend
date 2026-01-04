@@ -69,7 +69,7 @@ export default function CheckoutPage() {
   const handleSuccess = () => {
     sessionStorage.removeItem("stripeClientSecret");
     sessionStorage.removeItem("subscriptionData");
-    router.push("/dashboard/admin/checkout/success");
+    router.push("/dashboard/admin/subscription/checkout/success");
   };
 
   const handleError = (error: string) => {

@@ -35,6 +35,8 @@ import {
 import { ContactRequestStatus } from "@/services/contact.service";
 import { Spinner } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { ReplyContactModal } from "@/components/modals/ReplyContactModal";
+import { useSendContactReply } from "@/hooks/contact/useSendContactReply";
 
 const statusConfig = {
   [ContactRequestStatus.PENDING]: {
@@ -61,12 +63,20 @@ const statusConfig = {
 
 export default function ContactRequestsPage() {
   const [statusFilter, setStatusFilter] = useState<ContactRequestStatus | "all">("all");
+  const [replyModalOpen, setReplyModalOpen] = useState(false);
+  const [selectedContact, setSelectedContact] = useState<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  } | null>(null);
 
   const { data: contactsData, isLoading } = useContactRequests(
     statusFilter === "all" ? undefined : { status: statusFilter }
   );
   const updateMutation = useUpdateContactRequest();
   const deleteMutation = useDeleteContactRequest();
+  const sendReplyMutation = useSendContactReply();
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("fr-FR", {
@@ -86,6 +96,34 @@ export default function ContactRequestsPage() {
     if (confirm("Êtes-vous sûr de vouloir supprimer cette demande ?")) {
       deleteMutation.mutate(id);
     }
+  };
+
+  const handleOpenReplyModal = (contact: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  }) => {
+    setSelectedContact(contact);
+    setReplyModalOpen(true);
+  };
+
+  const handleSendReply = (subject: string, message: string) => {
+    if (!selectedContact) return;
+
+    sendReplyMutation.mutate(
+      {
+        contactRequestId: selectedContact.id,
+        subject,
+        message,
+      },
+      {
+        onSuccess: () => {
+          setReplyModalOpen(false);
+          setSelectedContact(null);
+        },
+      }
+    );
   };
 
   if (isLoading) {
@@ -224,7 +262,14 @@ export default function ContactRequestsPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
-                          onClick={() => (window.location.href = `mailto:${contact.email}`)}
+                          onClick={() =>
+                            handleOpenReplyModal({
+                              id: contact.id,
+                              firstName: contact.firstName,
+                              lastName: contact.lastName,
+                              email: contact.email,
+                            })
+                          }
                         >
                           <Mail className="w-4 h-4 mr-2" />
                           Envoyer un email
@@ -252,6 +297,22 @@ export default function ContactRequestsPage() {
           </div>
         )}
       </div>
+
+      <ReplyContactModal
+        open={replyModalOpen}
+        onOpenChange={setReplyModalOpen}
+        contactName={
+          selectedContact
+            ? `${selectedContact.firstName} ${selectedContact.lastName}`
+            : undefined
+        }
+        contactEmail={selectedContact?.email}
+        onSend={handleSendReply}
+        onCancel={() => {
+          setReplyModalOpen(false);
+          setSelectedContact(null);
+        }}
+      />
     </div>
   );
 }
