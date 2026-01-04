@@ -4,13 +4,13 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { MoveUpLeft } from "lucide-react";
 import { Spinner } from "@/components/ui";
-import Link from "next/link";
 import { StripeProvider } from "@/lib/stripe/stripe-provider";
 import CheckoutForm, {
   CheckoutFormRef,
 } from "@/components/subscription/CheckoutForm";
 import toast from "react-hot-toast";
 import { useCalculatePrice } from "@/hooks/subscription/useCalculatePrice";
+import { CgvModal } from "@/components/modals/CgvModal";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -23,6 +23,7 @@ export default function CheckoutPage() {
     "annual"
   );
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [isCgvModalOpen, setIsCgvModalOpen] = useState(false);
 
   const numberOfClasses = subscriptionData?.quantity || 1;
   const planId = subscriptionData?.planId;
@@ -313,9 +314,13 @@ export default function CheckoutPage() {
               />
               <span className="text-sm text-content">
                 J'accepte les{" "}
-                <Link href="/cgv" className="underline">
+                <button
+                  type="button"
+                  onClick={() => setIsCgvModalOpen(true)}
+                  className="underline hover:text-primary-dark transition-colors"
+                >
                   Conditions Générales de Vente (CGV)
-                </Link>
+                </button>
               </span>
             </label>
           </div>
@@ -367,6 +372,11 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
+
+      <CgvModal
+        open={isCgvModalOpen}
+        onOpenChange={setIsCgvModalOpen}
+      />
     </div>
   );
 }
