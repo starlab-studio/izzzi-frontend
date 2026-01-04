@@ -126,11 +126,6 @@ export interface ArchiveClassResponse {
   message?: string;
 }
 
-export interface ExportClassResponse {
-  success: boolean;
-  pdfUrl?: string;
-  message?: string;
-}
 
 export interface ClassSubject {
   id: number;

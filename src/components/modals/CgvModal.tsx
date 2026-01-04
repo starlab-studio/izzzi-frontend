@@ -4,7 +4,6 @@ import * as React from "react";
 import { ArrowLeft, MoveUpRight } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { DialogTitle } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
 import CustomButton from "@/components/CustomButton";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +36,6 @@ export function CgvModal({
       onOpenChange={onOpenChange ?? (() => {})}
       className={cn("sm:max-w-[687px] p-12 gap-10", className)}
     >
-        {/* Back Button (optional) */}
         {showBackButton && (
           <button
             onClick={onBackClick}
@@ -50,12 +48,10 @@ export function CgvModal({
           </button>
         )}
 
-        {/* Header */}
         <DialogTitle className="text-[18px] font-title text-content leading-normal">
           Condition Générales de Vente
         </DialogTitle>
 
-        {/* Content - Scrollable */}
         <div className="flex flex-col gap-7 h-[414px] overflow-y-auto scrollbar-hide relative">
           <div className="text-content font-content">
             <p className="text-[12px] leading-normal mb-0">
@@ -210,8 +206,7 @@ export function CgvModal({
           </div>
         </div>
 
-        {/* Footer with Close Button */}
-        <div className="flex gap-7 items-center">
+        <div className="flex gap-7 items-center mt-10">
           <CustomButton
             onClick={handleClose}
             variant="ghost"

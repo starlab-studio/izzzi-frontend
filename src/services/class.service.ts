@@ -13,12 +13,6 @@ export type ArchiveClassResponse = {
   message?: string;
 };
 
-export type ExportClassResponse = {
-  success: boolean;
-  pdfUrl?: string;
-  message?: string;
-};
-
 export const ClassService = {
   getClasses: async (organizationId: string, archived?: boolean): Promise<ClassListResponse> => {
     try {
@@ -118,24 +112,6 @@ export const ClassService = {
       return response.data;
     } catch (error) {
       console.error(`Error archiving class ${classId}: ${error}`);
-      throw error;
-    }
-  },
-
-  exportClass: async (id: string): Promise<ExportClassResponse> => {
-    try {
-      // const response = await httpClientPrivate.get(ApiRoutes.CLASS_EXPORT(id), {
-      //   responseType: 'blob',
-      // });
-      // return response.data;
-      console.log("Exporting class:", id);
-      return {
-        success: true,
-        pdfUrl: "https://www.google.com",
-      };
-      // TODO: Implement in backend - GET /classes/:id/export
-    } catch (error) {
-      console.error(`Error exporting class ${id}: ${error}`);
       throw error;
     }
   },

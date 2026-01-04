@@ -82,7 +82,7 @@ export default function SubscriptionManagementPage() {
 
   const handleSuperIzzziCta = () => {
     if (numberOfClasses >= 20) {
-      window.location.href = "mailto:hello@izzzi.io";
+      router.push("/dashboard/admin/subscription/contact");
       return;
     }
 

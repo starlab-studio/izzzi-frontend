@@ -1,8 +1,20 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 const Footer = () => {
-  return (
-    <footer className="relative w-full">
+  const pathname = usePathname();
+  const isSuperAdminPage = pathname?.startsWith("/super-admin");
+  
+  // Don't show footer on super admin pages
+  if (isSuperAdminPage) {
+    return null;
+  }
+
+  return ( 
+    <footer className="relative w-full rounded-t-3xl">
       <div className="bg-primary-dark w-full text-white">
         <div className="max-w-7xl mx-auto px-4 py-16">
           <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8">
@@ -25,9 +37,15 @@ const Footer = () => {
                 Plan du site
               </h3>
               <div className="flex flex-col gap-4 font-content text-base text-white">
-                <p>Nos tarifs</p>
-                <p className="text-white">S'inscrire</p>
-                <p className="text-white">Se connecter</p>
+                <Link href="/subscription" className="text-white">
+                  Nos tarifs
+                </Link>
+                <Link href="/auth/authenticate?tab=signup" className="text-white">
+                  S'inscrire
+                </Link>
+                <Link href="/auth/authenticate?tab=signin" className="text-white">
+                  Se connecter
+                </Link>
               </div>
             </div>
 

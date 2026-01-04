@@ -24,6 +24,7 @@ import { IAdminSignUpData, ISignInCreadentials } from "@/services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useState } from "react";
 import { useSignIn } from "@/hooks/auth/useSignIn";
+import { useQueryClient } from "@tanstack/react-query";
 
 enum AuthTabValue {
   SIGNUP = "signup",
@@ -39,6 +40,7 @@ function SignUp() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations();
+  const queryClient = useQueryClient();
   const isInvitationFlow = searchParams.get("invitation") === "true";
 
   const [currentTab, setCurrentTab] = useState<AuthTabValue>(() => {
@@ -128,12 +130,27 @@ function SignUp() {
     isPending: isSignInPending,
     error: signInError,
   } = useSignIn({
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Connexion réussie");
       if (invitationToken) {
         acceptInvitationMutation.mutate(invitationToken);
       } else {
-        router.replace("/classes");
+        try {
+          const { UserService } = await import("@/services/user.service");
+          const user = await queryClient.fetchQuery({
+            queryKey: ["current-user"],
+            queryFn: () => UserService.getCurrentUser(),
+            staleTime: 0,
+          });
+          
+          if (user.role === "SUPER_ADMIN") {
+            router.replace("/super-admin");
+          } else {
+            router.replace("/classes");
+          }
+        } catch (error) {
+          router.replace("/classes");
+        }
       }
     },
   });
@@ -159,7 +176,6 @@ function SignUp() {
 
   const handleTabChange = (newTab: AuthTabValue) => {
     setCurrentTab(newTab);
-    // Update URL to reflect the current tab
     const params = new URLSearchParams(searchParams?.toString());
     params.set("tab", newTab);
     router.replace(`/auth/authenticate?${params.toString()}`);
@@ -191,7 +207,7 @@ function SignUp() {
   };
 
   return (
-    <div className="min-h-screen max-w-custom-xl bg-background">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto flex justify-center items-center py-10 px-4 xl:px-0">
         <div className="w-full flex flex-col justify-center items-center gap-10">
           <Link href={`/`}>
