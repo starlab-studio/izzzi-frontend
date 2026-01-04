@@ -52,6 +52,16 @@ export type InvitationAcceptPayload = {
   token: string;
 };
 
+export type CompleteGoogleRegistrationData = {
+  pendingToken: string;
+  companyName: string;
+};
+
+export type CompleteGoogleRegistrationResponse = {
+  accessToken: string;
+  refreshToken: string;
+};
+
 export const AuthService = {
   signup: async (data: IAdminSignUpData): Promise<AdminSignUpResponseType> => {
     const response = await httpClientPublic.post(ApiRoutes.ADMIN_SIGNUP, data);
@@ -140,5 +150,20 @@ export const AuthService = {
 
   logout: async (): Promise<void> => {
     await httpClientPrivate.post(ApiRoutes.LOGOUT);
+  },
+
+  initiateGoogleAuth: (): void => {
+    // Redirect to BFF route which will redirect to backend
+    window.location.href = "/api/auth/google/authorize";
+  },
+
+  completeGoogleRegistration: async (
+    data: CompleteGoogleRegistrationData
+  ): Promise<CompleteGoogleRegistrationResponse> => {
+    const response = await httpClientPublic.post(
+      ApiRoutes.GOOGLE_COMPLETE_REGISTRATION,
+      data
+    );
+    return response.data.data;
   },
 };

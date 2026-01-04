@@ -10,6 +10,8 @@ const ApiRoutes = {
   FORGOT_PASSWORD: "/auth/password/forgot",
   RESET_PASSWORD: "/auth/password/reset",
   CHANGE_PASSWORD: "/auth/password/change",
+  GOOGLE_AUTHORIZE: "/auth/google/authorize",
+  GOOGLE_COMPLETE_REGISTRATION: "/auth/google/complete-registration",
   INVITATION_VALIDATE: "/organizations/invitations/validate",
   INVITATION_SEND: (organizationId: string) =>
     `/organizations/${organizationId}/invitations`,
