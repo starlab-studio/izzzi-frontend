@@ -25,6 +25,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { useState } from "react";
 import { useSignIn } from "@/hooks/auth/useSignIn";
 import { useGoogleAuth } from "@/hooks/auth/useGoogleAuth";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 enum AuthTabValue {
   SIGNUP = "signup",
@@ -140,6 +141,7 @@ function SignUp() {
   });
 
   const { initiateGoogleAuth } = useGoogleAuth();
+  const analytics = useAnalytics();
 
   function signUpHandler(data: z.infer<SignUpFormDataType>) {
     signup(data as IAdminSignUpData);
@@ -260,7 +262,10 @@ function SignUp() {
                 <span className="font-title text-lg font-bold">Ou</span>
                 <button
                   type="button"
-                  onClick={initiateGoogleAuth}
+                  onClick={() => {
+                    analytics.auth.signUpStarted("google");
+                    initiateGoogleAuth();
+                  }}
                   className="flex items-center gap-3 px-3 py-2.5 border border-black rounded-full text-sm font-roboto cursor-pointer hover:bg-gray-50 transition-colors"
                 >
                   <Image src={icons.Google} alt="Google icon" />

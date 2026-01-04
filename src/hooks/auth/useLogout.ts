@@ -4,6 +4,7 @@ import { AuthService } from "@/services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useOrganizationStore } from "@/store/organization.store";
 import { useUserStore } from "@/store/user.store";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 interface UseLogoutOptions {
   redirectTo?: string;
@@ -17,6 +18,7 @@ export const useLogout = (options?: UseLogoutOptions) => {
   const { setInvitationToken, setInvitationEmail } = useAuthStore();
   const { clearOrganization } = useOrganizationStore();
   const userStore = useUserStore();
+  const analytics = useAnalytics();
 
   const cleanupAndRedirect = () => {
     queryClient.clear();
@@ -24,6 +26,9 @@ export const useLogout = (options?: UseLogoutOptions) => {
     setInvitationToken(null);
     setInvitationEmail(null);
     clearOrganization();
+
+    // Reset PostHog identification
+    analytics.reset();
 
     if (typeof userStore.clearUser === "function") {
       userStore.clearUser();

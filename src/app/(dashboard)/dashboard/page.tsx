@@ -37,13 +37,29 @@ import {
 import { useGenerateSummary } from "@/hooks/feedback/useGenerateSummary";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { QuizService } from "@/services/quiz.service";
+import { useAnalytics } from "@/hooks/useAnalytics";
+import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
+import { useEffect } from "react";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { currentOrganizationId } = useCurrentOrganization();
+  const analytics = useAnalytics();
+  const { role } = useRoleAccess();
   const [activeTab, setActiveTab] = React.useState<"ongoing" | "finished">(
     "ongoing"
   );
+
+  // Track dashboard viewed
+  useEffect(() => {
+    const dashboardType =
+      role === "admin" || role === "super_admin"
+        ? "admin"
+        : role === "learning_manager"
+        ? "teacher"
+        : "admin";
+    analytics.reports.dashboardViewed(dashboardType);
+  }, [analytics, role]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [sortBy, setSortBy] = React.useState<SortOption>("plus_recent");
   const [filterBy, setFilterBy] = React.useState<FilterOption>("tous");

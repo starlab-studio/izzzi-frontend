@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {  MoveUpLeft } from "lucide-react";
+import { MoveUpLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -13,6 +13,7 @@ import {
   useCancelSubscription,
 } from "@/hooks/subscription";
 import { useStripeCheckout } from "@/hooks/subscription/useStripeCheckout";
+import { useCalculatePrice } from "@/hooks/subscription/useCalculatePrice";
 import PricingCard from "@/components/subscription/PricingCard";
 import PricingSliderWithAPI from "@/components/subscription/PricingSliderWithAPI";
 import PricingSwitch from "@/components/subscription/PricingSwitch";
@@ -20,11 +21,11 @@ import { Spinner } from "@/components/ui";
 import { BillingPeriod } from "@/types/subscription";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage } from "@/lib/helpers/errorHandler";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 export default function SubscriptionManagementPage() {
   const router = useRouter();
-  const { currentOrganization, isLoading: isLoadingOrganization } =
-    useCurrentOrganization();
+  const { isLoading: isLoadingOrganization } = useCurrentOrganization();
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
   const [numberOfClasses, setNumberOfClasses] = useState(7);
 
@@ -39,9 +40,17 @@ export default function SubscriptionManagementPage() {
     useStripeCheckout();
   const updateQuantityMutation = useUpdateSubscriptionQuantity();
   const cancelSubscriptionMutation = useCancelSubscription();
+  const analytics = useAnalytics();
 
   const isLoading =
     isLoadingOrganization || isLoadingPlans || isLoadingSubscription;
+
+  // Track pricing viewed
+  useEffect(() => {
+    if (!isLoading) {
+      analytics.billing.pricingViewed();
+    }
+  }, [isLoading, analytics]);
 
   const izzziPlan = plans.find((plan) => plan.name === "izzzi");
   const superIzzziPlan = plans.find((plan) => plan.name === "super-izzzi");
@@ -49,6 +58,27 @@ export default function SubscriptionManagementPage() {
   const currentPlanId = currentSubscription?.planId;
   const isIzzziPlan = currentPlanId === izzziPlan?.id;
   const isSuperIzzziPlan = currentPlanId === superIzzziPlan?.id;
+
+  // Calculate prices for tracking
+  const { data: izzziPriceData } = useCalculatePrice(
+    izzziPlan?.id
+      ? {
+          planId: izzziPlan.id,
+          classCount: 20,
+          billingPeriod: billingPeriod,
+        }
+      : null
+  );
+
+  const { data: superIzzziPriceData } = useCalculatePrice(
+    superIzzziPlan?.id && numberOfClasses > 0
+      ? {
+          planId: superIzzziPlan.id,
+          classCount: numberOfClasses,
+          billingPeriod: billingPeriod,
+        }
+      : null
+  );
 
   const handleBack = () => {
     router.push("/profile/admin");
@@ -64,6 +94,12 @@ export default function SubscriptionManagementPage() {
       toast.error("Plan Izzzi non trouvé");
       return;
     }
+
+    // Track plan selected
+    const monthlyPrice = izzziPriceData?.totalPriceCents
+      ? izzziPriceData.totalPriceCents / 100
+      : 0;
+    analytics.billing.planSelected(izzziPlan.name, 20, monthlyPrice);
 
     initiateCheckout({
       planId: izzziPlan.id,
@@ -88,6 +124,13 @@ export default function SubscriptionManagementPage() {
           {
             onSuccess: (data) => {
               if (!data.requiresPayment) {
+                // Track class quantity changed
+                if (currentSubscription) {
+                  analytics.billing.classQuantityChanged(
+                    currentSubscription.numberOfClasses,
+                    numberOfClasses
+                  );
+                }
                 toast.success("Nombre de classes mis à jour avec succès");
                 refetchSubscription();
               }
@@ -106,6 +149,16 @@ export default function SubscriptionManagementPage() {
         toast.error("Plan Super Izzzi non trouvé");
         return;
       }
+
+      // Track plan selected
+      const monthlyPrice = superIzzziPriceData?.totalPriceCents
+        ? superIzzziPriceData.totalPriceCents / 100
+        : 0;
+      analytics.billing.planSelected(
+        superIzzziPlan.name,
+        numberOfClasses,
+        monthlyPrice
+      );
 
       initiateCheckout({
         planId: superIzzziPlan.id,
@@ -133,6 +186,12 @@ export default function SubscriptionManagementPage() {
       },
       {
         onSuccess: () => {
+          // Track subscription cancelled
+          if (currentSubscription?.plan?.name) {
+            analytics.billing.subscriptionCancelled(
+              currentSubscription.plan.name
+            );
+          }
           toast.success("Abonnement annulé avec succès");
           refetchSubscription();
         },
