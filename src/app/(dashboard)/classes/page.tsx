@@ -34,6 +34,7 @@ import { useClasses } from "@/hooks/classes/useClasses";
 import { useUpdateClass } from "@/hooks/classes/useUpdateClass";
 import { useArchiveClass } from "@/hooks/classes/useArchiveClass";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 export default function ClassesPage() {
   const router = useRouter();
@@ -67,8 +68,13 @@ export default function ClassesPage() {
     },
   });
 
+  const analytics = useAnalytics();
+
   const { mutate: archiveClass } = useArchiveClass({
     onSuccess: () => {
+      if (selectedClass) {
+        analytics.organization.classArchived(String(selectedClass.id));
+      }
       toast.success("Classe archivée avec succès !");
       archiveClassModal.onClose();
       setSelectedClass(null);
@@ -77,7 +83,6 @@ export default function ClassesPage() {
 
   const classes: ClassDetails[] = classesData?.data || [];
   const archivedClasses: ClassDetails[] = archivedClassesData?.data || [];
-
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClass, setSelectedClass] = useState<ClassDetails | null>(null);
@@ -159,26 +164,22 @@ export default function ClassesPage() {
 
   const filteredClasses =
     activeTab === "archived"
-      ? archivedClasses.filter(
-          (c) => {
-            const query = searchQuery.toLowerCase();
-            return (
-              c.name.toLowerCase().includes(query) ||
-              c.code.toLowerCase().includes(query) ||
-              (c.description?.toLowerCase().includes(query) ?? false)
-            );
-          }
-        )
-      : classes.filter(
-          (c) => {
-            const query = searchQuery.toLowerCase();
-            return (
-              c.name.toLowerCase().includes(query) ||
-              c.code.toLowerCase().includes(query) ||
-              (c.description?.toLowerCase().includes(query) ?? false)
-            );
-          }
-        );
+      ? archivedClasses.filter((c) => {
+          const query = searchQuery.toLowerCase();
+          return (
+            c.name.toLowerCase().includes(query) ||
+            c.code.toLowerCase().includes(query) ||
+            (c.description?.toLowerCase().includes(query) ?? false)
+          );
+        })
+      : classes.filter((c) => {
+          const query = searchQuery.toLowerCase();
+          return (
+            c.name.toLowerCase().includes(query) ||
+            c.code.toLowerCase().includes(query) ||
+            (c.description?.toLowerCase().includes(query) ?? false)
+          );
+        });
 
   if (loading || loadingArchived) {
     return (
@@ -196,7 +197,9 @@ export default function ClassesPage() {
   const displayCount = displayClasses.length;
   const maxClasses: number | null = subscriptionFeatures.maxClasses;
 
-  const hasActiveSubscription = !!(currentSubscription && currentSubscription.status !== "cancelled");
+  const hasActiveSubscription = !!(
+    currentSubscription && currentSubscription.status !== "cancelled"
+  );
 
   const isLimitReached =
     !hasActiveSubscription ||

@@ -5,6 +5,7 @@ import { SubscriptionService } from "@/services/subscription.service";
 import { BillingPeriod } from "@/types/subscription";
 import { useCurrentOrganization } from "../organization/useCurrentOrganization";
 import toast from "react-hot-toast";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 export interface CreateSubscriptionInput {
   planId: string;
@@ -26,6 +27,7 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
+  const analytics = useAnalytics();
 
   const initiateCheckout = async (
     subscriptionData: CreateSubscriptionInput
@@ -45,6 +47,14 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
       );
 
       if (response.requiresPayment && response.stripeClientSecret) {
+        // Track checkout started
+        analytics.billing.checkoutStarted({
+          plan: response.subscription.planName || subscriptionData.planId,
+          billingPeriod:
+            subscriptionData.billingPeriod === "annual" ? "yearly" : "monthly",
+          totalAmount: response.subscription.totalPriceCents / 100,
+        });
+
         sessionStorage.setItem(
           "stripeClientSecret",
           response.stripeClientSecret
@@ -66,12 +76,17 @@ export function useStripeCheckout(): UseStripeCheckoutReturn {
       }
 
       if (!response.requiresPayment) {
-        // Invalidate queries to refresh subscription data
         queryClient.invalidateQueries({
           queryKey: ["current-subscription", currentOrganizationId],
         });
         queryClient.invalidateQueries({
           queryKey: ["active-subscription", currentOrganizationId],
+        });
+        queryClient.invalidateQueries({
+          queryKey: ["billing-portal-link", currentOrganizationId],
+        });
+        await queryClient.refetchQueries({
+          queryKey: ["billing-portal-link", currentOrganizationId],
         });
         toast.success("Abonnement créé avec succès");
         router.push("/dashboard/admin/subscription");

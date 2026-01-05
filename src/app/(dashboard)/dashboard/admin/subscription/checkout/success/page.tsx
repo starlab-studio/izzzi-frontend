@@ -29,6 +29,12 @@ export default function PaymentSuccessPage() {
       queryClient.invalidateQueries({
         queryKey: ["active-subscription", currentOrganizationId],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["billing-portal-link", currentOrganizationId],
+      });
+      queryClient.refetchQueries({
+        queryKey: ["billing-portal-link", currentOrganizationId],
+      });
     }
   }, [paymentConfirmation, currentOrganizationId, queryClient]);
 

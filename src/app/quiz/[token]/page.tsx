@@ -17,6 +17,7 @@ import { QuizResponse } from "@/types/quiz";
 import images from "@/constants/images";
 import CustomButton from "@/components/CustomButton";
 import { Spinner } from "@/components/ui";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 function QuizPublicPageContent() {
   const params = useParams();
@@ -27,9 +28,51 @@ function QuizPublicPageContent() {
 
   const { data: quiz, isLoading, error } = useQuizByAccessToken(accessToken);
   const quizId = quiz?.id || null;
-  const { data: responseStatus, isLoading: isLoadingStatus } = useQuizResponseStatus(quizId);
-  
-  // Redirect if already responded (only check after quiz is loaded)
+  const { data: responseStatus, isLoading: isLoadingStatus } =
+    useQuizResponseStatus(quizId);
+  const analytics = useAnalytics();
+  const [quizStartTime] = React.useState(Date.now());
+  const [hasStarted, setHasStarted] = React.useState(false);
+  const [hasSubmitted, setHasSubmitted] = React.useState(false);
+
+  // Track exercise started when quiz is loaded
+  React.useEffect(() => {
+    if (quiz && !hasStarted) {
+      setHasStarted(true);
+      analytics.exercise.started({
+        exerciseId: String(quiz.id),
+        exerciseType: "quiz",
+        questionCount: quiz.template?.questions?.length || 0,
+      });
+    }
+  }, [quiz, hasStarted, analytics]);
+
+  // Track exercise abandoned on page unload if not submitted
+  React.useEffect(() => {
+    const handleBeforeUnload = () => {
+      if (quiz && hasStarted && !hasSubmitted) {
+        const timeSpent = Math.floor((Date.now() - quizStartTime) / 1000);
+        const totalQuestions = quiz.template?.questions?.length || 0;
+        const answeredQuestions = Object.keys(responses).length;
+        const progressPercent =
+          totalQuestions > 0
+            ? Math.round((answeredQuestions / totalQuestions) * 100)
+            : 0;
+
+        analytics.exercise.abandoned({
+          exerciseId: String(quiz.id),
+          progressPercent,
+          timeSpentSeconds: timeSpent,
+        });
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [quiz, hasStarted, hasSubmitted, quizStartTime, analytics]);
+
   React.useEffect(() => {
     if (quiz && responseStatus?.hasResponded && !isLoadingStatus) {
       router.push(`/quiz/${accessToken}/already-responded`);
@@ -38,16 +81,36 @@ function QuizPublicPageContent() {
 
   const submitMutation = useSubmitQuiz({
     onSuccess: () => {
+      if (quiz) {
+        setHasSubmitted(true);
+        const timeSpent = Math.floor((Date.now() - quizStartTime) / 1000);
+        const totalQuestions = quiz.template?.questions?.length || 0;
+        const answeredQuestions = Object.keys(responses).length;
+
+        analytics.exercise.completed({
+          exerciseId: String(quiz.id),
+          score: answeredQuestions,
+          maxScore: totalQuestions,
+          timeSpentSeconds: timeSpent,
+          attemptNumber: 1,
+          passedThreshold: true,
+        });
+      }
       toast.success("Merci ! Votre réponse a été enregistrée avec succès.");
       setTimeout(() => {
         router.push(`/quiz/${accessToken}/thank-you`);
       }, 1000);
     },
     onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || error?.message || "Une erreur est survenue. Veuillez réessayer.";
-      
-      // Check if it's a duplicate submission error
-      if (errorMessage.includes("déjà répondu") || errorMessage.includes("already")) {
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Une erreur est survenue. Veuillez réessayer.";
+
+      if (
+        errorMessage.includes("déjà répondu") ||
+        errorMessage.includes("already")
+      ) {
         router.push(`/quiz/${accessToken}/already-responded`);
       } else {
         toast.error(errorMessage);
@@ -55,47 +118,93 @@ function QuizPublicPageContent() {
     },
   });
 
-  const [responses, setResponses] = React.useState<Record<string, QuizResponse>>({});
+  const [responses, setResponses] = React.useState<
+    Record<string, QuizResponse>
+  >({});
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const handleRatingChange = (questionId: string, value: number) => {
-    setResponses((prev) => ({
-      ...prev,
-      [questionId]: {
-        questionId,
-        valueNumber: value,
-      },
-    }));
+    setResponses((prev) => {
+      const newResponses = {
+        ...prev,
+        [questionId]: {
+          questionId,
+          valueNumber: value,
+        },
+      };
+      // Track question answered
+      if (quiz) {
+        analytics.exercise.questionAnswered({
+          exerciseId: String(quiz.id),
+          questionId: String(questionId),
+          isCorrect: true, // Quiz questions don't have correct/incorrect
+          timeSpentSeconds: Math.floor((Date.now() - quizStartTime) / 1000),
+          attemptNumber: 1,
+        });
+      }
+      return newResponses;
+    });
   };
 
   const handleRadioChange = (questionId: string, value: string) => {
-    setResponses((prev) => ({
-      ...prev,
-      [questionId]: {
-        questionId,
-        valueText: value,
-      },
-    }));
+    setResponses((prev) => {
+      const newResponses = {
+        ...prev,
+        [questionId]: {
+          questionId,
+          valueText: value,
+        },
+      };
+      // Track question answered
+      if (quiz) {
+        analytics.exercise.questionAnswered({
+          exerciseId: String(quiz.id),
+          questionId: String(questionId),
+          isCorrect: true,
+          timeSpentSeconds: Math.floor((Date.now() - quizStartTime) / 1000),
+          attemptNumber: 1,
+        });
+      }
+      return newResponses;
+    });
   };
 
   const handleCheckboxChange = (questionId: string, values: string[]) => {
-    setResponses((prev) => ({
-      ...prev,
-      [questionId]: {
-        questionId,
-        valueJson: values,
-      },
-    }));
+    setResponses((prev) => {
+      const newResponses = {
+        ...prev,
+        [questionId]: {
+          questionId,
+          valueJson: values,
+        },
+      };
+      // Track question answered
+      if (quiz) {
+        analytics.exercise.questionAnswered({
+          exerciseId: String(quiz.id),
+          questionId: String(questionId),
+          isCorrect: true,
+          timeSpentSeconds: Math.floor((Date.now() - quizStartTime) / 1000),
+          attemptNumber: 1,
+        });
+      }
+      return newResponses;
+    });
   };
 
   const handleTextChange = (questionId: string, value: string) => {
-    setResponses((prev) => ({
-      ...prev,
-      [questionId]: {
-        questionId,
-        valueText: value,
-      },
-    }));
+    setResponses((prev) => {
+      const newResponses = {
+        ...prev,
+        [questionId]: {
+          questionId,
+          valueText: value,
+        },
+      };
+      // Track question answered (only when user finishes typing, not on every keystroke)
+      // We'll track it when the textarea loses focus or form is submitted
+      return newResponses;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -104,24 +213,33 @@ function QuizPublicPageContent() {
     if (!quiz || !quiz.template?.questions) return;
 
     // Vérifier les questions requises
-    const requiredQuestions = quiz.template.questions.filter((q) => q.validationRules?.required === true);
+    const requiredQuestions = quiz.template.questions.filter(
+      (q) => q.validationRules?.required === true
+    );
     const missingQuestions: string[] = [];
-    
+
     requiredQuestions.forEach((q) => {
       // Essayer de trouver la réponse avec l'ID en string ou number
       const questionIdStr = String(q.id);
-      const response = responses[q.id] || responses[questionIdStr] || (typeof q.id === 'number' ? responses[String(q.id)] : null);
-      
+      const response =
+        responses[q.id] ||
+        responses[questionIdStr] ||
+        (typeof q.id === "number" ? responses[String(q.id)] : null);
+
       if (!response) {
         missingQuestions.push(q.text);
         return;
       }
-      
+
       let isValid = true;
-      
+
       if (q.type === "stars") {
         // Pour les étoiles, vérifier que valueNumber existe et est > 0
-        if (response.valueNumber === undefined || response.valueNumber === null || response.valueNumber === 0) {
+        if (
+          response.valueNumber === undefined ||
+          response.valueNumber === null ||
+          response.valueNumber === 0
+        ) {
           isValid = false;
         }
       } else if (q.type === "radio") {
@@ -131,7 +249,11 @@ function QuizPublicPageContent() {
         }
       } else if (q.type === "checkbox") {
         // Pour les checkbox, vérifier qu'au moins une option est sélectionnée
-        if (!response.valueJson || !Array.isArray(response.valueJson) || response.valueJson.length === 0) {
+        if (
+          !response.valueJson ||
+          !Array.isArray(response.valueJson) ||
+          response.valueJson.length === 0
+        ) {
           isValid = false;
         }
       } else if (q.type === "textarea") {
@@ -140,7 +262,7 @@ function QuizPublicPageContent() {
           isValid = false;
         }
       }
-      
+
       if (!isValid) {
         missingQuestions.push(q.text);
       }
@@ -154,7 +276,10 @@ function QuizPublicPageContent() {
     setIsSubmitting(true);
     try {
       const responseArray = Object.values(responses).map((r) => ({
-        questionId: typeof r.questionId === "string" ? r.questionId : String(r.questionId),
+        questionId:
+          typeof r.questionId === "string"
+            ? r.questionId
+            : String(r.questionId),
         valueText: r.valueText,
         valueNumber: r.valueNumber,
         valueJson: r.valueJson,
@@ -191,7 +316,9 @@ function QuizPublicPageContent() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-title text-content mb-4">Formulaire introuvable</h1>
+          <h1 className="text-2xl font-title text-content mb-4">
+            Formulaire introuvable
+          </h1>
           <p className="text-base font-content text-content/80">
             Ce formulaire n'existe pas ou n'est plus disponible.
           </p>
@@ -200,20 +327,29 @@ function QuizPublicPageContent() {
     );
   }
 
+  const sortedQuestions = [...quiz.template.questions].sort(
+    (a, b) => a.orderIndex - b.orderIndex
+  );
 
-  const sortedQuestions = [...quiz.template.questions].sort((a, b) => a.orderIndex - b.orderIndex);
-  
   // Group questions by category
-  const globalQuestions = sortedQuestions.filter((q) => q.category === "global");
-  const courseQuestions = sortedQuestions.filter((q) => q.category === "course");
-  const instructorQuestions = sortedQuestions.filter((q) => q.category === "instructor");
+  const globalQuestions = sortedQuestions.filter(
+    (q) => q.category === "global"
+  );
+  const courseQuestions = sortedQuestions.filter(
+    (q) => q.category === "course"
+  );
+  const instructorQuestions = sortedQuestions.filter(
+    (q) => q.category === "instructor"
+  );
 
-  const renderQuestion = (question: typeof sortedQuestions[0]) => {
+  const renderQuestion = (question: (typeof sortedQuestions)[0]) => {
     // Stars question
     if (question.type === "stars") {
       return (
         <div key={question.id} className="flex flex-col gap-[22px]">
-          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <h3 className="font-title text-[18px] text-content">
+            {question.text}
+          </h3>
           <StarRating
             value={responses[question.id]?.valueNumber || 0}
             onChange={(value) => handleRatingChange(question.id, value)}
@@ -233,7 +369,9 @@ function QuizPublicPageContent() {
 
       return (
         <div key={question.id} className="flex flex-col gap-[22px]">
-          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <h3 className="font-title text-[18px] text-content">
+            {question.text}
+          </h3>
           <RadioGroup
             options={radioOptions}
             value={responses[question.id]?.valueText}
@@ -258,7 +396,9 @@ function QuizPublicPageContent() {
 
       return (
         <div key={question.id} className="flex flex-col gap-[22px]">
-          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <h3 className="font-title text-[18px] text-content">
+            {question.text}
+          </h3>
           <CheckboxGroup
             options={checkboxOptions}
             value={currentValues}
@@ -273,7 +413,9 @@ function QuizPublicPageContent() {
     if (question.type === "textarea") {
       return (
         <div key={question.id} className="flex flex-col gap-[22px]">
-          <h3 className="font-title text-[18px] text-content">{question.text}</h3>
+          <h3 className="font-title text-[18px] text-content">
+            {question.text}
+          </h3>
           <Textarea
             value={responses[question.id]?.valueText || ""}
             onChange={(e) => handleTextChange(question.id, e.target.value)}
@@ -327,8 +469,8 @@ function QuizPublicPageContent() {
               <p className="text-base font-content text-content w-full lg:w-[415px] whitespace-pre-wrap">
                 Soit sincère, sinon ça ne sert à rien.
                 {"\n\n"}
-                C'est grâce à vos retours que nous pouvons améliorer les interventions et coller
-                le plus possible à vos attentes.
+                C'est grâce à vos retours que nous pouvons améliorer les
+                interventions et coller le plus possible à vos attentes.
               </p>
             </div>
           </div>
@@ -346,9 +488,12 @@ function QuizPublicPageContent() {
               {courseQuestions.length > 0 && (
                 <div className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
                   <div className="flex flex-col gap-[31px]">
-                    <h2 className="font-title text-[32px] text-content">Le cours</h2>
+                    <h2 className="font-title text-[32px] text-content">
+                      Le cours
+                    </h2>
                     <p className="text-base font-content text-content">
-                      Juste quelques questions sur le <span className="font-bold">cours</span>
+                      Juste quelques questions sur le{" "}
+                      <span className="font-bold">cours</span>
                     </p>
                   </div>
                   {courseQuestions.map(renderQuestion)}
@@ -359,9 +504,12 @@ function QuizPublicPageContent() {
               {instructorQuestions.length > 0 && (
                 <div className="bg-white border border-input-normal rounded-[8px] p-10 md:p-20 flex flex-col gap-[60px]">
                   <div className="flex flex-col gap-[31px]">
-                    <h2 className="font-title text-[32px] text-content">Votre intervenant</h2>
+                    <h2 className="font-title text-[32px] text-content">
+                      Votre intervenant
+                    </h2>
                     <p className="text-base font-content text-content w-full lg:w-[492px] whitespace-pre-wrap">
-                      Maintenant, quelques questions sur l&apos;intervenant et après on a fini.
+                      Maintenant, quelques questions sur l&apos;intervenant et
+                      après on a fini.
                     </p>
                   </div>
                   {instructorQuestions.map(renderQuestion)}
@@ -379,7 +527,8 @@ function QuizPublicPageContent() {
               </CustomButton>
 
               <p className="text-xs font-content text-content/60">
-                Ce formulaire est diffusé par <span className="font-bold">Izzzi</span>
+                Ce formulaire est diffusé par{" "}
+                <span className="font-bold">Izzzi</span>
               </p>
             </form>
           </div>
@@ -391,11 +540,13 @@ function QuizPublicPageContent() {
 
 export default function QuizPublicPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Spinner message="Chargement..." />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Spinner message="Chargement..." />
+        </div>
+      }
+    >
       <QuizPublicPageContent />
     </Suspense>
   );

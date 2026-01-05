@@ -5,6 +5,10 @@ import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { NextIntlClientProvider } from "next-intl";
 import { TanstackProvider } from "@/lib/tanstack/provider";
+import { SocketProvider } from "@/contexts/SocketContext";
+import { PostHogProvider } from "@/components/hoc/PostHogProvider";
+import { PostHogPageView } from "@/components/hoc/PostHogPageView";
+import { PostHogIdentify } from "@/components/hoc/PostHogIdentify";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,9 +35,15 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <TanstackProvider>
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
-        </TanstackProvider>
+        <PostHogProvider>
+          <PostHogPageView />
+          <TanstackProvider>
+            <PostHogIdentify />
+            <SocketProvider>
+              <NextIntlClientProvider>{children}</NextIntlClientProvider>
+            </SocketProvider>
+          </TanstackProvider>
+        </PostHogProvider>
         <Toaster />
       </body>
     </html>

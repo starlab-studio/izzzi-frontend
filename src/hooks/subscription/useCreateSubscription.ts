@@ -30,7 +30,11 @@ export function useCreateSubscription() {
   const queryClient = useQueryClient();
   const { currentOrganizationId } = useCurrentOrganization();
 
-  return useMutation<CreateSubscriptionResponse, Error, CreateSubscriptionParams>({
+  return useMutation<
+    CreateSubscriptionResponse,
+    Error,
+    CreateSubscriptionParams
+  >({
     mutationFn: (data) =>
       SubscriptionService.createSubscription(currentOrganizationId!, data),
     onSuccess: () => {
@@ -39,6 +43,9 @@ export function useCreateSubscription() {
       });
       queryClient.invalidateQueries({
         queryKey: ["active-subscription", currentOrganizationId],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["billing-portal-link", currentOrganizationId],
       });
     },
   });

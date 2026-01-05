@@ -10,6 +10,8 @@ const ApiRoutes = {
   FORGOT_PASSWORD: "/auth/password/forgot",
   RESET_PASSWORD: "/auth/password/reset",
   CHANGE_PASSWORD: "/auth/password/change",
+  GOOGLE_AUTHORIZE: "/auth/google/authorize",
+  GOOGLE_COMPLETE_REGISTRATION: "/auth/google/complete-registration",
   INVITATION_VALIDATE: "/organizations/invitations/validate",
   INVITATION_SEND: (organizationId: string) =>
     `/organizations/${organizationId}/invitations`,
@@ -58,14 +60,28 @@ const ApiRoutes = {
     `/feedback/subjects/${subjectId}/moments/${momentId}/form-link`,
   FEEDBACK_SUMMARY: (subjectId: string) =>
     `/feedback/subjects/${subjectId}/summary`,
+  FEEDBACK_GENERATE_SUMMARY: (subjectId: string) =>
+    `/feedback/subjects/${subjectId}/summary/generate`,
   FEEDBACK_ALERTS: (subjectId: string) =>
     `/feedback/subjects/${subjectId}/alerts`,
-  FEEDBACK_ALERT_COMMENT: (subjectId: string, alertId: string) =>
-    `/feedback/subjects/${subjectId}/alerts/${alertId}/comment`,
-  FEEDBACK_ALERT_SEND_MESSAGE: (subjectId: string, alertId: string) =>
-    `/feedback/subjects/${subjectId}/alerts/${alertId}/send-message`,
-  FEEDBACK_ALERT_MARK_PROCESSED: (subjectId: string, alertId: string) =>
-    `/feedback/subjects/${subjectId}/alerts/${alertId}/mark-processed`,
+  FEEDBACK_ALERT_COMMENT: (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ) =>
+    `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/comment`,
+  FEEDBACK_ALERT_SEND_MESSAGE: (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ) =>
+    `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/send-message`,
+  FEEDBACK_ALERT_MARK_PROCESSED: (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ) =>
+    `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/mark-processed`,
 
   // Notifications
   NOTIFICATIONS: "/notifications",
@@ -120,7 +136,8 @@ const ApiRoutes = {
   QUIZ_UPDATE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_DELETE: (quizId: number) => `/quizzes/${quizId}`,
   QUIZ_SUBMIT: (quizId: string | number) => `/quizzes/${quizId}/submit`,
-  QUIZ_RESPONSE_STATUS: (quizId: string | number) => `/quizzes/${quizId}/response-status`,
+  QUIZ_RESPONSE_STATUS: (quizId: string | number) =>
+    `/quizzes/${quizId}/response-status`,
 
   // FAQ
   FAQ_TAB: (id: string) => `/faq/tab/${id}`,

@@ -6,9 +6,12 @@ interface PricingSwitchProps {
   onChange: (value: "annual" | "monthly") => void;
 }
 
-const PricingSwitch: React.FC<PricingSwitchProps> = ({ selected, onChange }) => {
+const PricingSwitch: React.FC<PricingSwitchProps> = ({
+  selected,
+  onChange,
+}) => {
   return (
-    <div className="bg-card-light border border-input-normal rounded-lg flex items-center gap-[10px] md:gap-[30px] p-2.5 md:pl-2.5 md:pr-10 md:py-2.5 w-full md:w-auto">
+    <div className="bg-card-light border border-input-normal rounded-lg flex items-center gap-3.5 p-2.5 md:pl-2.5 md:w-auto">
       <button
         onClick={() => onChange("annual")}
         className={`${
@@ -21,14 +24,14 @@ const PricingSwitch: React.FC<PricingSwitchProps> = ({ selected, onChange }) => 
           Annuel <span className="font-fantasy text-headline">-30%</span>
         </p>
       </button>
-      
+
       <button
         onClick={() => onChange("monthly")}
         className={`${
           selected === "monthly"
             ? "bg-content text-white"
             : "bg-transparent text-content"
-        } px-4 md:px-10 py-4 md:py-[18px] rounded-lg transition-colors flex-1 md:flex-none text-center`}
+        } px-4 md:px-10 py-4 md:py-[18px] rounded-lg transition-colors text-center`}
       >
         <p className="font-content text-base whitespace-nowrap">Mensuel</p>
       </button>
@@ -37,4 +40,3 @@ const PricingSwitch: React.FC<PricingSwitchProps> = ({ selected, onChange }) => 
 };
 
 export default PricingSwitch;
-

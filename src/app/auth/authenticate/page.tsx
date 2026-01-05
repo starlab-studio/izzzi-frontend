@@ -25,6 +25,8 @@ import { useAuthStore } from "@/store/auth.store";
 import { useState } from "react";
 import { useSignIn } from "@/hooks/auth/useSignIn";
 import { useQueryClient } from "@tanstack/react-query";
+import { useGoogleAuth } from "@/hooks/auth/useGoogleAuth";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 enum AuthTabValue {
   SIGNUP = "signup",
@@ -142,7 +144,7 @@ function SignUp() {
             queryFn: () => UserService.getCurrentUser(),
             staleTime: 0,
           });
-          
+
           if (user.role === "SUPER_ADMIN") {
             router.replace("/super-admin");
           } else {
@@ -154,6 +156,9 @@ function SignUp() {
       }
     },
   });
+
+  const { initiateGoogleAuth } = useGoogleAuth();
+  const analytics = useAnalytics();
 
   function signUpHandler(data: z.infer<SignUpFormDataType>) {
     signup(data as IAdminSignUpData);
@@ -271,10 +276,17 @@ function SignUp() {
             {!isInvitationFlow && (
               <div className="flex flex-col gap-4 justify-center items-center mt-4">
                 <span className="font-title text-lg font-bold">Ou</span>
-                <div className="flex items-center gap-3 px-3 py-2.5 border border-black rounded-full text-sm font-roboto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    analytics.auth.signUpStarted("google");
+                    initiateGoogleAuth();
+                  }}
+                  className="flex items-center gap-3 px-3 py-2.5 border border-black rounded-full text-sm font-roboto cursor-pointer hover:bg-gray-50 transition-colors"
+                >
                   <Image src={icons.Google} alt="Google icon" />
                   <p>Se connecter avec Google</p>
-                </div>
+                </button>
               </div>
             )}
             <div className="mt-10">

@@ -5,13 +5,15 @@ export type FormType = "during" | "end";
 export interface Alert {
   id: string;
   type: AlertType;
-  number: string; // e.g., "1/3"
+  number: string;
   content: string;
   timestamp: string;
+  isProcessed: boolean;
 }
 
 export interface FeedbackSubject {
   id: string;
+  subjectId?: string;
   name: string;
   className: string;
   teacher: string;
@@ -21,10 +23,16 @@ export interface FeedbackSubject {
   alerts: Alert[];
   alertsCount: number;
   summary: string;
+  fullSummary?: string;
+  summaryMetadata?: {
+    hasSummary: boolean;
+    isStale: boolean;
+    generatedAt: string | null;
+    feedbackCountAtGeneration: number | null;
+  };
   trialInfo: string;
   hasVisibleRetours: boolean;
 }
 
 export type SortOption = "plus_recent" | "plus_anciens";
 export type FilterOption = "tous" | "pendant_cours" | "fin_cours";
-

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { SubjectCard, EmptyFeedbackState } from "@/components/dashboard";
 import { SearchBar } from "@/components/ui/searchbar";
 import { ToggleSwitch } from "@/components/ui/toggle-switch";
@@ -14,26 +15,51 @@ import {
 } from "@/components/ui/select";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { RoleGuard } from "@/components/auth/RoleGuard";
-import { FeedbackSummaryModal, AlertsModal } from "@/components/modals";
+import {
+  FeedbackSummaryModal,
+  AlertsModal,
+  CommentModal,
+} from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
 import { SortOption, FilterOption } from "@/types/feedback";
 import { cn } from "@/lib/utils";
+import ErrorAlert from "@/components/ErrorAlert";
+import { getErrorMessage } from "@/lib/helpers/errorHandler";
 import {
-  useFeedbackSummary,
-  useSubjectAlerts,
   useFeedbackSubjects,
+  useSendReminderBySubject,
 } from "@/hooks/feedback";
 import {
   useCommentOnAlert,
   useSendMessageForAlert,
   useMarkAlertAsProcessed,
 } from "@/hooks/feedback/useFeedbackAlerts";
+import { useGenerateSummary } from "@/hooks/feedback/useGenerateSummary";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { QuizService } from "@/services/quiz.service";
+import { useAnalytics } from "@/hooks/useAnalytics";
+import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
+import { useEffect } from "react";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { currentOrganizationId } = useCurrentOrganization();
+  const analytics = useAnalytics();
+  const { role } = useRoleAccess();
   const [activeTab, setActiveTab] = React.useState<"ongoing" | "finished">(
     "ongoing"
   );
+
+  // Track dashboard viewed
+  useEffect(() => {
+    const dashboardType =
+      role === "admin" || role === "super_admin"
+        ? "admin"
+        : role === "learning_manager"
+        ? "teacher"
+        : "admin";
+    analytics.reports.dashboardViewed(dashboardType);
+  }, [analytics, role]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [sortBy, setSortBy] = React.useState<SortOption>("plus_recent");
   const [filterBy, setFilterBy] = React.useState<FilterOption>("tous");
@@ -52,19 +78,47 @@ export default function DashboardPage() {
 
   const feedbackSummaryModal = useModal();
   const alertsModal = useModal();
+  const commentModal = useModal();
   const [selectedSubjectId, setSelectedSubjectId] = React.useState<
     string | null
   >(null);
-  const [showSuccessToast, setShowSuccessToast] = React.useState(false);
-
-  const { data: feedbackSummary } = useFeedbackSummary(selectedSubjectId || "");
-  const { data: alertsData } = useSubjectAlerts(
-    selectedSubjectId || "",
-    !!selectedSubjectId
+  const [selectedAlertId, setSelectedAlertId] = React.useState<string | null>(
+    null
   );
+  const [showSuccessToast, setShowSuccessToast] = React.useState(false);
+  const [reminderError, setReminderError] = React.useState<string | null>(null);
 
   const sendMessageMutation = useSendMessageForAlert();
   const markProcessedMutation = useMarkAlertAsProcessed();
+  const commentMutation = useCommentOnAlert();
+  const generateSummaryMutation = useGenerateSummary();
+
+  const sendReminderBySubjectMutation = useSendReminderBySubject({
+    onSuccess: (data) => {
+      if (data.success) {
+        toast.success(
+          data.message ||
+            `Rappels envoyés pour ${data.totalQuizzes} quiz${
+              data.totalQuizzes > 1 ? "s" : ""
+            }`
+        );
+        setReminderError(null);
+      } else {
+        const errorMessage =
+          data.message || "Erreur lors de l'envoi des rappels";
+        setReminderError(errorMessage);
+        if (data.errors && data.errors.length > 0) {
+          setReminderError(data.errors.join(", "));
+        }
+      }
+    },
+    onError: (error) => {
+      const errorMessage =
+        getErrorMessage(error) || "Erreur lors de l'envoi des rappels";
+      setReminderError(errorMessage);
+      console.error("Error sending reminder by subject:", error);
+    },
+  });
 
   const filteredSubjects = React.useMemo(() => {
     const subjects = subjectsData || [];
@@ -76,12 +130,73 @@ export default function DashboardPage() {
     return subjects;
   }, [subjectsData, showAlertsOnly]);
 
-  const handleViewFeedback = (subjectId: string) => {
-    console.log("View feedback:", subjectId);
+  const selectedSubject = selectedSubjectId
+    ? filteredSubjects.find((s) => s.id === selectedSubjectId)
+    : null;
+
+  const handleViewFeedback = async (subjectId: string) => {
+    if (!currentOrganizationId) {
+      toast.error("Organisation non disponible");
+      return;
+    }
+
+    const subject = filteredSubjects.find((s) => s.id === subjectId);
+    if (!subject) {
+      toast.error("Matière non trouvée");
+      return;
+    }
+
+    const realSubjectId =
+      subject.subjectId ||
+      (subjectId.includes("_") ? subjectId.split("_")[0] : subjectId);
+
+    try {
+      const quizzes = await QuizService.getQuizzesBySubject(
+        realSubjectId,
+        currentOrganizationId
+      );
+
+      if (!quizzes || quizzes.length === 0) {
+        toast.error("Aucun quiz disponible pour cette matière");
+        return;
+      }
+
+      let selectedQuiz: (typeof quizzes)[0] | undefined;
+
+      if (subject.formType === "end") {
+        selectedQuiz = quizzes.find((q) => q.type === "after_course");
+      } else if (subject.formType === "during") {
+        selectedQuiz = quizzes.find((q) => q.type === "during_course");
+      }
+
+      if (!selectedQuiz) {
+        selectedQuiz = quizzes[0];
+      }
+
+      router.push(`/dashboard/quizzes/${selectedQuiz.id}/statistics`);
+    } catch (error) {
+      toast.error("Erreur lors de la récupération des quiz");
+      console.error("Error fetching quizzes:", error);
+    }
   };
 
-  const handleRemindStudents = (subjectId: string) => {
-    console.log("Remind students:", subjectId);
+  const handleRemindStudents = async (subjectId: string) => {
+    const subject = filteredSubjects.find((s) => s.id === subjectId);
+    if (!subject) {
+      toast.error("Matière non trouvée");
+      return;
+    }
+
+    const realSubjectId =
+      subject.subjectId ||
+      (subjectId.includes("_") ? subjectId.split("_")[0] : subjectId);
+
+    try {
+      await sendReminderBySubjectMutation.mutateAsync(realSubjectId);
+    } catch (error) {
+      // Error handling is done in onError callback
+      console.error("Error in handleRemindStudents:", error);
+    }
   };
 
   const handleViewAllAlerts = (subjectId: string) => {
@@ -94,17 +209,72 @@ export default function DashboardPage() {
     feedbackSummaryModal.onOpen();
   };
 
+  const handleGenerateSummary = async (
+    subjectIdOrFullId: string,
+    formType?: string
+  ) => {
+    try {
+      let subjectId = subjectIdOrFullId;
+      if (subjectIdOrFullId.includes("_")) {
+        subjectId = subjectIdOrFullId.split("_")[0];
+      }
+
+      await generateSummaryMutation.mutateAsync({
+        subjectId,
+        formType: formType as "during" | "end" | undefined,
+      });
+    } catch (error) {
+      console.error("Error in handleGenerateSummary:", error);
+    }
+  };
+
   const handleComment = (alertId: string) => {
     if (!selectedSubjectId) return;
-    // TODO: Ouvrir un modal de commentaire ou implémenter la logique
-    console.log("Comment on alert:", alertId);
+    setSelectedAlertId(alertId);
+    commentModal.onOpen();
+  };
+
+  const handleCommentSubmit = async (comment: string) => {
+    if (
+      !selectedSubjectId ||
+      !selectedAlertId ||
+      !selectedSubject ||
+      !currentOrganizationId
+    )
+      return;
+    const realSubjectId =
+      selectedSubject.subjectId ||
+      (selectedSubjectId.includes("_")
+        ? selectedSubjectId.split("_")[0]
+        : selectedSubjectId);
+    try {
+      await commentMutation.mutateAsync({
+        organizationId: currentOrganizationId,
+        subjectId: realSubjectId,
+        alertId: selectedAlertId,
+        comment,
+      });
+      toast.success("Commentaire ajouté avec succès");
+      commentModal.onClose();
+      setSelectedAlertId(null);
+    } catch (error) {
+      console.error("Error commenting on alert:", error);
+      toast.error("Erreur lors de l'ajout du commentaire");
+    }
   };
 
   const handleSendMessage = async (alertId: string) => {
-    if (!selectedSubjectId) return;
+    if (!selectedSubjectId || !selectedSubject || !currentOrganizationId)
+      return;
+    const realSubjectId =
+      selectedSubject.subjectId ||
+      (selectedSubjectId.includes("_")
+        ? selectedSubjectId.split("_")[0]
+        : selectedSubjectId);
     try {
       await sendMessageMutation.mutateAsync({
-        subjectId: selectedSubjectId,
+        organizationId: currentOrganizationId,
+        subjectId: realSubjectId,
         alertId,
       });
       setShowSuccessToast(true);
@@ -115,21 +285,30 @@ export default function DashboardPage() {
   };
 
   const handleMarkAsProcessed = async (alertId: string, processed: boolean) => {
-    if (!selectedSubjectId) return;
+    if (!selectedSubjectId || !selectedSubject || !currentOrganizationId)
+      return;
+    const realSubjectId =
+      selectedSubject.subjectId ||
+      (selectedSubjectId.includes("_")
+        ? selectedSubjectId.split("_")[0]
+        : selectedSubjectId);
     try {
       await markProcessedMutation.mutateAsync({
-        subjectId: selectedSubjectId,
+        organizationId: currentOrganizationId,
+        subjectId: realSubjectId,
         alertId,
         processed,
       });
+      toast.success(
+        processed
+          ? "Alerte marquée comme traitée"
+          : "Alerte marquée comme non traitée"
+      );
     } catch (error) {
       console.error("Error marking alert as processed:", error);
+      toast.error("Erreur lors de la mise à jour de l'alerte");
     }
   };
-
-  const selectedSubject = selectedSubjectId
-    ? filteredSubjects.find((s) => s.id === selectedSubjectId)
-    : null;
 
   const handleCreateSubject = () => {
     router.push("/classes/subjects/new");
@@ -146,6 +325,13 @@ export default function DashboardPage() {
           <div className="pt-0 pb-6">
             <SubscriptionAlertBanner />
           </div>
+
+          {/* Error Alert */}
+          {reminderError && (
+            <div className="mb-6">
+              <ErrorAlert message={reminderError} />
+            </div>
+          )}
 
           {/* Tabs */}
           <div className="flex items-end gap-5 mb-10">
@@ -250,6 +436,7 @@ export default function DashboardPage() {
                   onRemindStudents={handleRemindStudents}
                   onViewAllAlerts={handleViewAllAlerts}
                   onViewMore={handleViewMore}
+                  onGenerateSummary={handleGenerateSummary}
                 />
               ))}
             </div>
@@ -259,7 +446,9 @@ export default function DashboardPage() {
           <FeedbackSummaryModal
             open={feedbackSummaryModal.open}
             onOpenChange={feedbackSummaryModal.onOpenChange}
-            summary={feedbackSummary?.summary || selectedSubject?.summary || ""}
+            summary={
+              selectedSubject?.fullSummary || selectedSubject?.summary || ""
+            }
             onClose={feedbackSummaryModal.onClose}
           />
 
@@ -270,26 +459,25 @@ export default function DashboardPage() {
             courseCode={selectedSubject?.className || ""}
             teacherName={selectedSubject?.teacher || ""}
             alerts={
-              alertsData?.alerts?.map((alert: any) => ({
-                id: alert.id || String(Math.random()),
-                number: alert.number || "1/1",
-                content: alert.content || alert.text || "",
-                timestamp: alert.timestamp || "Il y a quelques instants",
-                isProcessed: alert.isProcessed || false,
-              })) ||
               selectedSubject?.alerts?.map((alert) => ({
                 id: alert.id,
                 number: alert.number,
                 content: alert.content,
                 timestamp: alert.timestamp,
-                isProcessed: false,
-              })) ||
-              []
+                isProcessed: alert.isProcessed || false,
+              })) || []
             }
             showSuccessToast={showSuccessToast}
             onComment={handleComment}
             onSendMessage={handleSendMessage}
             onMarkAsProcessed={handleMarkAsProcessed}
+          />
+
+          <CommentModal
+            open={commentModal.open}
+            onOpenChange={commentModal.onOpenChange}
+            onComment={handleCommentSubmit}
+            isLoading={commentMutation.isPending}
           />
         </div>
       </div>

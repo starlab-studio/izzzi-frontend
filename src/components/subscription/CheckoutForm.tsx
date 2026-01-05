@@ -6,6 +6,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
+
 import {
   CardNumberElement,
   CardExpiryElement,
@@ -15,7 +16,7 @@ import {
 } from "@stripe/react-stripe-js";
 import toast from "react-hot-toast";
 import { useCurrentUser } from "@/hooks/user/useCurrentUser";
-import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { useAnalytics } from "@/hooks/useAnalytics";
 
 interface CheckoutFormProps {
   clientSecret: string;
@@ -36,7 +37,7 @@ const CheckoutForm = forwardRef<CheckoutFormRef, CheckoutFormProps>(
     const [isLoading, setIsLoading] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const { data: currentUser } = useCurrentUser();
-    const { currentOrganization } = useCurrentOrganization();
+    const analytics = useAnalytics();
 
     const [billingEmail, setBillingEmail] = useState("");
     const [lastName, setLastName] = useState("");
@@ -154,6 +155,25 @@ const CheckoutForm = forwardRef<CheckoutFormRef, CheckoutFormProps>(
         );
         setIsLoading(false);
       } else if (paymentIntent && paymentIntent.status === "succeeded") {
+        // Get subscription data from sessionStorage
+        const subscriptionDataStr = sessionStorage.getItem("subscriptionData");
+        if (subscriptionDataStr) {
+          try {
+            const subscriptionData = JSON.parse(subscriptionDataStr);
+            // Track checkout completed
+            analytics.billing.checkoutCompleted({
+              plan: subscriptionData.planName || subscriptionData.planId,
+              billingPeriod:
+                subscriptionData.billingPeriod === "annual"
+                  ? "yearly"
+                  : "monthly",
+              totalAmount: subscriptionData.totalPriceCents / 100,
+              paymentMethod: "card",
+            });
+          } catch (e) {
+            console.error("Error parsing subscription data:", e);
+          }
+        }
         setMessage("Paiement réussi !");
         toast.success("Paiement effectué avec succès");
         onSuccess();
