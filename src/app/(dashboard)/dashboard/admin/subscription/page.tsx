@@ -28,6 +28,7 @@ export default function SubscriptionManagementPage() {
   const { isLoading: isLoadingOrganization } = useCurrentOrganization();
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
   const [numberOfClasses, setNumberOfClasses] = useState(7);
+  const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
 
   const { data: plans = [], isLoading: isLoadingPlans } = usePricingPlans();
   const {
@@ -80,6 +81,12 @@ export default function SubscriptionManagementPage() {
       : null
   );
 
+  useEffect(() => {
+    if (!isCreatingSubscription && creatingPlanId !== null) {
+      setCreatingPlanId(null);
+    }
+  }, [isCreatingSubscription, creatingPlanId]);
+
   const handleBack = () => {
     router.push("/profile/admin");
   };
@@ -101,6 +108,8 @@ export default function SubscriptionManagementPage() {
       : 0;
     analytics.billing.planSelected(izzziPlan.name, 20, monthlyPrice);
 
+    setCreatingPlanId(izzziPlan.id);
+
     initiateCheckout({
       planId: izzziPlan.id,
       quantity: 20,
@@ -110,7 +119,7 @@ export default function SubscriptionManagementPage() {
 
   const handleSuperIzzziCta = () => {
     if (numberOfClasses >= 20) {
-      window.location.href = "mailto:hello@izzzi.io";
+      router.push("/dashboard/admin/subscription/contact");
       return;
     }
 
@@ -159,6 +168,8 @@ export default function SubscriptionManagementPage() {
         numberOfClasses,
         monthlyPrice
       );
+
+      setCreatingPlanId(superIzzziPlan.id);
 
       initiateCheckout({
         planId: superIzzziPlan.id,
@@ -217,8 +228,8 @@ export default function SubscriptionManagementPage() {
 
   return (
     <RoleGuard allowedRoles={["admin"]}>
-      <div className="min-h-screen bg-background">
-        <div className="flex items-center gap-[13px] mb-[24px]">
+      <div className="min-h-screen ">
+        {/* <div className="flex items-center gap-[13px] mb-[24px]">
           <button
             onClick={handleBack}
             className="flex items-center gap-3 group w-fit"
@@ -230,7 +241,7 @@ export default function SubscriptionManagementPage() {
               Retour
             </span>
           </button>
-        </div>
+        </div> */}
 
         <div className="flex flex-col gap-6">
           <div>
@@ -253,40 +264,9 @@ export default function SubscriptionManagementPage() {
                 </span>
               )}
             </p>
-            {/* {currentSubscription && (
-              <div className="mt-4 p-4 bg-white border border-input-normal rounded-lg">
-                <p className="font-content text-sm text-content">
-                  <strong>Statut :</strong> {currentSubscription.status}
-                </p>
-                {currentSubscription.numberOfClasses > 0 && (
-                  <p className="font-content text-sm text-content">
-                    <strong>Nombre de classes :</strong>{" "}
-                    {currentSubscription.numberOfClasses}
-                  </p>
-                )}
-                {currentSubscription.nextBillingDate && (
-                  <p className="font-content text-sm text-content">
-                    <strong>Prochain paiement :</strong>{" "}
-                    {new Date(
-                      currentSubscription.nextBillingDate
-                    ).toLocaleDateString("fr-FR")}
-                  </p>
-                )}
-                {currentSubscription.status === "active" && (
-                  <CustomButton
-                    onClick={handleCancelSubscription}
-                    isLoading={cancelSubscriptionMutation.isPending}
-                    variant="outline"
-                    className="mt-4 bg-white border border-red-500 hover:bg-red-50 text-red-500"
-                  >
-                    Annuler l'abonnement
-                  </CustomButton>
-                )}
-              </div>
-            )} */}
           </div>
 
-          <div className="relative bg-background pt-8 pb-12">
+          <div className="relative pt-8 pb-12">
             <div className="max-w-7xl mx-auto px-5 md:px-4">
               <div className="flex flex-col items-start md:items-center gap-[30px] md:gap-8 relative">
                 <PricingSwitch
@@ -294,16 +274,17 @@ export default function SubscriptionManagementPage() {
                   onChange={setBillingPeriod}
                 />
 
-                <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start mt-[17px] md:mt-8 w-full md:justify-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 items-start mt-[17px] md:mt-8 w-full md:justify-center">
                   {izzziPlan && (
                     <PricingCard
                       {...izzziPlan}
+                      detailsButtonText=""
                       badge={izzziPlan.badge}
                       onCtaClick={handleIzzziCta}
                       ctaText={
                         isIzzziPlan
                           ? "Plan actuel"
-                          : isCreatingSubscription
+                          : creatingPlanId === izzziPlan.id
                           ? "Création..."
                           : izzziPlan.ctaText
                       }
@@ -314,6 +295,7 @@ export default function SubscriptionManagementPage() {
                   {superIzzziPlan && (
                     <PricingCard
                       {...superIzzziPlan}
+                      detailsButtonText=""
                       badge={
                         isSuperIzzziPlan ? "Plan actuel" : superIzzziPlan.badge
                       }
@@ -341,7 +323,7 @@ export default function SubscriptionManagementPage() {
                           ? updateQuantityMutation.isPending
                             ? "Mise à jour..."
                             : "Mettre à jour"
-                          : isCreatingSubscription
+                          : creatingPlanId === superIzzziPlan.id
                           ? "Création..."
                           : "Je choisis ce plan"
                       }

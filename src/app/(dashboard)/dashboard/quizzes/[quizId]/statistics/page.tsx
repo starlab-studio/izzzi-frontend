@@ -2,8 +2,14 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useMemo, useState, useEffect } from "react";
-import { Download, MoveUpLeft, Laptop, School, Users } from "lucide-react";
+import { Download, MoveUpLeft, Laptop, School, Users, ChevronDown } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useQuizStatistics, useQuizLink } from "@/hooks/quiz";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import { QuizService } from "@/services/quiz.service";
@@ -64,6 +70,20 @@ function StatisticsContent() {
     } catch (error) {
       console.error("Error copying link:", error);
       toast.error("Erreur lors de la copie du lien");
+    }
+  };
+
+  const handleExportStatistics = async (format: "csv" | "xlsx") => {
+    try {
+      if (!currentOrganizationId) {
+        toast.error("Organization context required");
+        return;
+      }
+      await QuizService.exportQuizStatistics(quizId, currentOrganizationId, format);
+      toast.success(`Retours exportés en ${format.toUpperCase()} avec succès !`);
+    } catch (error) {
+      console.error("Error exporting statistics:", error);
+      toast.error("Erreur lors de l'export des retours");
     }
   };
   
@@ -606,10 +626,30 @@ function StatisticsContent() {
                 <p className="text-[10px] sm:text-xs font-content text-content">
                   Exporte les retours dans le format de ton choix (.CSV, .xlsx).
                 </p>
-                <Button className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm sm:text-base px-4 sm:px-[26px] py-4 sm:py-5 h-auto w-full flex items-center gap-4 sm:gap-[29px] justify-center">
-                  Exporter les retours
-                  <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 rotate-[-90deg]" />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      className="bg-secondary-dark hover:bg-secondary-dark/90 text-content font-content text-sm sm:text-base px-4 sm:px-[26px] py-2 sm:py-5 h-auto w-full flex items-center gap-4 sm:gap-[29px] justify-center"
+                    >
+                      Exporter les retours
+                      <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-[200px]">
+                    <DropdownMenuItem
+                      onClick={() => handleExportStatistics("csv")}
+                      className="cursor-pointer"
+                    >
+                      Exporter en CSV (.csv)
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => handleExportStatistics("xlsx")}
+                      className="cursor-pointer"
+                    >
+                      Exporter en Excel (.xlsx)
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
           </div>

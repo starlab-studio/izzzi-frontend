@@ -12,6 +12,12 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const pathname = usePathname();
   const isSubscriptionPage = pathname === "/subscription";
+  const isSuperAdminPage = pathname?.startsWith("/super-admin");
+  
+  // Don't show header on super admin pages (they have their own sidebar)
+  if (isSuperAdminPage) {
+    return null;
+  }
 
   return (
     <header>
