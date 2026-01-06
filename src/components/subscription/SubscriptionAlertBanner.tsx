@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 interface SubscriptionAlertBannerProps {
   className?: string;
   currentClassesCount?: number;
-  context?: "classes" | "members";
+  context?: "classes" | "members" | "statistics";
 }
 
 export function SubscriptionAlertBanner({ 

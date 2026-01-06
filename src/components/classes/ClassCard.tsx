@@ -57,29 +57,31 @@ export function ClassCard({
 
       {activeTab === "active" && (
         <div className="mt-2">
-          {onEditClass && (
-            <button
-              onClick={(e) => onEditClass(e, classItem.id)}
-              className="absolute bottom-[10px] left-5 flex items-center gap-2 group/btn"
-            >
-              <Pen className="w-4 h-4 text-content" />
-              <span className="font-content text-[14px] text-content underline decoration-solid">
-                Modifier la classe
-              </span>
-            </button>
-          )}
+          <div className="absolute bottom-[10px] left-5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+            {onEditClass && (
+              <button
+                onClick={(e) => onEditClass(e, classItem.id)}
+                className="flex items-center gap-2 group/btn"
+              >
+                <Pen className="w-4 h-4 text-content" />
+                <span className="font-content text-[14px] text-content underline decoration-solid">
+                  Modifier la classe
+                </span>
+              </button>
+            )}
 
-          {onArchiveClass && (
-            <button
-              onClick={(e) => onArchiveClass(e, classItem.id)}
-              className="absolute bottom-[10px] right-[75px] font-content text-[14px] text-content underline decoration-solid"
-            >
-              Archiver
-            </button>
-          )}
+            {onArchiveClass && (
+              <button
+                onClick={(e) => onArchiveClass(e, classItem.id)}
+                className="font-content text-[14px] text-content underline decoration-solid text-left sm:text-center"
+              >
+                Archiver
+              </button>
+            )}
+          </div>
 
           <div className="absolute top-5 right-5 flex items-center gap-2 cursor-pointer group-hover:opacity-80 transition-opacity">
-            <span className="font-content text-[12px] text-content">
+            <span className="font-content text-[12px] text-content hidden sm:block">
               Voir la classe
             </span>
             <div className="relative w-[43px] h-[43px]">

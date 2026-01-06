@@ -41,10 +41,8 @@ const PricingCard: React.FC<PricingCardProps> = ({
   onDetailsClick,
   estimateSection,
 }) => {
-  const detectedVariant =
-    variant ||
-    (badge?.toLowerCase().includes("super") ||
-    title?.toLowerCase().includes("super")
+  const detectedVariant =(
+    badge?.toLowerCase().includes("super") || title?.toLowerCase().includes("super")
       ? "premium"
       : "default");
   const isPremium = detectedVariant === "premium";
@@ -109,32 +107,24 @@ const PricingCard: React.FC<PricingCardProps> = ({
 
       <div className="flex flex-col gap-8 md:gap-10">
         <div className="flex flex-col gap-4">
-          {features.map((feature, index) => (
-            <div key={index} className="flex gap-5 items-start">
-              <Check className="w-4 h-4 text-content mt-1 flex-shrink-0" />
-              <div className="flex flex-col gap-2 md:gap-2.5">
-                <p className="font-content text-base text-content">
-                  {feature.text}
-                </p>
-                {feature.subtext && (
-                  <p className="font-content text-xs text-content">
-                    {feature.subtext}
+          {features.map((feature, index) => {
+            const isSectionTitle = feature.text.trim().endsWith(':') || 
+                                   feature.text.toLowerCase().includes('et en plus');
+            
+            if (isSectionTitle) {
+              return (
+                <div key={index} className="mt-2 first:mt-0">
+                  <p className="font-content text-sm font-bold text-content">
+                    {feature.text}
                   </p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {additionalSection && (
-          <div className="flex flex-col gap-4">
-            <p className="font-content text-xs font-bold text-content">
-              {additionalSection.title}
-            </p>
-            {additionalSection.features.map((feature, index) => (
+                </div>
+              );
+            }
+            
+            return (
               <div key={index} className="flex gap-5 items-start">
                 <Check className="w-4 h-4 text-content mt-1 flex-shrink-0" />
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2 md:gap-2.5">
                   <p className="font-content text-base text-content">
                     {feature.text}
                   </p>
@@ -145,7 +135,45 @@ const PricingCard: React.FC<PricingCardProps> = ({
                   )}
                 </div>
               </div>
-            ))}
+            );
+          })}
+        </div>
+
+        {additionalSection && (
+          <div className="flex flex-col gap-4">
+            <p className="font-content text-xs font-bold text-content">
+              {additionalSection.title}
+            </p>
+            {additionalSection.features.map((feature, index) => {
+              const isSectionTitle = feature.text.trim().endsWith(':') || 
+                                     feature.text.toLowerCase().includes('et en plus');
+              
+              if (isSectionTitle) {
+                return (
+                  <div key={index} className="mt-2 first:mt-0">
+                    <p className="font-content text-sm font-bold text-content">
+                      {feature.text}
+                    </p>
+                  </div>
+                );
+              }
+              
+              return (
+                <div key={index} className="flex gap-5 items-start">
+                  <Check className="w-4 h-4 text-content mt-1 flex-shrink-0" />
+                  <div className="flex flex-col gap-2.5">
+                    <p className="font-content text-base text-content">
+                      {feature.text}
+                    </p>
+                    {feature.subtext && (
+                      <p className="font-content text-xs text-content">
+                        {feature.subtext}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
 

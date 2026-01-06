@@ -6,7 +6,7 @@ import { SubscriptionAlert, SubscriptionAlertType } from "@/types/subscription";
 
 interface UseSubscriptionAlertsOptions {
   currentClassesCount?: number;
-  context?: "classes" | "members";
+  context?: "classes" | "members" | "statistics";
 }
 
 export function useSubscriptionAlerts(
@@ -66,15 +66,23 @@ export function useSubscriptionAlerts(
     }
 
     const planName =
-      currentSubscription.plan?.name ||
-      (currentSubscription.planId === "izzzi" ||
-      currentSubscription.planId === "super-izzzi"
-        ? currentSubscription.planId === "izzzi"
-          ? "izzzi"
-          : "super-izzzi"
-        : null);
+      currentSubscription.plan?.name ?? null;
 
-    if (planName === "izzzi") {
+    if (planName && planName === "izzzi") {
+      if(features.isTrialActive && context === "statistics"){
+        const formattedDate = features.trialEndDate ? new Date(features.trialEndDate).toLocaleDateString('fr-FR', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        }) : '';
+        return {
+          type: "free-plan-anonymous-responses",
+          variant: "trial-active",
+          message: `<strong>Retours anonymes.</strong> Tous visibles jusqu'au ${formattedDate} (fin de l'essai).`,
+          actionLabel: "",
+          actionHref: "",
+        };
+      }
       if (features.isTrialActive && features.daysRemainingInTrial !== null) {
         const daysRemaining = features.daysRemainingInTrial;
 
@@ -190,5 +198,5 @@ export function useSubscriptionAlerts(
     }
 
     return null;
-  }, [currentSubscription, features, currentClassesCount, isAdmin, isLearningManager, isLoadingSubscription, isLoadingMembership]);
+  }, [currentSubscription, features, currentClassesCount, context, isAdmin, isLearningManager, isLoadingSubscription, isLoadingMembership]);
 }
