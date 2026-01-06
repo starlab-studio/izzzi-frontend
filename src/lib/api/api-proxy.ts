@@ -12,6 +12,39 @@ type ProxyOptions = {
   requireAuth?: boolean;
 };
 
+function normalizeCookieForFrontend(cookie: string): string {
+  const parts = cookie.split(";").map((part) => part.trim());
+
+  const nameValue = parts[0];
+  if (!nameValue) return cookie;
+
+  const normalizedParts = [nameValue];
+  let hasPath = false;
+
+  for (let i = 1; i < parts.length; i++) {
+    const part = parts[i];
+    const lowerPart = part.toLowerCase();
+
+    if (lowerPart.startsWith("domain=")) {
+      continue;
+    }
+
+    if (lowerPart.startsWith("path=")) {
+      hasPath = true;
+      normalizedParts.push("Path=/");
+      continue;
+    }
+
+    normalizedParts.push(part);
+  }
+
+  if (!hasPath) {
+    normalizedParts.push("Path=/");
+  }
+
+  return normalizedParts.join("; ");
+}
+
 export async function proxyToBackend({
   method,
   endpoint,
@@ -22,7 +55,7 @@ export async function proxyToBackend({
 }: ProxyOptions) {
   try {
     const cookies = request.headers.get("cookie");
-    
+
     // Build URL with query params if provided
     let url = `${API_URL}${endpoint}`;
     if (params && Object.keys(params).length > 0) {
@@ -30,7 +63,11 @@ export async function proxyToBackend({
       url = `${url}?${searchParams.toString()}`;
     }
 
-    if (endpoint === "/auth/refresh-token" || endpoint === "/auth/login") {
+    if (
+      endpoint === "/auth/refresh-token" ||
+      endpoint === "/auth/login" ||
+      endpoint === "/auth/google/complete-registration"
+    ) {
       console.log(`[BFF Proxy] ${endpoint} request`, {
         hasCookies: !!cookies,
         cookieKeys: cookies
@@ -75,7 +112,11 @@ export async function proxyToBackend({
         data = { message: await response.text() };
       }
 
-      if (endpoint === "/auth/refresh-token" || endpoint === "/auth/login") {
+      if (
+        endpoint === "/auth/refresh-token" ||
+        endpoint === "/auth/login" ||
+        endpoint === "/auth/google/complete-registration"
+      ) {
         if (response.status === 200) {
           console.log(`[BFF Proxy] ${endpoint} successful`, {
             status: response.status,
@@ -128,7 +169,11 @@ export async function proxyToBackend({
           nextResponse.headers.append("Set-Cookie", cookie);
         });
       } else if (setCookieHeaders && setCookieHeaders.length > 0) {
-        if (endpoint === "/auth/refresh-token" || endpoint === "/auth/login") {
+        if (
+          endpoint === "/auth/refresh-token" ||
+          endpoint === "/auth/login" ||
+          endpoint === "/auth/google/complete-registration"
+        ) {
           console.log(`[BFF Proxy] Setting new cookies after ${endpoint}`, {
             cookieCount: setCookieHeaders.length,
             cookies: setCookieHeaders.map((c) => {
@@ -143,7 +188,9 @@ export async function proxyToBackend({
         }
 
         setCookieHeaders.forEach((cookie) => {
-          nextResponse.headers.append("Set-Cookie", cookie.trim());
+          // Normalize cookie to remove domain restrictions and ensure proper path
+          const normalizedCookie = normalizeCookieForFrontend(cookie.trim());
+          nextResponse.headers.append("Set-Cookie", normalizedCookie);
         });
       } else {
         if (endpoint === "/auth/login" && response.status === 200) {

@@ -208,18 +208,17 @@ export default function CheckoutPage() {
             <>
               <div className="space-y-3 mb-6">
                 <div
-                  className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                  className={`border rounded-lg p-4 transition-all ${
                     billingPeriod === "monthly"
                       ? "border-[#F59E0B] bg-[#FEF3C7]"
                       : "border-gray-200 bg-white"
                   }`}
-                  onClick={() => setBillingPeriod("monthly")}
                 >
                   <div className="flex items-center gap-3">
                     <input
                       type="radio"
                       checked={billingPeriod === "monthly"}
-                      onChange={() => setBillingPeriod("monthly")}
+                      disabled
                       className="w-4 h-4 text-[#F59E0B]"
                     />
                     <div className="flex-1">
@@ -234,18 +233,17 @@ export default function CheckoutPage() {
                 </div>
 
                 <div
-                  className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                  className={`border rounded-lg p-4 transition-all ${
                     billingPeriod === "annual"
                       ? "border-[#F59E0B] bg-[#FEF3C7]"
                       : "border-gray-200 bg-white"
                   }`}
-                  onClick={() => setBillingPeriod("annual")}
                 >
                   <div className="flex items-center gap-3">
                     <input
                       type="radio"
                       checked={billingPeriod === "annual"}
-                      onChange={() => setBillingPeriod("annual")}
+                      disabled
                       className="w-4 h-4 text-[#F59E0B]"
                     />
                     <div className="flex-1 flex items-center justify-between">
@@ -373,10 +371,7 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      <CgvModal
-        open={isCgvModalOpen}
-        onOpenChange={setIsCgvModalOpen}
-      />
+      <CgvModal open={isCgvModalOpen} onOpenChange={setIsCgvModalOpen} />
     </div>
   );
 }
