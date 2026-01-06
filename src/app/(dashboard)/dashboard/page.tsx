@@ -50,7 +50,6 @@ export default function DashboardPage() {
     "ongoing"
   );
 
-  // Track dashboard viewed
   useEffect(() => {
     const dashboardType =
       role === "admin" || role === "super_admin"
@@ -322,7 +321,7 @@ export default function DashboardPage() {
     <div>
       <div>
         <div className="pt-0 pb-6">
-            <SubscriptionAlertBanner />
+            <SubscriptionAlertBanner context="feedback" />
           </div>
 
           {/* Error Alert */}

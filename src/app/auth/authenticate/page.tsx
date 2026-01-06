@@ -24,10 +24,11 @@ import { IAdminSignUpData, ISignInCreadentials } from "@/services/auth.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useState } from "react";
 import { useSignIn } from "@/hooks/auth/useSignIn";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useGoogleAuth } from "@/hooks/auth/useGoogleAuth";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { Spinner } from "@/components/ui";
+import { UserService } from "@/services/user.service";
 
 enum AuthTabValue {
   SIGNUP = "signup",
@@ -45,6 +46,24 @@ function SignUp() {
   const t = useTranslations();
   const queryClient = useQueryClient();
   const isInvitationFlow = searchParams.get("invitation") === "true";
+
+  // Vérifier si l'utilisateur est déjà connecté et rediriger si c'est le cas
+  const { data: currentUser, isLoading: isCheckingAuth } = useQuery({
+    queryKey: ["current-user-auth-check"],
+    queryFn: () => UserService.getCurrentUser(),
+    retry: false,
+    staleTime: 0,
+  });
+
+  useEffect(() => {
+    if (!isCheckingAuth && currentUser) {
+      if (currentUser.role === "SUPER_ADMIN") {
+        router.replace("/super-admin");
+      } else {
+        router.replace("/classes");
+      }
+    }
+  }, [currentUser, isCheckingAuth, router]);
 
   const [currentTab, setCurrentTab] = useState<AuthTabValue>(() => {
     try {
@@ -211,6 +230,22 @@ function SignUp() {
       </div>
     );
   };
+
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Spinner message="Vérification de l'authentification..." />
+      </div>
+    );
+  }
+
+  if (currentUser) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Spinner message="Redirection..." />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
