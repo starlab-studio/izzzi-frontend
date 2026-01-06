@@ -6,7 +6,6 @@ import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { MoveUpLeft, Plus, Trash2 } from "lucide-react";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import { Field, FieldLabel, FieldGroup, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -293,8 +292,7 @@ export default function CreateQuizTemplatePairPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
-      <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
         <div className="flex items-center gap-[13px] mb-[24px]">
           <button
             onClick={handleBack}
@@ -402,7 +400,6 @@ export default function CreateQuizTemplatePairPage() {
           </form>
         </div>
       </div>
-    </RoleGuard>
   );
 }
 

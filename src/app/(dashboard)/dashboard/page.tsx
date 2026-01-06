@@ -14,7 +14,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SubscriptionAlertBanner } from "@/components/subscription";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   FeedbackSummaryModal,
   AlertsModal,
@@ -40,6 +39,7 @@ import { QuizService } from "@/services/quiz.service";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
 import { useEffect } from "react";
+import { Spinner } from "@/components/ui";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -319,10 +319,9 @@ export default function DashboardPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
+    <div>
       <div>
-        <div>
-          <div className="pt-0 pb-6">
+        <div className="pt-0 pb-6">
             <SubscriptionAlertBanner />
           </div>
 
@@ -413,7 +412,7 @@ export default function DashboardPage() {
           {/* Content */}
           {isLoading ? (
             <div className="flex items-center justify-center py-10">
-              <p className="text-content">Chargement...</p>
+              <Spinner message="Chargement des données..." />
             </div>
           ) : error ? (
             <div className="flex items-center justify-center py-10">
@@ -481,6 +480,5 @@ export default function DashboardPage() {
           />
         </div>
       </div>
-    </RoleGuard>
   );
 }

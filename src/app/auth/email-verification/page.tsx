@@ -12,6 +12,7 @@ import { useEmailVerification } from "@/hooks/auth/useEmailVerification";
 import images from "@/constants/images";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
+import { Spinner } from "@/components/ui";
 
 const EmailVerification = () => {
   const router = useRouter();
@@ -104,7 +105,7 @@ function EmailVerificationPage() {
     <Suspense
       fallback={
         <div className="min-h-screen max-w-custom-xl bg-background flex items-center justify-center">
-          <div className="text-content">Chargement...</div>
+          <Spinner message="Chargement de la vérification de l'email..." />
         </div>
       }
     >

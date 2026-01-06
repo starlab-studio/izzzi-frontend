@@ -11,6 +11,7 @@ import { useForm } from "react-hook-form";
 import { useGoogleCompleteRegistration } from "@/hooks/auth/useGoogleAuth";
 import ErrorAlert from "@/components/ErrorAlert";
 import { getErrorMessage, getDetailedErrors } from "@/lib/helpers/errorHandler";
+import { Spinner } from "@/components/ui";
 
 const companyNameSchema = z.object({
   companyName: z
@@ -149,7 +150,7 @@ export default function CompleteRegistrationPage() {
     <Suspense
       fallback={
         <div className="min-h-screen max-w-custom-xl bg-background flex items-center justify-center">
-          <div className="text-content">Chargement...</div>
+          <Spinner message="Chargement de la page de complétion de l'inscription..." />
         </div>
       }
     >

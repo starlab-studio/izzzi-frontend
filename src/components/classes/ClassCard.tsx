@@ -58,26 +58,26 @@ export function ClassCard({
       {activeTab === "active" && (
         <div className="mt-2">
           <div className="absolute bottom-[10px] left-5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
-            {onEditClass && (
-              <button
-                onClick={(e) => onEditClass(e, classItem.id)}
+          {onEditClass && (
+            <button
+              onClick={(e) => onEditClass(e, classItem.id)}
                 className="flex items-center gap-2 group/btn"
-              >
-                <Pen className="w-4 h-4 text-content" />
-                <span className="font-content text-[14px] text-content underline decoration-solid">
-                  Modifier la classe
-                </span>
-              </button>
-            )}
+            >
+              <Pen className="w-4 h-4 text-content" />
+              <span className="font-content text-[14px] text-content underline decoration-solid">
+                Modifier la classe
+              </span>
+            </button>
+          )}
 
-            {onArchiveClass && (
-              <button
-                onClick={(e) => onArchiveClass(e, classItem.id)}
+          {onArchiveClass && (
+            <button
+              onClick={(e) => onArchiveClass(e, classItem.id)}
                 className="font-content text-[14px] text-content underline decoration-solid text-left sm:text-center"
-              >
-                Archiver
-              </button>
-            )}
+            >
+              Archiver
+            </button>
+          )}
           </div>
 
           <div className="absolute top-5 right-5 flex items-center gap-2 cursor-pointer group-hover:opacity-80 transition-opacity">

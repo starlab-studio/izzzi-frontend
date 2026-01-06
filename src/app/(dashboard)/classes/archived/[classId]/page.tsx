@@ -8,7 +8,6 @@ import { ClassDetails, ClassSubjectDetails } from "@/types/class";
 import { ArchivedSubjectRow } from "@/components/classes";
 import { MoveUpLeft, Download } from "lucide-react";
 import { Button, Spinner } from "@/components/ui";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useClassById } from "@/hooks/classes/useClassById";
 import { useSubjectsByClass } from "@/hooks/subjects";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -144,9 +143,8 @@ export default function ArchivedClassDetailPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
+    <div>
       <div>
-        <div>
           <div className="pt-6 pb-10 sm:pb-14">
             <button
               onClick={handleBack}
@@ -229,6 +227,5 @@ export default function ArchivedClassDetailPage() {
           </div>
         </div>
       </div>
-    </RoleGuard>
   );
 }

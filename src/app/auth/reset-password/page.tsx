@@ -12,6 +12,7 @@ import ErrorAlert from "@/components/ErrorAlert";
 import { ResetPasswordForm } from "@/components/forms/resetPasswordForm";
 import { useResetPassword } from "@/hooks/auth/useResetPassword";
 import { ResetPasswordFormDataType } from "@/components/forms/schemas/resetPasswordSchema";
+import { Spinner } from "@/components/ui";
 
 const ResetPasswordContent = () => {
   const router = useRouter();
@@ -102,7 +103,7 @@ const ResetPassword = () => {
         <main>
           <div className="container mx-auto px-4 xl:px-0 min-h-screen flex justify-center items-center py-12">
             <div className="w-full max-w-auth-form">
-              <p className="text-center">Chargement...</p>
+              <Spinner message="Chargement de la réinitialisation du mot de passe..." />
             </div>
           </div>
         </main>

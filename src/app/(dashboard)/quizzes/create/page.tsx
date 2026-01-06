@@ -6,7 +6,6 @@ import { MoveUpLeft } from "lucide-react";
 import { useCreateQuiz } from "@/hooks/quiz";
 import { QuizForm } from "@/components/forms/quizForm";
 import { QuizFormData } from "@/components/forms/schemas/quizFormSchema";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 
 export default function CreateQuizPage() {
   const router = useRouter();
@@ -26,8 +25,7 @@ export default function CreateQuizPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={['admin', 'learning_manager']}>
-      <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
         <div className="flex items-center gap-[13px] mb-[24px]">
           <button
             onClick={handleBack}
@@ -53,8 +51,7 @@ export default function CreateQuizPage() {
             isLoading={createQuizMutation.isPending}
           />
         </div>
-      </div>
-    </RoleGuard>
+    </div>
   );
 }
 

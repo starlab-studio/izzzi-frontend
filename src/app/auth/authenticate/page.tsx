@@ -27,6 +27,7 @@ import { useSignIn } from "@/hooks/auth/useSignIn";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGoogleAuth } from "@/hooks/auth/useGoogleAuth";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { Spinner } from "@/components/ui";
 
 enum AuthTabValue {
   SIGNUP = "signup",
@@ -326,7 +327,7 @@ function AuthenticatePage() {
     <Suspense
       fallback={
         <div className="min-h-screen max-w-custom-xl bg-background flex items-center justify-center">
-          <div className="text-content">Chargement...</div>
+          <Spinner message="Chargement de la page d'authentification..." />
         </div>
       }
     >

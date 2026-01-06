@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { MoveUpLeft, Check, Download } from "lucide-react";
 import { Spinner } from "@/components/ui";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import { usePaymentConfirmation } from "@/hooks/subscription/usePaymentConfirmation";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
 import ErrorAlert from "@/components/ErrorAlert";
@@ -96,18 +95,15 @@ export default function PaymentSuccessPage() {
 
   if (isLoading) {
     return (
-      <RoleGuard allowedRoles={["admin"]}>
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <Spinner message="Chargement de la confirmation..." />
-        </div>
-      </RoleGuard>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Spinner message="Chargement de la confirmation..." />
+      </div>
     );
   }
 
   if (error && !paymentConfirmation) {
     return (
-      <RoleGuard allowedRoles={["admin"]}>
-        <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-8">
             <ErrorAlert
               title="Erreur"
@@ -124,7 +120,6 @@ export default function PaymentSuccessPage() {
             </button>
           </div>
         </div>
-      </RoleGuard>
     );
   }
 
@@ -133,8 +128,7 @@ export default function PaymentSuccessPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["admin"]}>
-      <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-8">
           {/* Back button */}
           <div className="flex items-center gap-[13px] mb-[24px]">
@@ -286,6 +280,5 @@ export default function PaymentSuccessPage() {
           </div>
         </div>
       </div>
-    </RoleGuard>
   );
 }
