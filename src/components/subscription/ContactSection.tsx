@@ -39,9 +39,9 @@ const ContactSection: React.FC<ContactSectionProps> = ({ onContactClick }) => {
       </p>
       
       <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-[30px] w-full sm:w-auto px-4 sm:px-0">
-        <div className="border border-white rounded-lg px-6 sm:px-10 py-2 sm:py-2 w-full sm:w-auto text-center">
+        <a href="mailto:hello@izzzi.io" className="border border-white rounded-lg px-6 sm:px-10 py-2 sm:py-2 w-full sm:w-auto text-center block sm:inline-block">
           <p className="font-content text-sm sm:text-base text-white">hello@izzzi.io</p>
-        </div>
+        </a>
         
         <Button
           className="bg-secondary-dark hover:bg-secondary-dark/90 text-content px-6 sm:px-[26px] py-4 sm:py-5 rounded-lg w-full sm:w-auto"
