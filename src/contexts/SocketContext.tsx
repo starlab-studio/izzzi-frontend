@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
-import AppConfig from "@/constants/config";
 
 interface SocketContextType {
   socket: Socket | null;
@@ -16,56 +15,36 @@ const SocketContext = createContext<SocketContextType>({
 
 export const useSocket = () => useContext(SocketContext);
 
-function getCookie(name: string): string | null {
-  if (typeof document === "undefined") return null;
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop()?.split(";").shift() || null;
-  return null;
-}
-
 export function SocketProvider({ children }: { children: React.ReactNode }) {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    // Ne pas se connecter côté serveur
     if (typeof window === "undefined") return;
 
-    const token = getCookie("access_token");
-    if (!token) {
-      console.log("[Socket] No access token found, skipping socket connection");
-      return;
-    }
+    const socketUrl =
+      typeof window !== "undefined"
+        ? `${window.location.protocol}//${window.location.host}`
+        : "http://localhost:3001";
 
-    const backendUrl = AppConfig.backend.api_base_url;
-    if (!backendUrl) {
-      console.error("[Socket] Backend URL not configured");
-      return;
-    }
+    console.log("[Socket] Connecting to proxy at", socketUrl);
 
-    console.log("[Socket] Connecting to", backendUrl);
-
-    const newSocket = io(backendUrl, {
-      auth: {
-        token,
-      },
-      query: {
-        token,
-      },
+    const newSocket = io(socketUrl, {
+      path: "/socket.io",
       transports: ["websocket", "polling"],
+      withCredentials: true,
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionAttempts: 5,
     });
 
     newSocket.on("connect", () => {
-      console.log("[Socket] Connected");
+      console.log("[Socket] Connected to proxy");
       setIsConnected(true);
     });
 
     newSocket.on("disconnect", (reason) => {
-      console.log("[Socket] Disconnected:", reason);
+      console.log("[Socket] Disconnected from proxy:", reason);
       setIsConnected(false);
     });
 
