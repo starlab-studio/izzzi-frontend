@@ -70,6 +70,12 @@ const ApiRoutes = {
     alertId: string
   ) =>
     `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/comment`,
+  FEEDBACK_ALERT_COMMENTS: (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ) =>
+    `/feedback/organizations/${organizationId}/subjects/${subjectId}/alerts/${alertId}/comments`,
   FEEDBACK_ALERT_SEND_MESSAGE: (
     organizationId: string,
     subjectId: string,

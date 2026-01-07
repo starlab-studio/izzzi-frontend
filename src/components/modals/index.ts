@@ -8,6 +8,7 @@ export { DeleteAccountModal } from "./DeleteAccountModal";
 export { LoaderModal } from "./LoaderModal";
 export { AvatarUploadModal } from "./AvatarUploadModal";
 export { CommentModal } from "./CommentModal";
+export { AlertCommentsModal } from "./AlertCommentsModal";
 
 // Classes modals
 export { AddClassModal, EditClassModal, ArchiveClassModal } from "./classes";

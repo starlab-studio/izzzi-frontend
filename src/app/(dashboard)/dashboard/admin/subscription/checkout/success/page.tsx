@@ -154,11 +154,22 @@ export default function PaymentSuccessPage() {
           {/* Title and subtitle */}
           <div className="text-center mb-12">
             <h1 className="font-title text-2xl text-content font-bold mb-4">
-              Paiement confirmé !
+              {paymentConfirmation.paymentType === "quantity_update"
+                ? "Mise à jour de votre abonnement confirmée !"
+                : "Paiement confirmé !"}
             </h1>
             <p className="font-content text-base md:text-lg text-content">
-              Vous êtes passé au plan {paymentConfirmation.planName}. Merci pour
-              votre confiance.
+              {paymentConfirmation.paymentType === "quantity_update" ? (
+                <>
+                  La mise à jour de votre nombre de classes a bien été
+                  appliquée.
+                </>
+              ) : (
+                <>
+                  Vous êtes passé au plan {paymentConfirmation.planName}. Merci
+                  pour votre confiance.
+                </>
+              )}
             </p>
           </div>
 
@@ -173,7 +184,9 @@ export default function PaymentSuccessPage() {
                   </span>
                 </div>
                 <h2 className="text-xl font-title font-bold text-content mb-2">
-                  Détail de votre abonnement
+                  {paymentConfirmation.paymentType === "quantity_update"
+                    ? "Détail de votre mise à jour"
+                    : "Détail de votre abonnement"}
                 </h2>
               </div>
 
@@ -190,7 +203,9 @@ export default function PaymentSuccessPage() {
 
                 <div className="flex justify-between items-center pb-4 border-b border-gray-200">
                   <span className="font-content text-base text-content">
-                    Montant payé
+                    {paymentConfirmation.paymentType === "quantity_update"
+                      ? "Montant payé pour la mise à jour"
+                      : "Montant payé"}
                   </span>
                   <span className="font-content text-base font-bold text-content">
                     {paymentConfirmation.amountFormatted}

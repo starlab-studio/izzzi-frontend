@@ -19,6 +19,7 @@ import {
   FeedbackSummaryModal,
   AlertsModal,
   CommentModal,
+  AlertCommentsModal,
 } from "@/components/modals";
 import { useModal } from "@/hooks/useModal";
 import { SortOption, FilterOption } from "@/types/feedback";
@@ -79,12 +80,15 @@ export default function DashboardPage() {
   const feedbackSummaryModal = useModal();
   const alertsModal = useModal();
   const commentModal = useModal();
+  const alertCommentsModal = useModal();
   const [selectedSubjectId, setSelectedSubjectId] = React.useState<
     string | null
   >(null);
   const [selectedAlertId, setSelectedAlertId] = React.useState<string | null>(
     null
   );
+  const [selectedAlertIdForComments, setSelectedAlertIdForComments] =
+    React.useState<string | null>(null);
   const [showSuccessToast, setShowSuccessToast] = React.useState(false);
   const [reminderError, setReminderError] = React.useState<string | null>(null);
 
@@ -232,6 +236,12 @@ export default function DashboardPage() {
     if (!selectedSubjectId) return;
     setSelectedAlertId(alertId);
     commentModal.onOpen();
+  };
+
+  const handleViewComments = (alertId: string) => {
+    if (!selectedSubjectId) return;
+    setSelectedAlertIdForComments(alertId);
+    alertCommentsModal.onOpen();
   };
 
   const handleCommentSubmit = async (comment: string) => {
@@ -469,8 +479,21 @@ export default function DashboardPage() {
             }
             showSuccessToast={showSuccessToast}
             onComment={handleComment}
+            onViewComments={handleViewComments}
             onSendMessage={handleSendMessage}
             onMarkAsProcessed={handleMarkAsProcessed}
+          />
+
+          <AlertCommentsModal
+            open={alertCommentsModal.open}
+            onOpenChange={alertCommentsModal.onOpenChange}
+            alertId={selectedAlertIdForComments}
+            subjectId={
+              selectedSubject?.subjectId ||
+              (selectedSubjectId?.includes("_")
+                ? selectedSubjectId.split("_")[0]
+                : selectedSubjectId)
+            }
           />
 
           <CommentModal

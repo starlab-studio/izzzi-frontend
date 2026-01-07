@@ -7,10 +7,17 @@ import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganizat
 export const useClassById = (classId: string | null) => {
   const { currentOrganizationId } = useCurrentOrganization();
 
+  const isValidClassId =
+    classId &&
+    classId !== "new" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      classId
+    );
+
   const query = useQuery<{ success: boolean; data: ClassDetails }>({
     queryKey: ["class", classId, currentOrganizationId],
     queryFn: () => ClassService.getClassById(classId!, currentOrganizationId!),
-    enabled: !!classId && !!currentOrganizationId,
+    enabled: !!isValidClassId && !!currentOrganizationId,
   });
 
   useEffect(() => {

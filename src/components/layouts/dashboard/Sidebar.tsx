@@ -14,6 +14,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
 import { useBillingPortalLink } from "@/hooks/subscription/useBillingPortalLink";
+import { useBillingAccess } from "@/hooks/subscription/useBillingAccess";
 
 type NavItem = {
   label: string;
@@ -56,8 +57,20 @@ export function Sidebar() {
 
   const { data: billingPortalLink, isLoading: isLoadingBillingPortalLink } =
     useBillingPortalLink();
+  const { data: billingAccess, isLoading: isLoadingBillingAccess } =
+    useBillingAccess();
+
+  const hasBillingAccess = billingAccess?.hasAccess ?? false;
+  const isBillingDisabled =
+    !hasBillingAccess || isLoadingBillingAccess || isLoadingBillingPortalLink;
 
   const handleBillingClick = () => {
+    if (!hasBillingAccess) {
+      toast.error(
+        "Vous devez avoir un plan actif ou avoir eu un plan pour accéder à la facturation."
+      );
+      return;
+    }
     if (billingPortalLink?.url) {
       window.open(billingPortalLink.url, "_blank", "noopener,noreferrer");
     } else {
@@ -97,40 +110,32 @@ export function Sidebar() {
             <ul className="space-y-1">
               {items.map((item) => {
                 const Icon = item.icon;
-                
-                // Check if this item is active
-                // An item is active if:
-                // 1. Pathname exactly matches the href, OR
-                // 2. Pathname starts with href + "/" AND no other item has a better match (exact or longer prefix)
+
                 let isActive = false;
                 const itemHref = item.href;
                 if (itemHref) {
                   const exactMatch = pathname === itemHref;
-                  
+
                   if (exactMatch) {
                     isActive = true;
                   } else {
-                    // Check if pathname starts with this href + "/"
                     const prefixMatch = pathname.startsWith(itemHref + "/");
-                    
+
                     if (prefixMatch) {
-                      // Check if any other item has a better match (exact match or longer prefix)
-                      const hasBetterMatch = items.some(
-                        (otherItem) => {
-                          if (!otherItem.href || otherItem.href === itemHref) {
-                            return false;
-                          }
-                          // Exact match is always better
-                          if (pathname === otherItem.href) {
-                            return true;
-                          }
-                          // Longer prefix match is better
-                          return (
-                            pathname.startsWith(otherItem.href + "/") &&
-                            otherItem.href.length > itemHref.length
-                          );
+                      const hasBetterMatch = items.some((otherItem) => {
+                        if (!otherItem.href || otherItem.href === itemHref) {
+                          return false;
                         }
-                      );
+
+                        if (pathname === otherItem.href) {
+                          return true;
+                        }
+
+                        return (
+                          pathname.startsWith(otherItem.href + "/") &&
+                          otherItem.href.length > itemHref.length
+                        );
+                      });
                       isActive = !hasBetterMatch;
                     }
                   }
@@ -141,14 +146,21 @@ export function Sidebar() {
                     <li key={item.label}>
                       <button
                         onClick={handleBillingClick}
-                        disabled={isLoadingBillingPortalLink}
+                        disabled={isBillingDisabled}
                         className={cn(
                           "flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-200 text-sm sm:text-base rounded-md w-full text-left",
-                          "text-gray-700 hover:bg-gray-100",
-                          isLoadingBillingPortalLink && "opacity-50 cursor-wait"
+                          isBillingDisabled
+                            ? "text-gray-400 cursor-not-allowed opacity-50"
+                            : "text-gray-700 hover:bg-gray-100"
                         )}
+                        title={
+                          !hasBillingAccess
+                            ? "Vous devez avoir un plan pour accéder à la facturation"
+                            : undefined
+                        }
                       >
-                        {isLoadingBillingPortalLink ? (
+                        {isLoadingBillingAccess ||
+                        isLoadingBillingPortalLink ? (
                           <Loader2 className="w-5 h-5 animate-spin" />
                         ) : (
                           <Icon className="w-5 h-5" />
@@ -167,20 +179,20 @@ export function Sidebar() {
                       className={cn(
                         "flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-200 text-sm sm:text-base rounded-md",
                         isActive
-                           ? "bg-secondary-dark border border-secondary-dark text-content"
-                           : "text-gray-700 hover:bg-gray-100"
+                          ? "bg-secondary-dark border border-secondary-dark text-content"
+                          : "text-gray-700 hover:bg-gray-100"
                       )}
                     >
                       <Icon className="w-5 h-5" />
                       <span className="font-medium">{item.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
-    </aside>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+      </aside>
     </>
   );
 }

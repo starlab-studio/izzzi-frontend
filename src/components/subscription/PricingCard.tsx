@@ -23,6 +23,7 @@ export interface PricingCardProps {
   onCtaClick?: () => void;
   onDetailsClick?: () => void;
   estimateSection?: React.ReactNode;
+  ctaDisabled?: boolean;
 }
 
 const PricingCard: React.FC<PricingCardProps> = ({
@@ -40,6 +41,7 @@ const PricingCard: React.FC<PricingCardProps> = ({
   onCtaClick,
   onDetailsClick,
   estimateSection,
+  ctaDisabled = false,
 }) => {
   const detectedVariant =
     variant ||
@@ -98,8 +100,11 @@ const PricingCard: React.FC<PricingCardProps> = ({
               isPremium
                 ? "bg-secondary-dark hover:bg-secondary-dark/90 text-content"
                 : "bg-secondary-dark hover:bg-secondary-dark/90 text-content"
+            } ${
+              ctaDisabled ? "opacity-50 cursor-not-allowed" : ""
             } p-6 rounded-lg w-full`}
             onClick={onCtaClick}
+            disabled={ctaDisabled}
           >
             <span className="font-content text-sm md:text-base">{ctaText}</span>
             <MoveUpRight className="w-4 h-4" />

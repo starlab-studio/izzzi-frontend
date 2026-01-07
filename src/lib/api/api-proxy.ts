@@ -93,11 +93,18 @@ export async function proxyToBackend({
       }
     }
 
+    const userAgent = request.headers.get("user-agent");
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    const realIp = request.headers.get("x-real-ip");
+
     const response = await fetch(url, {
       method,
       headers: {
         "Content-Type": "application/json",
         ...(requireAuth && cookies && { Cookie: cookies }),
+        ...(userAgent && { "user-agent": userAgent }),
+        ...(forwardedFor && { "x-forwarded-for": forwardedFor }),
+        ...(realIp && { "x-real-ip": realIp }),
       },
       ...(requestBody && { body: JSON.stringify(requestBody) }),
       credentials: requireAuth ? "include" : "omit",

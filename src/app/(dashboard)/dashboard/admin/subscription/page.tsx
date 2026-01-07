@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { MoveUpLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -26,16 +25,25 @@ import { useAnalytics } from "@/hooks/useAnalytics";
 export default function SubscriptionManagementPage() {
   const router = useRouter();
   const { isLoading: isLoadingOrganization } = useCurrentOrganization();
-  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("annual");
-  const [numberOfClasses, setNumberOfClasses] = useState(7);
-  const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
-
   const { data: plans = [], isLoading: isLoadingPlans } = usePricingPlans();
   const {
     data: currentSubscription,
     isLoading: isLoadingSubscription,
     refetch: refetchSubscription,
   } = useCurrentSubscription();
+
+  const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>(() => {
+    return currentSubscription?.billingPeriod || "annual";
+  });
+
+  const [numberOfClasses, setNumberOfClasses] = useState(7);
+  const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (currentSubscription?.billingPeriod) {
+      setBillingPeriod(currentSubscription.billingPeriod);
+    }
+  }, [currentSubscription?.billingPeriod]);
 
   const { initiateCheckout, isProcessing: isCreatingSubscription } =
     useStripeCheckout();
@@ -59,6 +67,19 @@ export default function SubscriptionManagementPage() {
   const currentPlanId = currentSubscription?.planId;
   const isIzzziPlan = currentPlanId === izzziPlan?.id;
   const isSuperIzzziPlan = currentPlanId === superIzzziPlan?.id;
+
+  // Check if user can create free plan (izzzi)
+  // Disable if user currently has a super-izzzi plan
+  // Note: Backend will also check if user has ever had a super-izzzi plan (even if not active)
+  const canCreateFreePlan =
+    !isSuperIzzziPlan && currentSubscription?.plan?.name !== "super-izzzi";
+
+  // Disable billing period options when updating existing subscription
+  const isUpdatingSubscription = isSuperIzzziPlan;
+  const disabledAnnual =
+    isUpdatingSubscription && currentSubscription?.billingPeriod === "monthly";
+  const disabledMonthly =
+    isUpdatingSubscription && currentSubscription?.billingPeriod === "annual";
 
   // Calculate prices for tracking
   const { data: izzziPriceData } = useCalculatePrice(
@@ -144,10 +165,22 @@ export default function SubscriptionManagementPage() {
                 refetchSubscription();
               }
             },
-            onError: (error) => {
+            onError: (error: any) => {
+              const message = getErrorMessage(error, () => "");
+
+              const backendCode =
+                error?.response?.data?.code ||
+                error?.response?.data?.error?.code;
+
+              if (backendCode === "DOWNGRADE_BELOW_USAGE_NOT_ALLOWED") {
+                toast.error(
+                  "Vous avez déjà créé plus de classes que cette quantité. Vous ne pouvez pas descendre en dessous du nombre de classes déjà créées."
+                );
+                return;
+              }
+
               toast.error(
-                getErrorMessage(error, () => "") ||
-                  "Erreur lors de la mise à jour du nombre de classes"
+                message || "Erreur lors de la mise à jour du nombre de classes"
               );
             },
           }
@@ -159,7 +192,6 @@ export default function SubscriptionManagementPage() {
         return;
       }
 
-      // Track plan selected
       const monthlyPrice = superIzzziPriceData?.totalPriceCents
         ? superIzzziPriceData.totalPriceCents / 100
         : 0;
@@ -272,6 +304,8 @@ export default function SubscriptionManagementPage() {
                 <PricingSwitch
                   selected={billingPeriod}
                   onChange={setBillingPeriod}
+                  disabledAnnual={disabledAnnual}
+                  disabledMonthly={disabledMonthly}
                 />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 items-start mt-[17px] md:mt-8 w-full md:justify-center">
@@ -289,6 +323,7 @@ export default function SubscriptionManagementPage() {
                           : izzziPlan.ctaText
                       }
                       active={isIzzziPlan}
+                      ctaDisabled={!canCreateFreePlan && !isIzzziPlan}
                     />
                   )}
 
