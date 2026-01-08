@@ -14,3 +14,16 @@ export async function GET(
   });
 }
 
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ organizationId: string }> }
+) {
+  const organizationId = (await params).organizationId;
+  
+  return proxyToBackend({
+    method: "POST",
+    endpoint: `/organizations/${organizationId}/quiz-templates/pairs`,
+    request,
+  });
+}
+

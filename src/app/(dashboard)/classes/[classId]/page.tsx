@@ -12,7 +12,6 @@ import { useClasses } from "@/hooks/classes/useClasses";
 import { Spinner } from "@/components/ui";
 import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   AddSubjectModal,
   EditSubjectModal,
@@ -473,9 +472,8 @@ export default function ClassDetailPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
+    <div>
       <div>
-        <div>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 pb-6">
             <button
               onClick={handleBack}
@@ -626,6 +624,5 @@ export default function ClassDetailPage() {
           />
         </div>
       </div>
-    </RoleGuard>
   );
 }

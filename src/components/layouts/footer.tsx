@@ -53,11 +53,11 @@ const Footer = () => {
               <h3 className="font-title text-[18px] text-white mb-6 lg:mb-10">
                 Nous contacter
               </h3>
-              <div className="inline-flex border border-white rounded-lg px-6 lg:px-10 py-5 items-center justify-center w-auto">
+              <a href="mailto:hello@izzzi.io" className="inline-flex border border-white rounded-lg px-6 lg:px-10 py-5 items-center justify-center w-auto">
                 <p className="font-content text-base text-white">
                   hello@izzzi.io
                 </p>
-              </div>
+              </a>
             </div>
           </div>
         </div>

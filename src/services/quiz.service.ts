@@ -25,6 +25,41 @@ export interface AssignQuizPairResponse {
   afterCourse: QuizResponse;
 }
 
+export interface CreateQuizTemplatePairRequest {
+  name: string;
+  description?: string;
+  duringCourseTemplate: {
+    name: string;
+    description?: string;
+    questions: Array<{
+      text: string;
+      type: "stars" | "radio" | "checkbox" | "textarea";
+      options?: string[];
+      category: "global" | "course" | "instructor";
+      orderIndex: number;
+    }>;
+  };
+  afterCourseTemplate: {
+    name: string;
+    description?: string;
+    questions: Array<{
+      text: string;
+      type: "stars" | "radio" | "checkbox" | "textarea";
+      options?: string[];
+      category: "global" | "course" | "instructor";
+      orderIndex: number;
+    }>;
+  };
+}
+
+export interface CreateQuizTemplatePairResponse {
+  id: string;
+  name: string;
+  description: string | null;
+  duringCourseTemplateId: string;
+  afterCourseTemplateId: string;
+}
+
 export const QuizService = {
 
   async getQuizByAccessToken(accessToken: string): Promise<Quiz> {
@@ -351,6 +386,22 @@ export const QuizService = {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error(`Error exporting statistics for quiz ${quizId}:`, error);
+      throw error;
+    }
+  },
+
+  async createQuizTemplatePair(
+    organizationId: string,
+    data: CreateQuizTemplatePairRequest
+  ): Promise<CreateQuizTemplatePairResponse> {
+    try {
+      const response = await httpClientPrivate.post(
+        ApiRoutes.QUIZ_TEMPLATE_PAIRS(organizationId),
+        data
+      );
+      return response.data?.data || null;
+    } catch (error) {
+      console.error("Error creating quiz template pair:", error);
       throw error;
     }
   },

@@ -49,7 +49,6 @@ export function QuizTemplatePairModal({
     if (previewPairId && pairs) {
       const pair = pairs.find((p) => p.id === previewPairId);
       if (pair) {
-        // Preview the during_course template by default
         setPreviewTemplateId(pair.duringCourse.id);
       }
     }
@@ -77,8 +76,7 @@ export function QuizTemplatePairModal({
   };
 
   const handleCreateCustomForm = () => {
-    // Navigate directly - the page change will close the modal naturally
-    router.push("/quizzes/create");
+    router.push("/quizzes/create-pair");
   };
 
   const selectedPair = pairs?.find((p) => p.id === previewPairId);

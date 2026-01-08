@@ -11,6 +11,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { useUserStore } from "@/store/user.store";
 import { useValidateInvitation } from "@/hooks/invitation/useValidateInvitation";
 import { useAcceptInvitation } from "@/hooks/invitation/useAcceptInvitation";
+import { Spinner } from "@/components/ui";
 
 const AcceptInvitationContent = () => {
   const router = useRouter();
@@ -161,7 +162,7 @@ const AcceptInvitation = () => {
         <div className="min-h-screen max-w-custom-xl bg-background">
           <div className="container mx-auto">
             <div className="w-full min-h-screen flex flex-col justify-center items-center gap-10">
-              <p className="text-center">Chargement...</p>
+              <Spinner message="Chargement de l'invitation..." />
             </div>
           </div>
         </div>

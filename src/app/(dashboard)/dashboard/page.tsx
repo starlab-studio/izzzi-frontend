@@ -14,7 +14,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { SubscriptionAlertBanner } from "@/components/subscription";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   FeedbackSummaryModal,
   AlertsModal,
@@ -41,6 +40,7 @@ import { QuizService } from "@/services/quiz.service";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
 import { useEffect } from "react";
+import { Spinner } from "@/components/ui";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -51,7 +51,6 @@ export default function DashboardPage() {
     "ongoing"
   );
 
-  // Track dashboard viewed
   useEffect(() => {
     const dashboardType =
       role === "admin" || role === "super_admin"
@@ -329,11 +328,10 @@ export default function DashboardPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
+    <div>
       <div>
-        <div>
-          <div className="pt-0 pb-6">
-            <SubscriptionAlertBanner />
+        <div className="pt-0 pb-6">
+            <SubscriptionAlertBanner context="feedback" />
           </div>
 
           {/* Error Alert */}
@@ -423,7 +421,7 @@ export default function DashboardPage() {
           {/* Content */}
           {isLoading ? (
             <div className="flex items-center justify-center py-10">
-              <p className="text-content">Chargement...</p>
+              <Spinner message="Chargement des données..." />
             </div>
           ) : error ? (
             <div className="flex items-center justify-center py-10">
@@ -435,6 +433,7 @@ export default function DashboardPage() {
             <EmptyFeedbackState
               onCreateSubject={handleCreateSubject}
               onCreateClass={handleCreateClass}
+              isSearchResult={searchQuery.length > 0 || filterBy !== "tous" || showAlertsOnly}
             />
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -504,6 +503,5 @@ export default function DashboardPage() {
           />
         </div>
       </div>
-    </RoleGuard>
   );
 }

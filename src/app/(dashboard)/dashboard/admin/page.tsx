@@ -16,7 +16,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import CustomButton from "@/components/CustomButton";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import { InvitationModal } from "@/components/modals/InvitationModal";
 import { ConfirmRemoveMemberModal } from "@/components/modals/ConfirmRemoveMemberModal";
 import { useModal } from "@/hooks/useModal";
@@ -125,8 +124,7 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <RoleGuard allowedRoles={['admin']}>
-      <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <button
             onClick={handleBack}
@@ -484,6 +482,5 @@ export default function AdminDashboardPage() {
           }}
         />
       </div>
-    </RoleGuard>
   );
 }

@@ -1,6 +1,7 @@
 export { useCreateQuiz, useUpdateQuiz, useDeleteQuiz, useSubmitQuiz } from './useQuizMutations';
 export { useQuizTemplatePairs } from './useQuizTemplatePairs';
 export { useQuizTemplate } from './useQuizTemplate';
+export { useCreateQuizTemplatePair } from './useCreateQuizTemplatePair';
 export { useQuizzesBySubject } from './useQuizzesBySubject';
 export { useAssignQuizPair } from './useAssignQuizPair';
 export { useReassignQuizPair } from './useReassignQuizPair';

@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SpinnerProps {
@@ -11,9 +10,21 @@ interface SpinnerProps {
 }
 
 const sizeClasses = {
-  sm: "w-4 h-4",
-  md: "w-8 h-8",
-  lg: "w-12 h-12",
+  sm: {
+    spinner: "size-12",
+    border: "border-[6px]",
+    gap: "gap-3",
+  },
+  md: {
+    spinner: "size-20",
+    border: "border-[10px]",
+    gap: "gap-4",
+  },
+  lg: {
+    spinner: "size-28",
+    border: "border-[14px]",
+    gap: "gap-6",
+  },
 };
 
 export function Spinner({
@@ -22,22 +33,26 @@ export function Spinner({
   className,
   containerClassName,
 }: SpinnerProps) {
+  const sizeConfig = sizeClasses[size];
+  
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-4",
+        "flex flex-col items-center justify-center",
+        sizeConfig.gap,
         containerClassName
       )}
     >
-      <Loader2
+      <div
         className={cn(
-          "animate-spin text-primary-dark",
-          sizeClasses[size],
+          "rounded-full border-secondary-dark border-t-transparent animate-spin",
+          sizeConfig.spinner,
+          sizeConfig.border,
           className
         )}
       />
       {message && (
-        <p className="text-sm text-muted-foreground font-content text-center">
+        <p className="text-sm font-content text-content/70 text-center max-w-md">
           {message}
         </p>
       )}

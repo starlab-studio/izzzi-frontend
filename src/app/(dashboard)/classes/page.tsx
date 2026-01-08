@@ -13,7 +13,6 @@ import { SubscriptionAlertBanner } from "@/components/subscription";
 import { useSubscriptionFeatures } from "@/hooks/subscription/useSubscriptionFeatures";
 import { useCurrentSubscription } from "@/hooks/subscription/useCurrentSubscription";
 import { useRoleAccess } from "@/hooks/auth/useRoleAccess";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import {
   ClassesPageTabs,
   ClassesPageHeader,
@@ -216,16 +215,11 @@ export default function ClassesPage() {
   const hasAnyClasses = classes.length > 0 || archivedClasses.length > 0;
 
   if (!loading && !hasAnyClasses && activeTab === "active") {
-    return (
-      <RoleGuard allowedRoles={["admin", "learning_manager"]}>
-        <ClassesEmptyPage />
-      </RoleGuard>
-    );
+    return <ClassesEmptyPage />;
   }
 
   return (
-    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
-      <div>
+    <div>
         <div>
           {activeTab === "active" && (
             <div className="mb-6">
@@ -318,6 +312,5 @@ export default function ClassesPage() {
           />
         </div>
       </div>
-    </RoleGuard>
   );
 }

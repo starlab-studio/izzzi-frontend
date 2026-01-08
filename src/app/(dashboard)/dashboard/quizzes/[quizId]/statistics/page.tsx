@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useQuizStatistics, useQuizLink } from "@/hooks/quiz";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+import { SubscriptionAlertBanner } from "@/components/subscription";
 import { QuizService } from "@/services/quiz.service";
 import toast from "react-hot-toast";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -35,7 +36,6 @@ function StatisticsContent() {
   );
 
   const { data: quizLinkData } = useQuizLink(quizId);
-
   const [selectedDateFilter, setSelectedDateFilter] = useState<string>("all");
   const [isMobile, setIsMobile] = useState(false);
 
@@ -265,6 +265,10 @@ function StatisticsContent() {
           </p>
         </div>
 
+        <div className="mb-6 flex justify-start">
+          <SubscriptionAlertBanner context="statistics" />
+        </div>
+
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
           <div className="flex-1">
             {temporalData.length > 0 && (
@@ -428,6 +432,7 @@ function StatisticsContent() {
                       if (chartData.length === 0) return null;
 
                       const outerRadius = isMobile ? 70 : 100;
+                      const innerRadius = isMobile ? 45 : 65;
 
                       return (
                         <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5">
@@ -445,6 +450,7 @@ function StatisticsContent() {
                                     labelLine={false}
                                     label={(props: { name?: string; percent?: number }) => `${((props.percent || 0) * 100).toFixed(0)}%`}
                                     outerRadius={outerRadius}
+                                    innerRadius={innerRadius}
                                     dataKey="value"
                                   >
                                     {chartData.map((entry, index) => (
@@ -463,6 +469,24 @@ function StatisticsContent() {
                                 <div className="w-4 h-4 sm:w-5 sm:h-5 rounded" style={{ backgroundColor: entry.color }} />
                                 <span className="text-[9px] sm:text-[10px] font-content text-content">{entry.name}</span>
                               </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    } else if (question.questionType === "textarea") {
+                      const textResponses = getTextResponses(question);
+                      if (textResponses.length === 0) return null;
+
+                      return (
+                        <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5 md:col-span-2">
+                          <h3 className="font-title text-xs sm:text-sm lg:text-[14px] text-content mb-4 sm:mb-[30px]">
+                            {question.questionText}
+                          </h3>
+                          <div className="flex flex-col gap-3 sm:gap-5">
+                            {textResponses.map((text, index) => (
+                              <p key={index} className="text-[10px] sm:text-xs font-content text-content">
+                                {text}
+                              </p>
                             ))}
                           </div>
                         </div>
@@ -524,6 +548,7 @@ function StatisticsContent() {
                       if (chartData.length === 0) return null;
 
                       const outerRadiusInstructor = isMobile ? 70 : 100;
+                      const innerRadiusInstructor = isMobile ? 45 : 65;
 
                       return (
                         <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5 w-full md:w-[395px]">
@@ -541,6 +566,7 @@ function StatisticsContent() {
                                     labelLine={false}
                                     label={(props: { name?: string; percent?: number }) => `${((props.percent || 0) * 100).toFixed(0)}%`}
                                     outerRadius={outerRadiusInstructor}
+                                    innerRadius={innerRadiusInstructor}
                                     dataKey="value"
                                   >
                                     {chartData.map((entry, index) => (
@@ -566,8 +592,6 @@ function StatisticsContent() {
                     } else if (question.questionType === "textarea") {
                       const textResponses = getTextResponses(question);
                       if (textResponses.length === 0) return null;
-
-                      const isPointsFort = question.questionText.toLowerCase().includes("fort");
                       
                       return (
                         <div key={question.questionId} className="bg-white border border-input-normal rounded-[8px] p-4 sm:p-5 w-full md:w-[596px]">

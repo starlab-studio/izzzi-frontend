@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import CreateClassForm from "@/components/forms/createClassForm";
 import { CreateClassFormDataType } from "@/components/forms/schemas/createClassSchema";
-import { RoleGuard } from "@/components/auth/RoleGuard";
 import { useCreateClass } from "@/hooks/classes/useCreateClass";
 import { CreateClassRequest } from "@/types/class";
 import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
@@ -43,8 +42,7 @@ export default function CreateClassPage() {
   }
 
   return (
-    <RoleGuard allowedRoles={["admin", "learning_manager"]}>
-      <main className="bg-background pt-28 md:pt-32 pb-8 md:pb-12 relative">
+    <main className="bg-background pt-28 md:pt-32 pb-8 md:pb-12 relative">
         <div className="absolute top-4 right-4">
           <SubscriptionAlertBanner />
         </div>
@@ -83,6 +81,5 @@ export default function CreateClassPage() {
           </div>
         </div>
       </main>
-    </RoleGuard>
   );
 }

@@ -103,6 +103,8 @@ export type SubscriptionAlertType =
   | "class-limit-approaching"
   | "class-limit-reached"
   | "members-invitation-limit"
+  | "free-plan-anonymous-responses"
+  | "free-plan-ongoing"
   | null;
 
 export interface SubscriptionAlert {
