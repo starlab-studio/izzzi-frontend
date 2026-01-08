@@ -1,0 +1,28 @@
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { SubjectService } from "@/services/subject.service";
+import { ClassSubjectDetails } from "@/types/class";
+import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganization";
+
+export const useSubjects = (classId: string, enabled = true) => {
+  const { currentOrganizationId } = useCurrentOrganization();
+
+  const query = useQuery<ClassSubjectDetails[]>({
+    queryKey: ["subjects", classId, currentOrganizationId],
+    queryFn: () => {
+      if (!currentOrganizationId) {
+        throw new Error("Organization ID is required");
+      }
+      return SubjectService.getSubjectsByClass(classId, currentOrganizationId);
+    },
+    enabled: enabled && !!classId && !!currentOrganizationId,
+  });
+
+  useEffect(() => {
+    if (query.error) {
+      console.error(`Error fetching subjects for class ${classId}:`, query.error);
+    }
+  }, [query.error, classId]);
+
+  return query;
+};
