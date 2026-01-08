@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Users, GraduationCap, FileQuestion, MessageSquare, Plus, Trash2, MoveUpLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import toast from "react-hot-toast";
 import {
   Card,
@@ -289,9 +290,11 @@ export default function AdminDashboardPage() {
                         <td className="py-4 px-4">
                           <div className="flex items-center gap-3">
                             {member.user.avatarUrl ? (
-                              <img
+                              <Image
                                 src={member.user.avatarUrl}
                                 alt={`${member.user.firstName} ${member.user.lastName}`}
+                                width={40}
+                                height={40}
                                 className="w-10 h-10 rounded-full object-cover"
                               />
                             ) : (
@@ -382,9 +385,11 @@ export default function AdminDashboardPage() {
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                           {member.user.avatarUrl ? (
-                            <img
+                            <Image
                               src={member.user.avatarUrl}
                               alt={`${member.user.firstName} ${member.user.lastName}`}
+                              width={40}
+                              height={40}
                               className="w-10 h-10 rounded-full object-cover"
                             />
                           ) : (

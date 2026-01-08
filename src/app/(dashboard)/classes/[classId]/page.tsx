@@ -531,7 +531,7 @@ export default function ClassDetailPage() {
                               Aucune matière trouvée pour cette recherche
                             </p>
                             <p className="text-sm text-muted-foreground font-content">
-                              Essayez avec d'autres mots-clés ou vérifiez l'orthographe.
+                              Essayez avec d&apos;autres mots-clés ou vérifiez l&apos;orthographe.
                             </p>
                           </div>
                         ) : (

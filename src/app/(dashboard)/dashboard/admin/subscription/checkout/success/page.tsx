@@ -116,7 +116,7 @@ export default function PaymentSuccessPage() {
               onClick={handleBack}
               className="mt-4 text-content underline"
             >
-              Retour à l'abonnement
+              Retour à l&apos;abonnement
             </button>
           </div>
         </div>

@@ -116,7 +116,7 @@ export default function NewSubjectsPage() {
                     2/2
                 </span>
                 <span className="absolute left-1/2 -top-8 translate-x-14 inline-block text-center font-fantasy font-regular text-xl rotate-[-12deg]">
-                    On y est <br></br>presque !
+                    On y est <br></br>presque&nbsp;!
                 </span>
             </div>
 

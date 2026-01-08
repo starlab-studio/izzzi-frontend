@@ -16,7 +16,15 @@ export default function CheckoutPage() {
   const router = useRouter();
   const checkoutFormRef = useRef<CheckoutFormRef>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
-  const [subscriptionData, setSubscriptionData] = useState<any>(null);
+  const [subscriptionData, setSubscriptionData] = useState<{
+    quantity?: number;
+    planId?: string;
+    billingPeriod?: "monthly" | "annual";
+    isQuantityUpdate?: boolean;
+    totalPriceCents?: number;
+    previousQuantity?: number;
+    newQuantity?: number;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">(
@@ -311,7 +319,7 @@ export default function CheckoutPage() {
                 className="mt-1 w-4 h-4 text-[#F59E0B] border-gray-300 rounded focus:ring-[#F59E0B]"
               />
               <span className="text-sm text-content">
-                J'accepte les{" "}
+                J&apos;accepte les{" "}
                 <button
                   type="button"
                   onClick={() => setIsCgvModalOpen(true)}
@@ -359,12 +367,12 @@ export default function CheckoutPage() {
           <div className="text-xs space-y-2">
             <p>
               En souscrivant à ce plan, vous renoncez expressément à votre droit
-              de rétractation conformément à l'article L221-28 du Code de la
+              de rétractation conformément à l&apos;article L221-28 du Code de la
               consommation.
             </p>
             <br />
             <p>
-              L'abonnement sera renouvelé automatiquement chaque année/ mois,
+              L&apos;abonnement sera renouvelé automatiquement chaque année/ mois,
               sauf résiliation avant la date de renouvellement.
             </p>
           </div>
