@@ -47,7 +47,6 @@ function CompleteRegistrationForm() {
   } = useGoogleCompleteRegistration({
     onSuccess: () => {
       toast.success("Inscription complétée avec succès");
-      router.replace("/classes");
     },
   });
 
