@@ -367,13 +367,13 @@ export default function CheckoutPage() {
           <div className="text-xs space-y-2">
             <p>
               En souscrivant à ce plan, vous renoncez expressément à votre droit
-              de rétractation conformément à l&apos;article L221-28 du Code de la
-              consommation.
+              de rétractation conformément à l&apos;article L221-28 du Code de
+              la consommation.
             </p>
             <br />
             <p>
-              L&apos;abonnement sera renouvelé automatiquement chaque année/ mois,
-              sauf résiliation avant la date de renouvellement.
+              L&apos;abonnement sera renouvelé automatiquement chaque année/
+              mois, sauf résiliation avant la date de renouvellement.
             </p>
           </div>
         </div>

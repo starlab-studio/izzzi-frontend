@@ -226,11 +226,11 @@ export default function ClassDetailPage() {
   const handleQuizTemplatePairSubmit = (pairId: string) => {
     if (!selectedSubject) return;
 
-    const hasExistingQuizzes = selectedSubject.quizzes && selectedSubject.quizzes.length > 0;
-    
+    const hasExistingQuizzes =
+      selectedSubject.quizzes && selectedSubject.quizzes.length > 0;
+
     if (hasExistingQuizzes) {
       reassignQuizPairMutation.mutate({
-
         subjectId: selectedSubject.id,
         data: { templatePairId: pairId },
       });
@@ -474,155 +474,158 @@ export default function ClassDetailPage() {
   return (
     <div>
       <div>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 pb-6">
-            <button
-              onClick={handleBack}
-              className="flex items-center gap-3 group w-fit"
-            >
-              <div className="w-[43px] h-[43px] bg-white rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
-                <MoveUpLeft className="w-4 h-4 text-content" />
-              </div>
-              <span className="font-content text-sm text-content underline decoration-1 underline-offset-2">
-                Retour à mes classes
-              </span>
-            </button>
-
-            <div className="w-full sm:w-auto">
-              <SubscriptionAlertBanner currentClassesCount={classes.length} />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 pb-6">
+          <button
+            onClick={handleBack}
+            className="flex items-center gap-3 group w-fit"
+          >
+            <div className="w-[43px] h-[43px] bg-white rounded-full flex items-center justify-center group-hover:bg-gray-300 transition-colors">
+              <MoveUpLeft className="w-4 h-4 text-content" />
             </div>
+            <span className="font-content text-sm text-content underline decoration-1 underline-offset-2">
+              Retour à mes classes
+            </span>
+          </button>
+
+          <div className="w-full sm:w-auto">
+            <SubscriptionAlertBanner currentClassesCount={classes.length} />
           </div>
+        </div>
 
-          <div className="pb-6">
-            <ClassPageHeader
-              className={classDetails!.name}
-              studentsCount={classDetails!.student_count}
-              onAddSubject={handleAddSubject}
-              onSearch={handleSearch}
-            />
-          </div>
-
-          <div className="bg-white rounded-lg shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse min-w-[720px]">
-                <thead className="sticky top-0 z-10 bg-white">
-                  <tr>
-                    <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight w-[220px]">
-                      Les matières
-                    </th>
-                    <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
-                      Lien des formulaires de retours
-                    </th>
-                    <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
-                      QR code
-                    </th>
-                    <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
-                      Accès aux résultats
-                    </th>
-                    <th className="px-4 sm:px-6 py-5 sm:py-6 text-center font-title text-xs sm:text-sm text-content leading-tight w-[80px]"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredSubjects.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center">
-                        {searchQuery.trim().length > 0 ? (
-                          <div>
-                            <p className="text-sm font-title text-content mb-1">
-                              Aucune matière trouvée pour cette recherche
-                            </p>
-                            <p className="text-sm text-muted-foreground font-content">
-                              Essayez avec d&apos;autres mots-clés ou vérifiez l&apos;orthographe.
-                            </p>
-                          </div>
-                        ) : (
-                          <p className="text-sm text-muted-foreground font-content">
-                            Aucune matière trouvée. Ajoutez votre première matière
-                            pour commencer.
-                          </p>
-                        )}
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredSubjects.map((subject) => (
-                      <SubjectRow
-                        key={subject.id}
-                        subject={subject}
-                        plan={currentPlan}
-                        onChooseForm={handleChooseForm}
-                        onModifyForm={handleModifyForm}
-                        onCopyLink={handleCopyLink}
-                        onDownloadQR={handleDownloadQR}
-                        onSendQuiz={handleSendQuiz}
-                        onRemindQuiz={handleRemindQuiz}
-                        onViewFeedback={handleViewFeedback}
-                        onViewQuizStatistics={handleViewQuizStatistics}
-                        onEditSubject={handleEditSubject}
-                        onDeleteSubject={handleDeleteSubject}
-                      />
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <AddSubjectModal
-            open={addSubjectModal.open}
-            onOpenChange={addSubjectModal.onOpenChange}
-            onSubmit={handleAddSubjectSubmit}
-            onCancel={() => {
-              addSubjectModal.onClose();
-            }}
-            onImportCSV={handleImportCSV}
-            onDownloadTemplate={handleDownloadTemplate}
-            classId={classId}
-          />
-
-          <EditSubjectModal
-            open={editSubjectModal.open}
-            onOpenChange={editSubjectModal.onOpenChange}
-            subjectData={selectedSubject}
-            onSubmit={handleEditSubjectSubmit}
-            onCancel={() => {
-              editSubjectModal.onClose();
-              setSelectedSubject(null);
-            }}
-          />
-
-          <DeleteSubjectModal
-            open={deleteSubjectModal.open}
-            onOpenChange={deleteSubjectModal.onOpenChange}
-            onDelete={handleDeleteSubjectConfirm}
-            onCancel={() => {
-              deleteSubjectModal.onClose();
-              setSelectedSubject(null);
-            }}
-          />
-
-          <FormTypeModal
-            open={formTypeModal.open}
-            onOpenChange={formTypeModal.onOpenChange}
-            formTypes={formTypesQuery.data || []}
-            selectedFormTypeId={selectedSubject?.formType?.id || null}
-            onSubmit={handleFormTypeSubmit}
-            onCancel={() => {
-              formTypeModal.onClose();
-              setSelectedSubject(null);
-            }}
-          />
-
-          <QuizTemplatePairModal
-            open={quizTemplatePairModal.open}
-            onOpenChange={quizTemplatePairModal.onOpenChange}
-            selectedPairId={null}
-            onSubmit={handleQuizTemplatePairSubmit}
-            onCancel={() => {
-              quizTemplatePairModal.onClose();
-              setSelectedSubject(null);
-            }}
-            isModifyMode={!!(selectedSubject?.quizzes && selectedSubject.quizzes.length > 0)}
+        <div className="pb-6">
+          <ClassPageHeader
+            className={classDetails!.name}
+            studentsCount={classDetails!.student_count}
+            onAddSubject={handleAddSubject}
+            onSearch={handleSearch}
           />
         </div>
+
+        <div className="bg-white rounded-lg shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse min-w-[720px]">
+              <thead className="sticky top-0 z-10 bg-white">
+                <tr>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight w-[220px]">
+                    Les matières
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    Lien des formulaires de retours
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    QR code
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-left font-title text-xs sm:text-sm text-content leading-tight">
+                    Accès aux résultats
+                  </th>
+                  <th className="px-4 sm:px-6 py-5 sm:py-6 text-center font-title text-xs sm:text-sm text-content leading-tight w-[80px]"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredSubjects.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center">
+                      {searchQuery.trim().length > 0 ? (
+                        <div>
+                          <p className="text-sm font-title text-content mb-1">
+                            Aucune matière trouvée pour cette recherche
+                          </p>
+                          <p className="text-sm text-muted-foreground font-content">
+                            Essayez avec d&apos;autres mots-clés ou vérifiez
+                            l&apos;orthographe.
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground font-content">
+                          Aucune matière trouvée. Ajoutez votre première matière
+                          pour commencer.
+                        </p>
+                      )}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredSubjects.map((subject) => (
+                    <SubjectRow
+                      key={subject.id}
+                      subject={subject}
+                      plan={currentPlan}
+                      onChooseForm={handleChooseForm}
+                      onModifyForm={handleModifyForm}
+                      onCopyLink={handleCopyLink}
+                      onDownloadQR={handleDownloadQR}
+                      onSendQuiz={handleSendQuiz}
+                      onRemindQuiz={handleRemindQuiz}
+                      onViewFeedback={handleViewFeedback}
+                      onViewQuizStatistics={handleViewQuizStatistics}
+                      onEditSubject={handleEditSubject}
+                      onDeleteSubject={handleDeleteSubject}
+                    />
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <AddSubjectModal
+          open={addSubjectModal.open}
+          onOpenChange={addSubjectModal.onOpenChange}
+          onSubmit={handleAddSubjectSubmit}
+          onCancel={() => {
+            addSubjectModal.onClose();
+          }}
+          onImportCSV={handleImportCSV}
+          onDownloadTemplate={handleDownloadTemplate}
+          classId={classId}
+        />
+
+        <EditSubjectModal
+          open={editSubjectModal.open}
+          onOpenChange={editSubjectModal.onOpenChange}
+          subjectData={selectedSubject}
+          onSubmit={handleEditSubjectSubmit}
+          onCancel={() => {
+            editSubjectModal.onClose();
+            setSelectedSubject(null);
+          }}
+        />
+
+        <DeleteSubjectModal
+          open={deleteSubjectModal.open}
+          onOpenChange={deleteSubjectModal.onOpenChange}
+          onDelete={handleDeleteSubjectConfirm}
+          onCancel={() => {
+            deleteSubjectModal.onClose();
+            setSelectedSubject(null);
+          }}
+        />
+
+        <FormTypeModal
+          open={formTypeModal.open}
+          onOpenChange={formTypeModal.onOpenChange}
+          formTypes={formTypesQuery.data || []}
+          selectedFormTypeId={selectedSubject?.formType?.id || null}
+          onSubmit={handleFormTypeSubmit}
+          onCancel={() => {
+            formTypeModal.onClose();
+            setSelectedSubject(null);
+          }}
+        />
+
+        <QuizTemplatePairModal
+          open={quizTemplatePairModal.open}
+          onOpenChange={quizTemplatePairModal.onOpenChange}
+          selectedPairId={null}
+          onSubmit={handleQuizTemplatePairSubmit}
+          onCancel={() => {
+            quizTemplatePairModal.onClose();
+            setSelectedSubject(null);
+          }}
+          isModifyMode={
+            !!(selectedSubject?.quizzes && selectedSubject.quizzes.length > 0)
+          }
+        />
       </div>
+    </div>
   );
 }
