@@ -24,7 +24,7 @@ export const SubscriptionService = {
         userId: data.subscription.userId,
         organizationId: data.subscription.organizationId || null,
         planId: data.plan?.id || "",
-        billingPeriod: (data.subscription as any).billingPeriod || "monthly",
+        billingPeriod: data.subscription.billingPeriod || "monthly",
         numberOfClasses: data.subscription.quantity || 0,
         status: data.subscription.status,
         trialStartDate: null,
@@ -128,7 +128,7 @@ export const SubscriptionService = {
         userId: data.subscription.userId,
         organizationId: data.subscription.organizationId || null,
         planId: data.plan?.id || "",
-        billingPeriod: (data.subscription as any).billingPeriod || "monthly",
+        billingPeriod: data.subscription.billingPeriod || "monthly",
         numberOfClasses: data.subscription.quantity || 0,
         status: data.subscription.status,
         trialStartDate: null,
@@ -294,6 +294,7 @@ export const SubscriptionService = {
     billingPeriod: "monthly" | "annual";
     amountPaid: number;
     amountFormatted: string;
+    paymentType: "subscription" | "quantity_update";
     paymentMethod: {
       last4: string;
       brand: string;
@@ -313,6 +314,15 @@ export const SubscriptionService = {
   }> {
     const response = await httpClientPrivate.get(
       `/subscription/${organizationId}/billing-portal`
+    );
+    return response.data?.data || response.data;
+  },
+
+  async checkBillingAccess(organizationId: string): Promise<{
+    hasAccess: boolean;
+  }> {
+    const response = await httpClientPrivate.get(
+      `/subscription/${organizationId}/billing-access`
     );
     return response.data?.data || response.data;
   },

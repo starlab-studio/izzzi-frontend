@@ -7,6 +7,7 @@ export interface PaymentConfirmation {
   billingPeriod: "monthly" | "annual";
   amountPaid: number;
   amountFormatted: string;
+  paymentType: "subscription" | "quantity_update";
   paymentMethod: {
     last4: string;
     brand: string;
@@ -24,6 +25,6 @@ export function usePaymentConfirmation() {
     queryFn: () =>
       SubscriptionService.getPaymentConfirmation(currentOrganizationId!),
     enabled: !!currentOrganizationId,
-    staleTime: 1 * 60 * 1000, // 1 minute
+    staleTime: 1 * 60 * 1000,
   });
 }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { Spinner } from "@/components/ui";
 
-export default function CallbackPage() {
+function CallbackContent() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -23,7 +24,15 @@ export default function CallbackPage() {
 
   return (
     <div className="min-h-screen max-w-custom-xl bg-background flex items-center justify-center">
-      <div className="text-content">Connexion en cours...</div>
+      <Spinner message="Chargement..." />
     </div>
+  );
+}
+
+export default function CallbackPage() {
+  return (
+    <Suspense fallback={<div>Chargement...</div>}>
+      <CallbackContent />
+    </Suspense>
   );
 }

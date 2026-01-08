@@ -26,6 +26,7 @@ interface AlertsModalProps {
   alerts?: Alert[];
   showSuccessToast?: boolean;
   onComment?: (alertId: string) => void;
+  onViewComments?: (alertId: string) => void;
   onSendMessage?: (alertId: string) => void;
   onMarkAsProcessed?: (alertId: string, processed: boolean) => void;
 }
@@ -40,6 +41,7 @@ export function AlertsModal({
   alerts = [],
   showSuccessToast = false,
   onComment,
+  onViewComments,
   onSendMessage,
   onMarkAsProcessed,
 }: AlertsModalProps) {
@@ -197,7 +199,7 @@ export function AlertsModal({
                 </p>
               </div>
 
-              <div className="flex gap-4">
+              <div className="flex gap-4 items-center">
                 <CustomButton
                   onClick={() => onComment?.(alert.id)}
                   className="flex items-center justify-center gap-7 px-[26px] py-3 bg-secondary-dark hover:bg-secondary-dark/90 h-auto font-content text-base text-content"
@@ -205,6 +207,15 @@ export function AlertsModal({
                   Commenter
                   <MessageSquare className="h-4 w-4" />
                 </CustomButton>
+                {onViewComments && (
+                  <button
+                    onClick={() => onViewComments(alert.id)}
+                    className="flex items-center justify-center p-3 rounded-md border border-input-default hover:bg-gray-50 transition-colors"
+                    title="Voir les commentaires"
+                  >
+                    <MessageSquare className="h-4 w-4 text-content" />
+                  </button>
+                )}
                 <CustomButton
                   onClick={() => onSendMessage?.(alert.id)}
                   variant="outline"

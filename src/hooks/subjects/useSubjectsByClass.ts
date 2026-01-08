@@ -6,10 +6,17 @@ import { useCurrentOrganization } from "@/hooks/organization/useCurrentOrganizat
 export const useSubjectsByClass = (classId: string | null) => {
   const { currentOrganizationId } = useCurrentOrganization();
 
+  const isValidClassId =
+    classId &&
+    classId !== "new" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      classId
+    );
+
   return useQuery<ClassSubjectDetails[]>({
     queryKey: ["subjects", classId, currentOrganizationId],
-    queryFn: () => SubjectService.getSubjectsByClass(classId!, currentOrganizationId!),
-    enabled: !!classId && !!currentOrganizationId,
+    queryFn: () =>
+      SubjectService.getSubjectsByClass(classId!, currentOrganizationId!),
+    enabled: !!isValidClassId && !!currentOrganizationId,
   });
 };
-

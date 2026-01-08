@@ -429,6 +429,50 @@ export const FeedbackService = {
     }
   },
 
+  getAlertComments: async (
+    organizationId: string,
+    subjectId: string,
+    alertId: string
+  ): Promise<{
+    comments: Array<{
+      id: string;
+      alertId: string;
+      subjectId: string;
+      organizationId: string;
+      userId: string;
+      comment: string;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+  }> => {
+    try {
+      const response = await httpClientPrivate.get<{
+        success: boolean;
+        data: {
+          comments: Array<{
+            id: string;
+            alertId: string;
+            subjectId: string;
+            organizationId: string;
+            userId: string;
+            comment: string;
+            createdAt: string;
+            updatedAt: string;
+          }>;
+        };
+      }>(ApiRoutes.FEEDBACK_ALERT_COMMENTS(organizationId, subjectId, alertId));
+
+      if (response.data.success && response.data.data) {
+        return response.data.data;
+      }
+
+      return { comments: [] };
+    } catch (error) {
+      console.error(`Error getting alert comments: ${error}`);
+      throw error;
+    }
+  },
+
   sendMessageForAlert: async (
     organizationId: string,
     subjectId: string,
