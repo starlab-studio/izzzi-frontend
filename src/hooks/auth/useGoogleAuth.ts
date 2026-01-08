@@ -32,6 +32,14 @@ export const useGoogleCompleteRegistration = (options?: {
         queryFn: () => OrganizationService.getUserMemberships(),
       });
 
+      if (data.accessToken && data.refreshToken) {
+        window.location.href = `/api/auth/google/callback?accessToken=${encodeURIComponent(
+          data.accessToken
+        )}&refreshToken=${encodeURIComponent(data.refreshToken)}`;
+      } else {
+        router.replace("/auth/error?error=Missing tokens");
+      }
+
       options?.onSuccess?.();
     },
     onError: (error) => {
