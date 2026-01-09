@@ -69,7 +69,22 @@ app.prepare().then(() => {
     connectionMap.set(clientSocket.id, backendSocket);
 
     clientSocket.onAny((eventName, ...args) => {
-      if (eventName.startsWith("socket.io")) {
+      // Ignorer les événements réservés de Socket.IO
+      const reservedEvents = [
+        "connect",
+        "connect_error",
+        "disconnect",
+        "disconnecting",
+        "error",
+        "reconnect",
+        "reconnect_attempt",
+        "reconnect_error",
+        "reconnect_failed",
+      ];
+      if (
+        eventName.startsWith("socket.io") ||
+        reservedEvents.includes(eventName)
+      ) {
         return;
       }
       console.log(`[Proxy] Client -> Backend: ${eventName}`);
@@ -77,7 +92,21 @@ app.prepare().then(() => {
     });
 
     backendSocket.onAny((eventName, ...args) => {
-      if (eventName.startsWith("socket.io")) {
+      const reservedEvents = [
+        "connect",
+        "connect_error",
+        "disconnect",
+        "disconnecting",
+        "error",
+        "reconnect",
+        "reconnect_attempt",
+        "reconnect_error",
+        "reconnect_failed",
+      ];
+      if (
+        eventName.startsWith("socket.io") ||
+        reservedEvents.includes(eventName)
+      ) {
         return;
       }
       console.log(`[Proxy] Backend -> Client: ${eventName}`);
@@ -86,7 +115,6 @@ app.prepare().then(() => {
 
     backendSocket.on("connect", () => {
       console.log(`[Proxy] Backend connected for client ${clientSocket.id}`);
-      clientSocket.emit("connect");
     });
 
     clientSocket.on("disconnect", (reason) => {
@@ -103,7 +131,9 @@ app.prepare().then(() => {
       console.log(
         `[Proxy] Backend disconnected for client ${clientSocket.id}, reason: ${reason}`
       );
-      clientSocket.emit("disconnect", reason);
+      // Ne pas émettre "disconnect" - c'est un événement réservé
+      // Utiliser un événement personnalisé pour notifier le client
+      clientSocket.emit("backend_disconnect", reason);
     });
 
     backendSocket.on("connect_error", (error) => {
@@ -111,7 +141,9 @@ app.prepare().then(() => {
         `[Proxy] Backend connection error for client ${clientSocket.id}:`,
         error.message
       );
-      clientSocket.emit("connect_error", error);
+      // Ne pas émettre "connect_error" - c'est un événement réservé
+      // Utiliser un événement personnalisé pour notifier le client
+      clientSocket.emit("backend_connect_error", error);
     });
 
     clientSocket.on("error", (error) => {
